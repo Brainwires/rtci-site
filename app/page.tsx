@@ -1,0 +1,264 @@
+// The landing page. Every statement here restates rtci's README, its manifests or the audit's
+// generated counts at the release tag (data/), with the source linked.
+import { Code } from "../components/ui.tsx";
+import { blobAt, cratesIo, docsRs, FFI, HOST, RTCI } from "../lib/site.ts";
+import crates from "../data/crates.json" with { type: "json" };
+import conformance from "../data/conformance.json" with { type: "json" };
+import profiles from "../data/profiles.json" with { type: "json" };
+
+export const metadata = {
+  title: "rtci: a sans-I/O WebRTC implementation in Rust",
+  description:
+    "rtci is a sans-I/O WebRTC implementation in Rust: peer connections with ICE, DTLS-SRTP, SCTP data channels, RTP/RTCP and JSEP negotiation, with the I/O, threads and clock left to the application.",
+};
+
+// README.md "Event Loop Example" (a compiled doctest), the heart of the loop.
+const LOOP = `loop {
+    // Drain everything the connection wants to send.
+    while let Some(msg) = pc.poll_write() {
+        socket.send_to(&msg.message, msg.transport.peer_addr).await?;
+    }
+
+    // Drain state changes and notifications.
+    while let Some(event) = pc.poll_event() { /* ... */ }
+
+    // Drain inbound application messages.
+    while let Some(TaggedRTCMessage { now, message }) = pc.poll_read() { /* ... */ }
+
+    // Wait for whichever comes first: a packet or the next protocol deadline.
+    let timeout = pc.poll_timeout().unwrap_or(Instant::now() + DEFAULT_TIMEOUT);
+    // ... then pc.handle_timeout(Instant::now()) or pc.handle_read(datagram)
+}`;
+
+/** README.md "Features", one card each (the README's own wording, shortened). */
+const COVERS: { title: string; body: string }[] = [
+  {
+    title: "ICE, STUN, TURN, mDNS",
+    body:
+      "NAT traversal with STUN and TURN, trickle ICE and ICE restart, ICE over TCP (active, passive, simultaneous-open) and mDNS candidates. TURN over UDP, TCP, TLS and DTLS is run by the engine.",
+  },
+  {
+    title: "DTLS and SRTP",
+    body:
+      "DTLS 1.2 and 1.3 with DTLS-SRTP key export; SRTP and SRTCP with AES-GCM and Cryptex. Cryptography goes through a pluggable provider: ring or aws-lc-rs built in, or your own.",
+  },
+  {
+    title: "SCTP data channels",
+    body:
+      "SCTP (RFC 9260) under data channels, in-band (DCEP) and out-of-band, with ordered, unordered and partially reliable delivery.",
+  },
+  {
+    title: "RTP / RTCP media transport",
+    body:
+      "Audio and video RTP transport, simulcast (RID-based, both ways), SVC signalling, RTX, FlexFEC and ULPFEC, and the RTCP session. Encoding, decoding, capture and playout are the application's.",
+  },
+  {
+    title: "JSEP and SDP",
+    body: "Offer/answer negotiation with Unified Plan SDP, BUNDLE, renegotiation and rollback.",
+  },
+  {
+    title: "Interceptors",
+    body:
+      "A composable RTP/RTCP pipeline: NACK, TWCC and RFC 8888 feedback, GCC bandwidth estimation with a pacer, the RTP circuit breaker and key-frame requests by default.",
+  },
+  {
+    title: "Statistics",
+    body:
+      "getStats per the W3C WebRTC Statistics API, for what a transport measures; members that need an encoder, decoder or playout are left out, not reported as 0.",
+  },
+  {
+    title: "Behaviour profiles",
+    body:
+      "The defaults follow the RFCs. Every place where the engine and an RFC, or the engine and libwebrtc, choose differently is a setting, and a profile (Rfc, Chrome, StrictRfc, Performance) sets them all in one call.",
+  },
+];
+
+const byName = Object.fromEntries(crates.rtci.map((c) => [c.name, c]));
+
+const FAMILY = [
+  {
+    name: "rtci",
+    version: RTCI.version,
+    role: "The engine",
+    body: byName.rtci.description,
+    extra: `and ${
+      crates.rtci.length - 2
+    } protocol crates (rtci-ice, rtci-dtls, rtci-sctp, ...), each usable alone and re-exported by rtci, and the reference driver rtci-stream-driver.`,
+    repo: RTCI.repo,
+  },
+  {
+    name: "rtci-host",
+    version: HOST.version,
+    role: "Host I/O",
+    body: crates.host.description,
+    extra: "Front ends build on it; rtci-ffi is one.",
+    repo: HOST.repo,
+  },
+  {
+    name: "rtci-ffi",
+    version: FFI.version,
+    role: "FFI for JavaScript runtimes",
+    body: crates.ffi.description,
+    extra: "Prebuilt for five targets on each GitHub release, with SHA-256 checksums.",
+    repo: FFI.repo,
+  },
+];
+
+const must = conformance.rfcBehaviour.rows.find((r) => r[0] === "MUST")!;
+const should = conformance.rfcBehaviour.rows.find((r) => r[0] === "SHOULD")!;
+const mustTotal = conformance.total.rows.find((r) => r[0] === "MUST")!;
+const col = (name: string) => conformance.total.columns.indexOf(name);
+
+export default function Landing() {
+  return (
+    <>
+      <section class="hero">
+        <span class="badge">rtci {RTCI.version} · MSRV {RTCI.rustVersion} · MIT OR Apache-2.0</span>
+        <h1>
+          WebRTC in Rust,<br />
+          <span class="accent">without the I/O</span>.
+        </h1>
+        <p class="tagline">
+          rtci is a Rust implementation of WebRTC with a sans-I/O architecture: the protocol logic
+          is separate from all I/O, so the application controls networking, threading and the async
+          runtime. There is no ambient clock either: every method that needs the time takes an{" "}
+          <code>Instant</code>{" "}
+          from you, which makes a whole session reproducible in a test without a socket or a sleep.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="/docs/install">Install</a>
+          <a class="btn" href="/docs/getting-started">Get started</a>
+          <a class="btn" href="/docs/sans-io">The sans-I/O model</a>
+          <a class="btn" href="/docs/profiles">Behaviour profiles</a>
+          <a class="btn" href="/docs/api">API reference</a>
+        </div>
+        <Code lang="sh">{`cargo add rtci@${RTCI.version}`}</Code>
+        <Code
+          lang="rust"
+          source="README.md, Event Loop Example (excerpt)"
+          href={blobAt("rtci", "README.md")}
+        >
+          {LOOP}
+        </Code>
+      </section>
+
+      <section class="pillar">
+        <div class="pillar-head">
+          <h2>What it covers</h2>
+          <p>
+            Peer connections with ICE, DTLS-SRTP, SCTP data channels, RTP/RTCP and JSEP negotiation.
+            Each claim of the README's feature list has its specification section, its code and the
+            test that proves it in{" "}
+            <a href={blobAt("rtci", "docs/conformance.md")} rel="noopener">docs/conformance.md</a>.
+          </p>
+        </div>
+        <div class="features">
+          {COVERS.map((f) => (
+            <div key={f.title} class="feature">
+              <h3>{f.title}</h3>
+              <p>{f.body}</p>
+            </div>
+          ))}
+        </div>
+        <p class="pillar-link">
+          <a href="/docs/crates">How the crates fit together →</a>
+        </p>
+      </section>
+
+      <section class="pillar">
+        <div class="pillar-head">
+          <h2>The crate family</h2>
+          <p>
+            The engine decides and runs every protocol and never touches a socket or a clock. A host
+            layer owns the sockets and timers; an FFI library carries it to JavaScript runtimes.
+          </p>
+        </div>
+        <div class="features family">
+          {FAMILY.map((c) => (
+            <div key={c.name} class="feature">
+              <span class="feature-kicker">{c.role}</span>
+              <h3>
+                <code>{c.name}</code> {c.version}
+              </h3>
+              <p>{c.body}</p>
+              <p class="feature-extra">{c.extra}</p>
+              <p class="feature-links">
+                <a href={cratesIo(c.name, c.version)} rel="noopener">crates.io</a>
+                <a href={docsRs(c.name, c.version)} rel="noopener">docs.rs</a>
+                <a href={c.repo} rel="noopener">GitHub</a>
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="pillar">
+        <div class="pillar-head">
+          <h2>Status, as released</h2>
+          <p>
+            Pre-1.0: while the version is 0.x, a minor version may break the API. From the audit's
+            generated counts at {RTCI.tag} (
+            <a href={blobAt("rtci", "docs/conformance/audit/COUNTS.md")} rel="noopener">
+              COUNTS.md
+            </a>
+            ), across {conformance.specFiles.length} audited specifications:
+          </p>
+        </div>
+        <div class="features compact stats">
+          <div class="feature">
+            <h3>
+              {must[2]} of {must[1]}
+            </h3>
+            <p>
+              MUST rows that apply have their RFC behaviour tested ({must[3]} %); {must[4]}{" "}
+              ({must[5]} %) as the default. {mustTotal[col("partial")]} partial,{" "}
+              {mustTotal[col("violated")]} violated.
+            </p>
+          </div>
+          <div class="feature">
+            <h3>
+              {should[2]} of {should[1]}
+            </h3>
+            <p>
+              SHOULD rows that apply have their RFC behaviour tested ({should[3]} %); {should[4]}
+              {" "}
+              ({should[5]} %) as the default.
+            </p>
+          </div>
+          <div class="feature">
+            <h3>{profiles.counts.governed} governed defaults</h3>
+            <p>
+              Where the engine and an RFC, or the engine and Chrome, choose differently: each one a
+              setting, each with its value in all four profiles.
+            </p>
+          </div>
+          <div class="feature">
+            <h3>Interop gate</h3>
+            <p>
+              Browser and independent-peer cells (Chromium, Firefox, WebKit, Pion, str0m, aiortc)
+              run in the test environment; the gate fails the run unless every cell is a pass or a
+              cited n/a (a known engine gap may stand as a marked expected failure).
+            </p>
+          </div>
+        </div>
+        <p class="pillar-link">
+          <a href="/docs/conformance">How the audit works, and what is open →</a>
+        </p>
+      </section>
+
+      <section class="closing">
+        <h2>Lineage</h2>
+        <p>
+          rtci descends from webrtc-rs <code>rtc</code> as of upstream commit <code>0fbcaa74</code>
+          {" "}
+          and is developed independently; its crates were renamed from <code>rtc</code> /{" "}
+          <code>rtc-*</code> to <code>rtci</code> / <code>rtci-*</code>{" "}
+          at 0.1.0. Upstream&apos;s licence and copyright notices are retained.{" "}
+          <a href={blobAt("rtci", "FORK.md")} rel="noopener">FORK.md</a>{" "}
+          lists what it carries over upstream.
+        </p>
+        <a class="btn primary" href="/docs/install">Install rtci →</a>
+      </section>
+    </>
+  );
+}

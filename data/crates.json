@@ -1,0 +1,729 @@
+{
+  "rtci": [
+    {
+      "name": "rtci",
+      "repo": "rtci",
+      "dir": "",
+      "version": "0.4.0",
+      "description": "A sans-I/O WebRTC implementation: peer connections with ICE, DTLS-SRTP, SCTP data channels, RTP/RTCP and JSEP negotiation",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [
+        "crypto-ring"
+      ],
+      "features": [
+        {
+          "name": "crypto-ring",
+          "enables": [
+            "crypto/crypto-ring",
+            "dtls/crypto-ring",
+            "rustls/ring",
+            "rcgen/ring",
+            "ice/crypto-ring",
+            "stun/crypto-ring",
+            "srtp/crypto-ring",
+            "turn/crypto-ring",
+            "sframe/crypto-ring"
+          ]
+        },
+        {
+          "name": "openssl",
+          "enables": [
+            "srtp/openssl"
+          ],
+          "comment": "Kept by the Brainwires fork (upstream removed them): see FORK.md."
+        },
+        {
+          "name": "vendored-openssl",
+          "enables": [
+            "srtp/vendored-openssl"
+          ]
+        },
+        {
+          "name": "pem",
+          "enables": [
+            "dtls/pem"
+          ]
+        },
+        {
+          "name": "turn-tls-webpki-roots",
+          "enables": [
+            "dep:webpki-roots"
+          ],
+          "comment": "The Mozilla root certificates (webpki-roots, CDLA-Permissive-2.0) for the engine's TURN-over-TLS connections; without it the application gives roots or a verifier (`with_turn_tls`)."
+        },
+        {
+          "name": "chrome-defaults",
+          "enables": [],
+          "comment": "Makes `BehaviourProfile::default()` (and with it every `SettingEngine`, `MediaEngine` and `DefaultInterceptorOptions` default) `BehaviourProfile::Chrome`: libwebrtc's defaults where they differ from the RFCs' (docs/behaviour-profiles.md). Cargo unifies features: one crate of a build that turns this on changes the defaults of every user of `rtci` in that build. Prefer `SettingEngineBuilder::with_behaviour_profile`."
+        },
+        {
+          "name": "performance-defaults",
+          "enables": [],
+          "comment": "BehaviourProfile::Performance as the default profile (docs/behaviour-profiles.md). With chrome-defaults also on, Chrome is the default and the build warns."
+        },
+        {
+          "name": "crypto-aws-lc-rs",
+          "enables": [
+            "crypto/crypto-aws-lc-rs",
+            "dtls/crypto-aws-lc-rs",
+            "rustls/aws-lc-rs",
+            "rcgen/aws_lc_rs",
+            "ice/crypto-aws-lc-rs",
+            "stun/crypto-aws-lc-rs",
+            "srtp/crypto-aws-lc-rs",
+            "turn/crypto-aws-lc-rs",
+            "sframe/crypto-aws-lc-rs"
+          ]
+        }
+      ],
+      "docsRs": {
+        "features": [
+          "crypto-ring",
+          "crypto-aws-lc-rs",
+          "pem",
+          "turn-tls-webpki-roots"
+        ]
+      },
+      "procMacro": false,
+      "libRs": "src/lib.rs",
+      "readme": "README.md"
+    },
+    {
+      "name": "rtci-crypto",
+      "repo": "rtci",
+      "dir": "rtci-crypto",
+      "version": "0.4.0",
+      "description": "Provider-neutral cryptography interface of a sans-I/O WebRTC stack, with ring and aws-lc-rs providers",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [
+        "crypto-ring"
+      ],
+      "features": [
+        {
+          "name": "crypto-ring",
+          "enables": [
+            "dep:ring",
+            "dep:aes",
+            "dep:ctr",
+            "dep:ccm",
+            "dep:md-5",
+            "dep:hmac",
+            "dep:sha1",
+            "dep:sha2"
+          ]
+        },
+        {
+          "name": "crypto-aws-lc-rs",
+          "enables": [
+            "dep:aws-lc-rs",
+            "dep:aes",
+            "dep:ctr",
+            "dep:ccm",
+            "dep:md-5",
+            "dep:hmac",
+            "dep:sha1"
+          ]
+        },
+        {
+          "name": "test-support",
+          "enables": []
+        },
+        {
+          "name": "openssl",
+          "enables": [
+            "dep:openssl"
+          ],
+          "comment": "Kept by the Brainwires fork for rtci-srtp's `openssl` feature: an OpenSSL AES-CTR stream cipher (`openssl_aes_ctr`). See FORK.md."
+        },
+        {
+          "name": "vendored-openssl",
+          "enables": [
+            "openssl",
+            "openssl/vendored"
+          ]
+        }
+      ],
+      "docsRs": {
+        "features": [
+          "crypto-ring",
+          "crypto-aws-lc-rs",
+          "test-support"
+        ]
+      },
+      "procMacro": false,
+      "libRs": "rtci-crypto/src/lib.rs",
+      "readme": "rtci-crypto/README.md"
+    },
+    {
+      "name": "rtci-datachannel",
+      "repo": "rtci",
+      "dir": "rtci-datachannel",
+      "version": "0.4.0",
+      "description": "WebRTC data channels and the Data Channel Establishment Protocol (RFC 8831, RFC 8832), sans-I/O",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [],
+      "features": [],
+      "docsRs": {
+        "allFeatures": true
+      },
+      "procMacro": false,
+      "libRs": "rtci-datachannel/src/lib.rs",
+      "readme": "rtci-datachannel/README.md"
+    },
+    {
+      "name": "rtci-dtls",
+      "repo": "rtci",
+      "dir": "rtci-dtls",
+      "version": "0.4.0",
+      "description": "Sans-I/O DTLS 1.2 and 1.3 (RFC 6347, RFC 9147) with DTLS-SRTP key export, for WebRTC",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [
+        "crypto-ring"
+      ],
+      "features": [
+        {
+          "name": "crypto-ring",
+          "enables": [
+            "crypto/crypto-ring",
+            "rustls/ring",
+            "rcgen/ring"
+          ]
+        },
+        {
+          "name": "crypto-aws-lc-rs",
+          "enables": [
+            "crypto/crypto-aws-lc-rs",
+            "rustls/aws-lc-rs",
+            "rcgen/aws_lc_rs"
+          ]
+        },
+        {
+          "name": "pem",
+          "enables": [],
+          "comment": "Kept by the Brainwires fork as a no-op: PEM support is now always built (upstream removed the feature name, which would break dependents that still enable it)."
+        }
+      ],
+      "docsRs": {
+        "features": [
+          "crypto-ring",
+          "crypto-aws-lc-rs",
+          "pem"
+        ]
+      },
+      "procMacro": false,
+      "libRs": "rtci-dtls/src/lib.rs",
+      "readme": "rtci-dtls/README.md"
+    },
+    {
+      "name": "rtci-ice",
+      "repo": "rtci",
+      "dir": "rtci-ice",
+      "version": "0.4.0",
+      "description": "Sans-I/O ICE agent (RFC 8445) with trickle ICE, ICE-TCP and consent freshness, for WebRTC",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [
+        "crypto-ring"
+      ],
+      "features": [
+        {
+          "name": "crypto-ring",
+          "enables": [
+            "crypto/crypto-ring",
+            "stun/crypto-ring"
+          ]
+        },
+        {
+          "name": "crypto-aws-lc-rs",
+          "enables": [
+            "crypto/crypto-aws-lc-rs",
+            "stun/crypto-aws-lc-rs"
+          ]
+        }
+      ],
+      "docsRs": {
+        "features": [
+          "crypto-ring",
+          "crypto-aws-lc-rs"
+        ]
+      },
+      "procMacro": false,
+      "libRs": "rtci-ice/src/lib.rs",
+      "readme": "rtci-ice/README.md"
+    },
+    {
+      "name": "rtci-interceptor",
+      "repo": "rtci",
+      "dir": "rtci-interceptor",
+      "version": "0.4.0",
+      "description": "Sans-I/O RTP/RTCP interceptor pipeline for WebRTC: RTCP reports, NACK, TWCC, congestion control, pacing, FEC",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [],
+      "features": [],
+      "docsRs": {
+        "allFeatures": true
+      },
+      "procMacro": false,
+      "libRs": "rtci-interceptor/src/lib.rs",
+      "readme": "rtci-interceptor/README.md"
+    },
+    {
+      "name": "rtci-interceptor-derive",
+      "repo": "rtci",
+      "dir": "rtci-interceptor-derive",
+      "version": "0.4.0",
+      "description": "Derive and attribute macros for the interceptor traits of a sans-I/O WebRTC stack",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [],
+      "features": [],
+      "docsRs": {
+        "allFeatures": true
+      },
+      "procMacro": true,
+      "libRs": "rtci-interceptor-derive/src/lib.rs",
+      "readme": "rtci-interceptor-derive/README.md"
+    },
+    {
+      "name": "rtci-media",
+      "repo": "rtci",
+      "dir": "rtci-media",
+      "version": "0.4.0",
+      "description": "Media samples and container readers and writers (IVF, Ogg Opus, H.264 / H.265 Annex B) for WebRTC",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [],
+      "features": [],
+      "docsRs": {
+        "allFeatures": true
+      },
+      "procMacro": false,
+      "libRs": "rtci-media/src/lib.rs",
+      "readme": "rtci-media/README.md"
+    },
+    {
+      "name": "rtci-mdns",
+      "repo": "rtci",
+      "dir": "rtci-mdns",
+      "version": "0.4.0",
+      "description": "Sans-I/O mDNS (RFC 6762) querier and responder, as used for WebRTC mDNS ICE candidates",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [],
+      "features": [],
+      "docsRs": {
+        "allFeatures": true
+      },
+      "procMacro": false,
+      "libRs": "rtci-mdns/src/lib.rs",
+      "readme": "rtci-mdns/README.md"
+    },
+    {
+      "name": "rtci-rtcp",
+      "repo": "rtci",
+      "dir": "rtci-rtcp",
+      "version": "0.4.0",
+      "description": "RTCP packet parsing and serialization (RFC 3550, RFC 4585, RFC 5104, RFC 3611, RFC 8888) for WebRTC",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [],
+      "features": [],
+      "docsRs": {
+        "allFeatures": true
+      },
+      "procMacro": false,
+      "libRs": "rtci-rtcp/src/lib.rs",
+      "readme": "rtci-rtcp/README.md"
+    },
+    {
+      "name": "rtci-rtp",
+      "repo": "rtci",
+      "dir": "rtci-rtp",
+      "version": "0.4.0",
+      "description": "RTP packets, header extensions (RFC 3550, RFC 8285) and codec payload formats for WebRTC",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [],
+      "features": [],
+      "docsRs": {
+        "allFeatures": true
+      },
+      "procMacro": false,
+      "libRs": "rtci-rtp/src/lib.rs",
+      "readme": "rtci-rtp/README.md"
+    },
+    {
+      "name": "rtci-sctp",
+      "repo": "rtci",
+      "dir": "rtci-sctp",
+      "version": "0.4.0",
+      "description": "Sans-I/O SCTP (RFC 9260) with partial reliability and stream reconfiguration, for WebRTC data channels",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [],
+      "features": [
+        {
+          "name": "bench",
+          "enables": [],
+          "comment": "Exposes the internal `fuzzing` module (marshal/unmarshal shims) for benchmarks and micro-benchmark harnesses without requiring the `--cfg fuzzing` build flag used by cargo-fuzz."
+        }
+      ],
+      "docsRs": {
+        "features": []
+      },
+      "procMacro": false,
+      "libRs": "rtci-sctp/src/lib.rs",
+      "readme": "rtci-sctp/README.md"
+    },
+    {
+      "name": "rtci-sdp",
+      "repo": "rtci",
+      "dir": "rtci-sdp",
+      "version": "0.4.0",
+      "description": "SDP parsing and serialization (RFC 8866) with the attributes WebRTC negotiation uses",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [],
+      "features": [],
+      "docsRs": {
+        "allFeatures": true
+      },
+      "procMacro": false,
+      "libRs": "rtci-sdp/src/lib.rs",
+      "readme": "rtci-sdp/README.md"
+    },
+    {
+      "name": "rtci-sframe",
+      "repo": "rtci",
+      "dir": "rtci-sframe",
+      "version": "0.4.0",
+      "description": "Sans-I/O SFrame (RFC 9605) end-to-end media encryption",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [
+        "crypto-ring"
+      ],
+      "features": [
+        {
+          "name": "crypto-ring",
+          "enables": [
+            "crypto/crypto-ring"
+          ]
+        },
+        {
+          "name": "crypto-aws-lc-rs",
+          "enables": [
+            "crypto/crypto-aws-lc-rs"
+          ]
+        }
+      ],
+      "docsRs": {
+        "features": [
+          "crypto-ring",
+          "crypto-aws-lc-rs"
+        ]
+      },
+      "procMacro": false,
+      "libRs": "rtci-sframe/src/lib.rs",
+      "readme": "rtci-sframe/README.md"
+    },
+    {
+      "name": "rtci-shared",
+      "repo": "rtci",
+      "dir": "rtci-shared",
+      "version": "0.4.0",
+      "description": "Shared types of a sans-I/O WebRTC stack: marshalling traits, transport context, replay detection, the stream transport interface",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [
+        "ifaces",
+        "marshal",
+        "replay"
+      ],
+      "features": [
+        {
+          "name": "ifaces",
+          "enables": []
+        },
+        {
+          "name": "marshal",
+          "enables": []
+        },
+        {
+          "name": "replay",
+          "enables": []
+        }
+      ],
+      "docsRs": {
+        "allFeatures": true
+      },
+      "procMacro": false,
+      "libRs": "rtci-shared/src/lib.rs",
+      "readme": "rtci-shared/README.md"
+    },
+    {
+      "name": "rtci-srtp",
+      "repo": "rtci",
+      "dir": "rtci-srtp",
+      "version": "0.4.0",
+      "description": "Sans-I/O SRTP and SRTCP (RFC 3711, RFC 7714 AES-GCM, RFC 9335 Cryptex) for WebRTC",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [
+        "crypto-ring"
+      ],
+      "features": [
+        {
+          "name": "crypto-ring",
+          "enables": [
+            "crypto/crypto-ring"
+          ]
+        },
+        {
+          "name": "crypto-aws-lc-rs",
+          "enables": [
+            "crypto/crypto-aws-lc-rs"
+          ]
+        },
+        {
+          "name": "openssl",
+          "enables": [
+            "crypto/openssl"
+          ],
+          "comment": "Kept by the Brainwires fork (upstream removed them): AES-CM keystream from OpenSSL."
+        },
+        {
+          "name": "vendored-openssl",
+          "enables": [
+            "crypto/vendored-openssl"
+          ]
+        }
+      ],
+      "docsRs": {
+        "features": [
+          "crypto-ring",
+          "crypto-aws-lc-rs"
+        ]
+      },
+      "procMacro": false,
+      "libRs": "rtci-srtp/src/lib.rs",
+      "readme": "rtci-srtp/README.md"
+    },
+    {
+      "name": "rtci-stun",
+      "repo": "rtci",
+      "dir": "rtci-stun",
+      "version": "0.4.0",
+      "description": "STUN messages, attributes and a sans-I/O client (RFC 8489), for WebRTC",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [
+        "crypto-ring"
+      ],
+      "features": [
+        {
+          "name": "crypto-ring",
+          "enables": [
+            "crypto/crypto-ring"
+          ]
+        },
+        {
+          "name": "crypto-aws-lc-rs",
+          "enables": [
+            "crypto/crypto-aws-lc-rs"
+          ]
+        },
+        {
+          "name": "bench",
+          "enables": []
+        }
+      ],
+      "docsRs": {
+        "features": [
+          "crypto-ring",
+          "crypto-aws-lc-rs"
+        ]
+      },
+      "procMacro": false,
+      "libRs": "rtci-stun/src/lib.rs",
+      "readme": "rtci-stun/README.md"
+    },
+    {
+      "name": "rtci-turn",
+      "repo": "rtci",
+      "dir": "rtci-turn",
+      "version": "0.4.0",
+      "description": "Sans-I/O TURN client (RFC 8656, RFC 6062 TCP allocations) for WebRTC",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [
+        "crypto-ring"
+      ],
+      "features": [
+        {
+          "name": "crypto-ring",
+          "enables": [
+            "crypto/crypto-ring",
+            "stun/crypto-ring"
+          ]
+        },
+        {
+          "name": "crypto-aws-lc-rs",
+          "enables": [
+            "crypto/crypto-aws-lc-rs",
+            "stun/crypto-aws-lc-rs"
+          ]
+        },
+        {
+          "name": "metrics",
+          "enables": []
+        }
+      ],
+      "docsRs": {
+        "features": [
+          "crypto-ring",
+          "crypto-aws-lc-rs"
+        ]
+      },
+      "procMacro": false,
+      "libRs": "rtci-turn/src/lib.rs",
+      "readme": "rtci-turn/README.md"
+    },
+    {
+      "name": "rtci-stream-driver",
+      "repo": "rtci",
+      "dir": "examples/stream-driver",
+      "version": "0.4.0",
+      "description": "A socket driver for a sans-I/O WebRTC engine (ICE-TCP, TURN over TCP and TLS, whole peer connections) on an async runtime of your choice",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [
+        "peer",
+        "runtime-tokio"
+      ],
+      "features": [
+        {
+          "name": "dns-records",
+          "enables": [
+            "runtime-tokio",
+            "dep:hickory-resolver"
+          ],
+          "comment": "SRV and NAPTR lookups for `StreamCommand::ResolveRecords` (RFC 5928, RFC 8489 section 8) and AAAA / A answered separately (`StreamEvent::ResolvedFamily`, RFC 8305 section 3), with hickory-resolver (MIT OR Apache-2.0). Without it records are answered as none and both families together, through the system resolver. hickory 0.26.2 or later: 0.25 carries RUSTSEC-2026-0491 (memory amplification from a response's record counts, reachable from any name server the client asks) and DNSSEC advisories (not compiled in: no `dnssec-*` feature). They are lookups of the tokio runtime (`TokioRuntime::resolve_family` / `resolve_records`), so the feature turns `runtime-tokio` on."
+        },
+        {
+          "name": "peer",
+          "enables": [
+            "dep:rtci",
+            "dep:bytes"
+          ]
+        },
+        {
+          "name": "runtime-tokio",
+          "enables": [
+            "dep:tokio"
+          ],
+          "comment": "Built-in runtime types (`runtime::TokioRuntime`). Features only decide which types exist, never what the driver uses: a driver runs on the `Arc<dyn Runtime>` it is given. With none the crate builds without any async runtime, for an application's own (`custom-runtime`)."
+        },
+        {
+          "name": "runtime-smol",
+          "enables": [
+            "dep:smol"
+          ]
+        },
+        {
+          "name": "runtime-mock",
+          "enables": [
+            "dep:async-task"
+          ],
+          "comment": "`MockRuntime`: a virtual clock and an in-memory network, for tests on virtual time."
+        }
+      ],
+      "docsRs": {
+        "allFeatures": true
+      },
+      "procMacro": false,
+      "libRs": "examples/stream-driver/src/lib.rs",
+      "readme": "examples/stream-driver/README.md"
+    }
+  ],
+  "rtciUnpublished": [
+    "rtci-video",
+    "rtci-video-interop",
+    "rtci-custom-runtime-example"
+  ],
+  "host": {
+    "name": "rtci-host",
+    "repo": "rtci-host",
+    "dir": "crates/rtci-host",
+    "version": "0.2.0",
+    "description": "The host I/O around the sans-I/O rtci WebRTC engine: sockets, timers, STUN/TURN clients, ICE-TCP, mDNS and media, behind a permission gate and a socket factory",
+    "edition": "2024",
+    "license": "MIT OR Apache-2.0",
+    "defaultFeatures": [],
+    "features": [],
+    "docsRs": {},
+    "procMacro": false,
+    "libRs": "crates/rtci-host/src/lib.rs",
+    "readme": "crates/rtci-host/README.md"
+  },
+  "ffi": {
+    "name": "rtci-ffi",
+    "repo": "rtci-ffi",
+    "dir": "",
+    "version": "0.1.0",
+    "description": "rtci-host as a dynamic library for JavaScript runtimes that load WebRTC through FFI (dodo-bindgen)",
+    "edition": "2024",
+    "license": "MIT OR Apache-2.0",
+    "defaultFeatures": [],
+    "features": [],
+    "docsRs": {},
+    "procMacro": false,
+    "libRs": "src/lib.rs",
+    "readme": "README.md"
+  },
+  "pins": {
+    "rtci-host": {
+      "rtci": {
+        "version": "0.4",
+        "default-features": false,
+        "features": [
+          "crypto-aws-lc-rs"
+        ]
+      }
+    },
+    "rtci-ffi": {
+      "rtci": {
+        "version": "0.4",
+        "default-features": false,
+        "features": [
+          "crypto-aws-lc-rs"
+        ]
+      },
+      "rtci-host": "0.2"
+    }
+  }
+}

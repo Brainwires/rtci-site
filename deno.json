@@ -1,0 +1,55 @@
+{
+  "tasks": {
+    "build": "deno task export && deno task search-index && deno task seo && deno task check-links",
+    "export": "deno run -A jsr:@denext/denext@4.23.0/cli export .",
+    "search-index": "deno run --allow-read=. --allow-write=out,public scripts/search-index.ts",
+    "sync": "deno run --allow-read --allow-write=vendor,data --allow-run=git --allow-net=github.com,objects.githubusercontent.com,release-assets.githubusercontent.com scripts/sync.ts",
+    "sync:check": "deno run --allow-read --allow-run=git --allow-net=github.com,objects.githubusercontent.com,release-assets.githubusercontent.com scripts/sync.ts --check",
+    "seo": "deno run --allow-read=. --allow-write=out scripts/seo.ts",
+    "check-links": "deno run --allow-read=out scripts/check-links.ts"
+  },
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "denext",
+    "lib": [
+      "deno.window",
+      "dom",
+      "dom.iterable",
+      "dom.asynciterable"
+    ]
+  },
+  "fmt": {
+    "useTabs": false,
+    "lineWidth": 100,
+    "indentWidth": 2,
+    "semiColons": true,
+    "singleQuote": false,
+    "proseWrap": "preserve",
+    "exclude": [
+      "vendor/",
+      "data/",
+      "out/",
+      ".denext/",
+      ".sources/"
+    ]
+  },
+  "lint": {
+    "exclude": [
+      "vendor/",
+      "data/",
+      "out/",
+      ".denext/",
+      ".sources/"
+    ]
+  },
+  "imports": {
+    "denext": "jsr:@denext/denext@4.23.0",
+    "denext/jsx-runtime": "jsr:@denext/denext@4.23.0/jsx-runtime",
+    "denext/jsx-dev-runtime": "jsr:@denext/denext@4.23.0/jsx-dev-runtime",
+    "denext/server": "jsr:@denext/denext@4.23.0/server",
+    "denext/client": "jsr:@denext/denext@4.23.0/client",
+    "denext/markdown": "jsr:@denext/denext@4.23.0/markdown",
+    "deno-dom": "jsr:@b-fuze/deno-dom@0.1.49",
+    "@std/toml": "jsr:@std/toml@1.0.11"
+  }
+}

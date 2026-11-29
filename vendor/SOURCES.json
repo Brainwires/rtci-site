@@ -1,0 +1,58 @@
+{
+  "note": "Verbatim copies of files at the release tags below, written by scripts/sync.ts. Do not edit.",
+  "repos": {
+    "rtci": {
+      "repo": "https://github.com/Brainwires/rtci",
+      "tag": "v0.4.0",
+      "commit": "df16228f9598c31a52b809f3d4e137483ebfe891",
+      "files": [
+        "README.md",
+        "CHANGELOG.md",
+        "docs/behaviour-profiles.md",
+        "docs/conformance.md",
+        "docs/interop.md",
+        "docs/conformance/audit/COUNTS.md",
+        "docs/conformance/audit/OPEN-MUST.md",
+        "docs/conformance/audit/RULES.md",
+        "examples/stream-driver-loopback/stream-driver-loopback.rs",
+        "rtci-crypto/README.md",
+        "rtci-datachannel/README.md",
+        "rtci-dtls/README.md",
+        "rtci-ice/README.md",
+        "rtci-interceptor/README.md",
+        "rtci-interceptor-derive/README.md",
+        "rtci-media/README.md",
+        "rtci-mdns/README.md",
+        "rtci-rtcp/README.md",
+        "rtci-rtp/README.md",
+        "rtci-sctp/README.md",
+        "rtci-sdp/README.md",
+        "rtci-sframe/README.md",
+        "rtci-shared/README.md",
+        "rtci-srtp/README.md",
+        "rtci-stun/README.md",
+        "rtci-turn/README.md",
+        "examples/stream-driver/README.md"
+      ]
+    },
+    "rtci-host": {
+      "repo": "https://github.com/Brainwires/rtci-host",
+      "tag": "v0.2.0",
+      "commit": "901f2140290d062261db32d19f4c072691f13cef",
+      "files": [
+        "crates/rtci-host/README.md",
+        "CHANGELOG.md",
+        "js/README.md"
+      ]
+    },
+    "rtci-ffi": {
+      "repo": "https://github.com/Brainwires/rtci-ffi",
+      "tag": "v0.1.0",
+      "commit": "d77321f9b5a5c5fd70615839ed25b8a6ef68dc89",
+      "files": [
+        "README.md",
+        "CHANGELOG.md"
+      ]
+    }
+  }
+}

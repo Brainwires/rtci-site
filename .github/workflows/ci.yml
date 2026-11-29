@@ -1,0 +1,56 @@
+# Builds the static site on every push and pull request, and checks that the generated data
+# (data/, vendor/) is what the release tags of rtci, rtci-host and rtci-ffi say.
+# There is no deploy job: hosting is configured outside this repository.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    name: build
+    # runners-first: a public repository; GitHub's hosted runners are free for it and give clean standard images (user's decision, 2026-11-29)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.9.8
+      - run: deno fmt --check
+      - run: deno lint
+      - name: Build (export, search index, Markdown twins and sitemap, link check)
+        run: deno task build
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: site
+          path: out/
+          if-no-files-found: error
+
+  sources:
+    name: generated data matches the release tags
+    # runners-first: a public repository; GitHub's hosted runners are free for it and give clean standard images (user's decision, 2026-11-29)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.9.8
+      - name: Clone the release tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag() { deno eval "import { RELEASES } from './scripts/releases.ts'; console.log(RELEASES['$1'].tag)"; }
+          for repo in rtci rtci-host rtci-ffi; do
+            git clone --quiet --depth 1 --branch "$(tag "$repo")" "https://github.com/Brainwires/$repo" ".sources/$repo"
+          done
+      - run: deno task sync:check

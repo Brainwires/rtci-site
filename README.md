@@ -1,0 +1,64 @@
+# rtci-site
+
+The documentation, install and download site for [rtci](https://github.com/Brainwires/rtci), the
+sans-I/O WebRTC implementation in Rust, and its sibling crates
+[rtci-host](https://github.com/Brainwires/rtci-host) and
+[rtci-ffi](https://github.com/Brainwires/rtci-ffi). Canonical URL: https://rtci.dev.
+
+It is a [denext](https://denext.dev) app, static-exported to plain HTML, laid out like the denext
+docs site: every page is a Server Component with no client JavaScript, except `/search`, whose
+results list is a `"use client"` island.
+
+## Build
+
+```sh
+deno task build
+```
+
+That is `export` (denext's static export into `out/`), `search-index` (`out/search-index.json`),
+`seo` (canonical and Open Graph tags, a Markdown twin of every page as `<path>/index.md` and
+`<path>.md`, `sitemap.xml`, `robots.txt`) and `check-links` (every internal link and anchor
+resolves). The output directory is **`out/`**, a complete static site. It starts no server.
+
+`deploy/nginx-markdown.conf` is a reference nginx snippet for serving `out/` with the Markdown
+twins on `Accept: text/markdown`. Nothing in this repository deploys.
+
+## What is generated, and from where
+
+The site documents the **released** versions only. Their sources are read at the release tags
+named in `scripts/releases.ts`:
+
+```sh
+deno task sync --rtci=<clone> --rtci-host=<clone> --rtci-ffi=<clone>   # write vendor/ and data/
+deno task sync:check                                                    # CI: fail if they differ
+```
+
+(each clone needs the tag; the default is `.sources/<name>`). `scripts/sync.ts` reads every file
+with `git show <tag>:<path>`, so a clone's branch or local edits never leak in, and writes:
+
+| Output                  | From                                                                                                                                                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `vendor/<repo>/...`     | verbatim copies of the READMEs, CHANGELOGs, `docs/behaviour-profiles.md`, `docs/interop.md`, `docs/conformance.md`, the audit's `COUNTS.md` / `OPEN-MUST.md` / `RULES.md` and one example (`vendor/SOURCES.json` lists them with tag and commit) |
+| `data/releases.json`    | versions, tags, commits, MSRV, licence; the rtci-ffi release's assets and SHA-256 from its own `SHA256SUMS`                                                                                                                                      |
+| `data/crates.json`      | every published crate from the manifests: description, features and their comments, docs.rs features                                                                                                                                             |
+| `data/api.json`         | each crate's public modules and items, read from `lib.rs` along `pub mod` (`scripts/lib/rust.ts`)                                                                                                                                                |
+| `data/ffi.json`         | rtci-ffi's `#[dodo_bindgen]` calls (Rust docs) with the generated TypeScript signatures                                                                                                                                                          |
+| `data/profiles.json`    | `docs/behaviour-profiles.md` as sections and tables; its stated counts are checked against its table                                                                                                                                             |
+| `data/conformance.json` | the audit's `COUNTS.md` tables, the README's Status section, the count of audited specifications                                                                                                                                                 |
+
+The guides (`app/docs/<slug>/content.md`) are written by hand. Their code is not: a line
+`@code <repo> <path> "<heading>" [n]` or `@file <repo> <path>` is replaced at build time with the
+block (or file) copied from `vendor/`, captioned with a link to the file at the tag.
+
+## Layout
+
+- `app/`: the routes (`app/docs/<slug>/page.tsx`; `app/docs/api/[crate]` and
+  `app/docs/changelog/[release]` are generated per crate and per release).
+- `components/`: the docs shell, code blocks, the Markdown guide renderer, the search form.
+- `lib/`: release facts, Markdown and link rewriting, the API data, the changelog splitter.
+- `scripts/`: `sync.ts` (data), `search-index.ts`, `seo.ts`, `check-links.ts`.
+
+## Licence
+
+MIT OR Apache-2.0, as rtci. Parts are adapted from the denext docs site (MIT); see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

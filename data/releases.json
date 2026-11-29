@@ -1,0 +1,62 @@
+{
+  "rtci": {
+    "version": "0.4.0",
+    "tag": "v0.4.0",
+    "commit": "df16228f9598c31a52b809f3d4e137483ebfe891",
+    "repo": "https://github.com/Brainwires/rtci",
+    "rustVersion": "1.89",
+    "edition": "2024",
+    "license": "MIT OR Apache-2.0"
+  },
+  "rtci-host": {
+    "version": "0.2.0",
+    "tag": "v0.2.0",
+    "commit": "901f2140290d062261db32d19f4c072691f13cef",
+    "repo": "https://github.com/Brainwires/rtci-host",
+    "rustVersion": null,
+    "edition": "2024",
+    "license": "MIT OR Apache-2.0"
+  },
+  "rtci-ffi": {
+    "version": "0.1.0",
+    "tag": "v0.1.0",
+    "commit": "d77321f9b5a5c5fd70615839ed25b8a6ef68dc89",
+    "repo": "https://github.com/Brainwires/rtci-ffi",
+    "rustVersion": null,
+    "edition": "2024",
+    "license": "MIT OR Apache-2.0",
+    "assets": {
+      "sha256sums": "https://github.com/Brainwires/rtci-ffi/releases/download/v0.1.0/SHA256SUMS",
+      "files": [
+        {
+          "file": "rtci_ffi.aarch64-apple-darwin.dylib",
+          "sha256": "49acc3282de17be14ad061982165e04115fb8a31e56712c81d8daace6cce2ff2"
+        },
+        {
+          "file": "rtci_ffi.aarch64-unknown-linux-gnu.so",
+          "sha256": "ee25d6def957c011be5f004f16f47ff825930fe9235cfa76628b440e0e4d643f"
+        },
+        {
+          "file": "rtci_ffi.ts",
+          "sha256": "4a35a1e96eb5d5d65cbdc227e89fbb82ebf9f1b1e93bcecfe97a3f127017632e"
+        },
+        {
+          "file": "rtci_ffi.x86_64-apple-darwin.dylib",
+          "sha256": "1aef3b81ad6d04a898f571ae52016b6192060c5302b583018499ecda42e32278"
+        },
+        {
+          "file": "rtci_ffi.x86_64-pc-windows-msvc.dll",
+          "sha256": "97c134ef0e649113eb30abf4404c5bc5cc603d3e976cea87f0948da70343eea1"
+        },
+        {
+          "file": "rtci_ffi.x86_64-unknown-linux-gnu.so",
+          "sha256": "a98906b317c4d500726457d0c69cab9a13341a4581707b504f1e2aa241a6063f"
+        },
+        {
+          "file": "rust_type.ts",
+          "sha256": "3390361cef33d6484bba1d08bb23429bd819eba1b67a122882badce3a74c9a8a"
+        }
+      ]
+    }
+  }
+}

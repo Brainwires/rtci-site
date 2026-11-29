@@ -1,0 +1,317 @@
+// Install & download. Crates, versions, features and their manifest comments come from
+// data/crates.json; the rtci-ffi assets and checksums from the release's own SHA256SUMS
+// (data/releases.json). Both are written by scripts/sync.ts from the release tags.
+import { Callout, Code, DocsShell } from "../../../components/ui.tsx";
+import { blobAt, cratesIo, docsRs, FFI, HOST, RTCI } from "../../../lib/site.ts";
+import { renderInline } from "../../../lib/markdown.ts";
+import crates from "../../../data/crates.json" with { type: "json" };
+
+export const metadata = {
+  title: "Install & download",
+  description:
+    "cargo add lines for rtci and every rtci-* crate with their features, the MSRV, the platforms CI tests, the rtci-ffi prebuilt libraries with their SHA-256 checksums, and the licence.",
+};
+
+/** What each feature of the `rtci` crate does, in the README's words ("Crypto Providers"). */
+const RTCI_FEATURES: Record<string, string> = {
+  "crypto-ring":
+    "Default. The ring crypto provider, no C toolchain required. Additive with `crypto-aws-lc-rs`: with both on, ring is preferred.",
+  "crypto-aws-lc-rs":
+    "The aws-lc-rs crypto provider (pulls in the aws-lc-sys C toolchain). Use it with `default-features = false` to leave ring out.",
+  pem: "PEM certificate import in DTLS.",
+  "turn-tls-webpki-roots":
+    "The Mozilla root certificates (webpki-roots, CDLA-Permissive-2.0) for the engine's TURN-over-TLS connections; without it the application gives roots or a verifier (`with_turn_tls`).",
+  openssl: "An OpenSSL AES-CTR cipher for SRTP.",
+  "vendored-openssl": "As `openssl`, with OpenSSL built from source.",
+};
+
+function FeatureTable(
+  { features, defaults, describe }: {
+    features: { name: string; enables: string[]; comment?: string }[];
+    defaults: string[];
+    describe?: Record<string, string>;
+  },
+) {
+  if (!features.length) return <p>No Cargo features.</p>;
+  return (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Default</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {features.map((f) => (
+            <tr key={f.name}>
+              <td>
+                <code>{f.name}</code>
+              </td>
+              <td>{defaults.includes(f.name) ? "yes" : ""}</td>
+              <td>
+                <span
+                  dangerouslySetInnerHTML={{
+                    __html: renderInline(describe?.[f.name] ?? f.comment ?? ""),
+                  }}
+                />
+                {f.enables.length > 0 && (
+                  <span class="enables">
+                    enables {f.enables.map((e, i) => (
+                      <span key={e}>
+                        {i > 0 && ", "}
+                        <code>{e}</code>
+                      </span>
+                    ))}
+                  </span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const root = crates.rtci.find((c) => c.name === "rtci")!;
+const others = crates.rtci.filter((c) => c.name !== "rtci");
+const ffiLibs = FFI.assets.files.filter((f) => /\.(so|dylib|dll)$/.test(f.file));
+const ffiOther = FFI.assets.files.filter((f) => !/\.(so|dylib|dll)$/.test(f.file));
+const targetOf = (file: string) => file.replace(/^rtci_ffi\./, "").replace(/\.(so|dylib|dll)$/, "");
+const pinRtci = crates.pins["rtci-host"].rtci as { version: string; features: string[] };
+
+export default function Install() {
+  return (
+    <DocsShell
+      active="install"
+      title="Install & download"
+      lead={`rtci ${RTCI.version}, rtci-host ${HOST.version} and rtci-ffi ${FFI.version}, as released on crates.io and GitHub.`}
+    >
+      <h2>Requirements</h2>
+      <ul>
+        <li>
+          <strong>Rust:</strong> the rtci crates use edition{" "}
+          {RTCI.edition}; the minimum supported Rust version is <strong>{RTCI.rustVersion}</strong>
+          {" "}
+          (<code>rust-version</code>{" "}
+          in the manifests, checked by CI&apos;s MSRV job). rtci-host and rtci-ffi use edition{" "}
+          {HOST.edition} and declare no <code>rust-version</code>.
+        </li>
+        <li>
+          <strong>Platforms:</strong>{" "}
+          rtci&apos;s CI builds and tests the workspace on Linux, macOS and Windows (<a
+            href={blobAt("rtci", ".github/workflows/cargo.yml")}
+            rel="noopener"
+          >
+            cargo.yml
+          </a>). The real-network test environment and the browser interop run on Linux only (they
+          need network namespaces). rtci-ffi is prebuilt for Linux x64 and arm64, macOS arm64 and
+          x64, and Windows x64.
+        </li>
+        <li>
+          <strong>C toolchain:</strong> none for the default <code>crypto-ring</code> provider.{" "}
+          <code>crypto-aws-lc-rs</code>{" "}
+          pulls in the aws-lc-sys C toolchain, and so do rtci-host and rtci-ffi, which build rtci
+          with it.
+        </li>
+      </ul>
+
+      <h2>rtci, the engine</h2>
+      <Code lang="sh">{`cargo add rtci@${RTCI.version}`}</Code>
+      <p>
+        Or in <code>Cargo.toml</code>, with the provider chosen (from the README):
+      </p>
+      <Code lang="toml" source="README.md, Crypto Providers" href={blobAt("rtci", "README.md")}>
+        {`# Default: the ring provider, no C toolchain required.
+rtci = "0.4"
+
+# aws-lc-rs instead (pulls in the aws-lc-sys C toolchain).
+rtci = { version = "0.4", default-features = false, features = ["crypto-aws-lc-rs"] }`}
+      </Code>
+      <p>
+        There is no process-global provider to install: the provider is selected per peer connection
+        through{" "}
+        <code>SettingEngine::set_crypto_provider</code>, so two peer connections in one process may
+        use different ones. See <a href="/docs/crypto">DTLS, SRTP and crypto providers</a>.
+      </p>
+      <FeatureTable
+        features={root.features}
+        defaults={root.defaultFeatures}
+        describe={RTCI_FEATURES}
+      />
+      <Callout kind="warn">
+        <strong>Cargo unifies features.</strong> One crate of a build that turns{" "}
+        <code>chrome-defaults</code> or <code>performance-defaults</code>{" "}
+        on changes the defaults of every user of rtci in that build. Prefer{" "}
+        <code>SettingEngineBuilder::with_behaviour_profile</code>; see{" "}
+        <a href="/docs/profiles">Behaviour profiles</a>.
+      </Callout>
+      <p>
+        docs.rs builds rtci with {(root.docsRs.features ?? []).map((f, i) => (
+          <span key={f}>
+            {i > 0 && ", "}
+            <code>{f}</code>
+          </span>
+        ))}
+        .
+      </p>
+
+      <h2>The protocol crates</h2>
+      <p>
+        Each protocol is a crate of its own, usable alone and re-exported by <code>rtci</code>{" "}
+        (<code>rtci::ice</code>,{" "}
+        <code>rtci::dtls</code>, ...): an application of the peer connection needs only{" "}
+        <code>rtci</code>. All are version {RTCI.version}, MSRV{" "}
+        {RTCI.rustVersion}, MIT OR Apache-2.0.
+      </p>
+      <div class="crate-installs">
+        {others.map((c) => (
+          <section key={c.name} class="crate-install">
+            <h3 id={c.name}>{c.name}</h3>
+            <p>
+              {c.description}{" "}
+              <span class="crate-links">
+                <a href={cratesIo(c.name, c.version)} rel="noopener">crates.io</a> ·{" "}
+                <a href={docsRs(c.name, c.version)} rel="noopener">docs.rs</a> ·{" "}
+                <a href={`/docs/api/${c.name}`}>API</a>
+              </span>
+            </p>
+            <Code lang="sh">{`cargo add ${c.name}@${c.version}`}</Code>
+            {c.features.length > 0 && (
+              <FeatureTable features={c.features} defaults={c.defaultFeatures} />
+            )}
+          </section>
+        ))}
+      </div>
+      <p>
+        Not published: {crates.rtciUnpublished.map((n, i) => (
+          <span key={n}>
+            {i > 0 && ", "}
+            <code>{n}</code>
+          </span>
+        ))} (the video pipeline, in development, and example and test crates).
+      </p>
+
+      <h2>rtci-host</h2>
+      <Code lang="sh">{`cargo add rtci-host@${HOST.version}`}</Code>
+      <p>
+        {crates.host.description}. It depends on <code>rtci = "{pinRtci.version}"</code>{" "}
+        with default features off and <code>{pinRtci.features.join(", ")}</code>{" "}
+        on (its manifest). The engine is single-threaded: run it on a current-thread tokio runtime
+        or inside a <code>tokio::task::LocalSet</code>. See{" "}
+        <a href="/docs/rtci-host">Using rtci-host</a>.
+      </p>
+
+      <h2>rtci-ffi: prebuilt libraries</h2>
+      <p>
+        rtci-ffi is a dynamic library (<code>cdylib</code>) for JavaScript runtimes that load WebRTC
+        through FFI. Its <code>{FFI.tag}</code>{" "}
+        GitHub release attaches the library for each target with a SHA-256 checksum, the generated
+        TypeScript bindings (<code>rtci_ffi.ts</code>, <code>rust_type.ts</code>) and a combined
+        {" "}
+        <code>SHA256SUMS</code>. The checksums below are copied from that{" "}
+        <a href={FFI.assets.sha256sums} rel="noopener">SHA256SUMS</a>.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Target</th>
+              <th>File</th>
+              <th>SHA-256</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ffiLibs.map((f) => (
+              <tr key={f.file}>
+                <td>
+                  <code>{targetOf(f.file)}</code>
+                </td>
+                <td>
+                  <a
+                    href={`${FFI.repo}/releases/download/${FFI.tag}/${f.file}`}
+                    rel="noopener"
+                  >
+                    {f.file}
+                  </a>
+                </td>
+                <td class="hash">
+                  <code>{f.sha256}</code>
+                </td>
+              </tr>
+            ))}
+            {ffiOther.map((f) => (
+              <tr key={f.file}>
+                <td>bindings</td>
+                <td>
+                  <a
+                    href={`${FFI.repo}/releases/download/${FFI.tag}/${f.file}`}
+                    rel="noopener"
+                  >
+                    {f.file}
+                  </a>
+                </td>
+                <td class="hash">
+                  <code>{f.sha256}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Put the library beside the bindings it came with. The JavaScript shim loads{" "}
+        <code>rtci_ffi.&lt;target&gt;.&lt;ext&gt;</code>{" "}
+        from there and refuses it unless its bytes match the checksum and <code>buildId()</code> is
+        {" "}
+        <code>rtci-ffi/{FFI.version}</code>. To check a download by hand against the release&apos;s
+        list:
+      </p>
+      <Code lang="sh">
+        {`sha256sum -c SHA256SUMS --ignore-missing      # Linux
+shasum -a 256 -c SHA256SUMS --ignore-missing   # macOS`}
+      </Code>
+      <p>
+        To build the library and the bindings from source instead, with{" "}
+        <code>dodo-bindgen-cli</code> 2.0.0 installed, from a checkout of the tag:
+      </p>
+      <Code
+        lang="sh"
+        source="rtci-ffi README.md, Building the bindings"
+        href={blobAt("rtci-ffi", "README.md")}
+      >
+        {`dodo-bindgen -o bindings/rtci_ffi.ts        # release; -d for a debug build
+deno fmt bindings/rtci_ffi.ts bindings/rust_type.ts`}
+      </Code>
+      <p>
+        The library needs <code>panic = "unwind"</code>{" "}
+        (the crate&apos;s profiles set it; it refuses to build under abort). The crate is also on
+        crates.io (<a href={cratesIo("rtci-ffi", FFI.version)} rel="noopener">rtci-ffi</a>). See
+        {" "}
+        <a href="/docs/rtci-ffi">rtci-ffi from JavaScript</a>.
+      </p>
+
+      <h2>Licence</h2>
+      <p>
+        rtci, every rtci-* crate, rtci-host and rtci-ffi are licensed under either of the MIT
+        licence or the Apache License, Version 2.0, at your option (
+        <a href={blobAt("rtci", "LICENSE-MIT")} rel="noopener">LICENSE-MIT</a>,{" "}
+        <a href={blobAt("rtci", "LICENSE-APACHE")} rel="noopener">LICENSE-APACHE</a>
+        ). rtci descends from webrtc-rs{" "}
+        <code>rtc</code>; upstream&apos;s licence and copyright notices are retained. The optional
+        {" "}
+        <code>turn-tls-webpki-roots</code>{" "}
+        feature adds the Mozilla root certificates, which are CDLA-Permissive-2.0.
+      </p>
+      <Callout>
+        <strong>rtci-ring.</strong> The project also publishes{" "}
+        <a href={cratesIo("rtci-ring")} rel="noopener">rtci-ring</a>{" "}
+        0.17.14, its fork of ring 0.17.14 in which RSA private values are erased before their memory
+        is freed (its crates.io description). rtci {RTCI.version}&apos;s manifests depend on{" "}
+        <code>ring</code> 0.17.14 from crates.io, not on rtci-ring.
+      </Callout>
+    </DocsShell>
+  );
+}
