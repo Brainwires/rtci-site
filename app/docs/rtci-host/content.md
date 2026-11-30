@@ -59,7 +59,7 @@ the gate has answered:
 With a synchronous gate the `opdone` is queued before the call returns, so a front end has one
 code path for both kinds of gate.
 
-## End of candidates, and one departure from rtci's default
+## End of candidates, and one difference from rtci's default
 
 A connection ends its own gathering. The peer's end of candidates is the front end's to pass on
 (`add_ice_candidate` with an empty candidate, or `a=end-of-candidates`). The host also reaches

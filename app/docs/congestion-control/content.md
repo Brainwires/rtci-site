@@ -61,8 +61,11 @@ Opt-in pieces have their own `configure_*` functions in `interceptor_registry`, 
 
 The default set installs the RTP circuit breaker (RFC 8083); `OnCircuitBreaker` events say what it
 did, and its handle is in `DefaultInterceptorHandles`. Its packet size is one of the three standing
-departures from a MUST: see [Conformance](/docs/conformance) and the `cb.packet-size` row of the
-[profiles table](/docs/profiles).
+departures from a MUST: RFC 8083 section 3 takes s over the last four frames, which ceased talking
+calls with silences in the repository's measurement; libwebrtc has no RTP circuit breaker to
+follow, so the default (s over the window the sending rate is measured over) is a choice of rtci's
+default profile, and `StrictRfc` selects the RFC form. See [Conformance](/docs/conformance) and the
+`cb.packet-size` row of the [profiles table](/docs/profiles).
 
 ## The Performance profile
 

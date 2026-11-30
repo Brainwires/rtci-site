@@ -119,10 +119,14 @@ export default async function Conformance() {
         deployed peer cannot interoperate with the RFC form (the audit&apos;s <code>setting</code>
         {" "}
         rows), the <code>conflict</code>{" "}
-        rows where a W3C specification governing the API wins, and the standing departures the owner
-        decided, listed in{" "}
+        rows where a W3C specification governing the API wins, and the standing departures listed
+        in{" "}
         <a href={blobAt("rtci", "docs/conformance.md")} rel="noopener">docs/conformance.md</a>{" "}
-        each with the setting that gives the RFC form. Every one of these is a setting, and the{" "}
+        each with its ground and the setting that gives the RFC form. A default that is not the
+        RFC text is justified first by the standards bodies&apos; current work (errata, bis drafts,
+        W3C candidate corrections), then by what libwebrtc as shipped in Chrome does, then by a
+        measurement recorded in the repository; where none of these supports it, the
+        documentation says it is a choice of rtci&apos;s default profile. Every one of these is a setting, and the{" "}
         <code>StrictRfc</code>{" "}
         profile selects the RFC forms (it does not interoperate with browsers). The full list, with
         each value per profile:{" "}
