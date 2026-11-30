@@ -30,7 +30,8 @@
       "data/",
       "out/",
       ".denext/",
-      ".sources/"
+      ".sources/",
+      "overrides/"
     ]
   },
   "lint": {

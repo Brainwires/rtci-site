@@ -46,6 +46,21 @@ with `git show <tag>:<path>`, so a clone's branch or local edits never leak in, 
 | `data/profiles.json`    | `docs/behaviour-profiles.md` as sections and tables; its stated counts are checked against its table                                                                                                                                             |
 | `data/conformance.json` | the audit's `COUNTS.md` tables, the README's Status section, the count of audited specifications                                                                                                                                                 |
 
+### Revisions after a release (`overrides/`)
+
+Where a released document's text was revised after the release (a correction verified against
+the tag's code, or a justification restated on its grounds), the site shows the revised text:
+`overrides/<repo>/<tag>/*.md`, one file per change, each naming the vendored file and the
+section (`replace: section`, `heading: "## ..."`) or exact passage (`replace: text`, with
+`<!-- original -->` and `<!-- replacement -->`) it replaces, and a one-line `reason`
+(`lib/overrides.ts` documents the format). Pages apply them when they read a vendored document,
+and `sync` derives the profiles and conformance data from the revised text; `vendor/` stays a
+verbatim copy. Each revised passage carries a visible note and a link to the text as released.
+`deno task sync:check` fails when an override's section or passage is no longer in the tag's
+document, and reports an override the tag already says (delete it after a release that carries
+the fix) or a directory kept for an older tag. `overrides/` is excluded from `deno fmt`: an
+original passage must match the tag byte for byte.
+
 The guides (`app/docs/<slug>/content.md`) are written by hand. Their code is not: a line
 `@code <repo> <path> "<heading>" [n]` or `@file <repo> <path>` is replaced at build time with the
 block (or file) copied from `vendor/`, captioned with a link to the file at the tag.

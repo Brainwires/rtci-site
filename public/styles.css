@@ -1434,6 +1434,12 @@ td.hash code {
 .crate-install h3 {
   margin-top: 28px;
 }
+.callout {
+  border-left: 3px solid var(--warn);
+  background: var(--panel);
+  padding: 4px 14px;
+  margin: 12px 0 20px;
+}
 .generated-note {
   color: var(--muted);
   font-size: 0.88em;

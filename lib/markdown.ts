@@ -5,7 +5,8 @@
 // The renderer is denext's own (`denext/markdown`, first-party, escapes raw HTML).
 
 import { renderMarkdown } from "denext/markdown";
-import { blobAt, PAGE_FOR, type RepoKey, treeAt } from "./site.ts";
+import { blobAt, PAGE_FOR, RELEASE, type RepoKey, treeAt } from "./site.ts";
+import { applyOverrides, loadOverrides } from "./overrides.ts";
 
 export { renderMarkdown };
 
@@ -89,9 +90,15 @@ export function renderInline(md: string, repo?: RepoKey, sourcePath?: string): s
   return repo && sourcePath ? rewriteLinks(html, repo, sourcePath) : html;
 }
 
-/** Read a vendored file (`vendor/<repo>/<path>`). */
+/**
+ * Read a vendored file (`vendor/<repo>/<path>`), with the site's overrides for that release
+ * applied (`overrides/<repo>/<tag>/`, `lib/overrides.ts`): each revised passage carries a note
+ * and a link to the text as released.
+ */
 export async function readVendored(repo: RepoKey, path: string): Promise<string> {
-  return await Deno.readTextFile(new URL(`../vendor/${repo}/${path}`, import.meta.url));
+  const text = await Deno.readTextFile(new URL(`../vendor/${repo}/${path}`, import.meta.url));
+  const { tag, version } = RELEASE[repo];
+  return applyOverrides(loadOverrides(repo, tag), path, text, version, blobAt(repo, path));
 }
 
 /** Drop the leading `# Title` and a raw-HTML banner, which the page shell replaces. */

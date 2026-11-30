@@ -46,9 +46,39 @@ function T({ table, cls }: { table: Table; cls?: string }) {
 
 const AUDIT = "docs/conformance/audit";
 
+/** The body of the `## <heading>` section of a Markdown document (to the next `## `). */
+function section(md: string, heading: string): string {
+  const start = md.indexOf(`\n## ${heading}\n`);
+  if (start === -1) throw new Error(`docs/conformance.md: no section "${heading}"`);
+  const body = md.slice(start + heading.length + 5);
+  const end = body.search(/\n## /);
+  return end === -1 ? body : body.slice(0, end);
+}
+
+/** True when the rtci release this site documents is `0.4.1` or later. */
+function atLeast041(version: string): boolean {
+  const [maj, min, patch] = version.split(".").map((n) => parseInt(n, 10));
+  return maj > 0 || min > 4 || (min === 4 && patch >= 1);
+}
+
+/** The audit rows 0.4.0 recorded `tested` while a forged ChangeCipherSpec violated them. */
+const CCS_ROWS = [
+  "RFC6347-4.1.2.1-3",
+  "RFC6347-4.1.2.1-5",
+  "RFC6347-4.1.2.7-1",
+  "RFC6347-4.1.2.7-3",
+  "RFC9146-3-6",
+  "RFC9146-6-2",
+];
+
 export default async function Conformance() {
   const openMust = await readVendored("rtci", `${AUDIT}/OPEN-MUST.md`);
   const arithmetic = /## Arithmetic\n([\s\S]*?)\n## /.exec(openMust)?.[1] ?? "";
+  // docs/conformance.md as released, with the site's revisions (overrides/) applied.
+  const conformanceMd = await readVendored("rtci", "docs/conformance.md");
+  const departuresMust = section(conformanceMd, "Standing departures from a MUST");
+  const departuresShould = section(conformanceMd, "Standing departures from a SHOULD");
+  const ccsFixed = atLeast041(RTCI.version);
   return (
     <DocsShell
       active="conformance"
@@ -95,6 +125,24 @@ export default async function Conformance() {
         <code>conflict</code>, "tested as the default" counts <code>tested</code> alone.
       </p>
       <T table={conformance.rfcBehaviour as Table} />
+      <div class="callout">
+        <p>
+          <strong>A correction to these counts.</strong> {CCS_ROWS.length} rows are recorded{" "}
+          <code>tested</code> in 0.4.0 although a defect violated them:{" "}
+          {CCS_ROWS.map((r, i) => (
+            <span key={r}>
+              {i ? ", " : ""}
+              <code>{r}</code>
+            </span>
+          ))} (three MUST, three SHOULD; the fix also names{" "}
+          <code>RFC9146-6-1</code>). The four DTLS 1.2 record ciphers handed a record of content
+          type ChangeCipherSpec at a protected epoch back unopened, so one forged datagram from the
+          peer&apos;s address, without any key, could end an established DTLS 1.2 association (DTLS
+          1.3 was not affected). {ccsFixed
+            ? "Fixed in 0.4.1: every record of a protected epoch is now authenticated whatever its content type."
+            : "A fix is in preparation: every record of a protected epoch is authenticated whatever its content type."}
+        </p>
+      </div>
       <h3>Every verdict</h3>
       <T table={conformance.total as Table} />
       <details class="perfile">
@@ -119,21 +167,32 @@ export default async function Conformance() {
         deployed peer cannot interoperate with the RFC form (the audit&apos;s <code>setting</code>
         {" "}
         rows), the <code>conflict</code>{" "}
-        rows where a W3C specification governing the API wins, and the standing departures listed
-        in{" "}
-        <a href={blobAt("rtci", "docs/conformance.md")} rel="noopener">docs/conformance.md</a>{" "}
-        each with its ground and the setting that gives the RFC form. A default that is not the
-        RFC text is justified first by the standards bodies&apos; current work (errata, bis drafts,
-        W3C candidate corrections), then by what libwebrtc as shipped in Chrome does, then by a
-        measurement recorded in the repository; where none of these supports it, the
-        documentation says it is a choice of rtci&apos;s default profile. Every one of these is a setting, and the{" "}
-        <code>StrictRfc</code>{" "}
+        rows where a W3C specification governing the API wins, and the{" "}
+        <a href="#standing-departures">standing departures</a>, each with its ground and the setting
+        that gives the RFC form. A default that is not the RFC text is justified first by the
+        standards bodies&apos; current work (errata, bis drafts, W3C candidate corrections), then by
+        what libwebrtc as shipped in Chrome does, then by a measurement recorded in the repository;
+        where none of these supports it, the documentation says it is a choice of rtci&apos;s
+        default profile. Every one of these is a setting, and the <code>StrictRfc</code>{" "}
         profile selects the RFC forms (it does not interoperate with browsers). The full list, with
         each value per profile:{" "}
         <a href="/docs/profiles">
           Behaviour profiles
         </a>.
       </p>
+
+      <h2 id="standing-departures">Standing departures</h2>
+      <p>
+        The defaults that do not take the literal form of a MUST or SHOULD although a peer could
+        take it, each with its ground, what a peer can observe and the setting that gives the RFC
+        form, from{" "}
+        <a href={blobAt("rtci", "docs/conformance.md")} rel="noopener">docs/conformance.md</a>{" "}
+        ({RTCI.tag}).
+      </p>
+      <h3>From a MUST</h3>
+      <Html html={renderVendored(departuresMust, "rtci", "docs/conformance.md")} />
+      <h3>From a SHOULD</h3>
+      <Html html={renderVendored(departuresShould, "rtci", "docs/conformance.md")} />
 
       <h2>The interop gate</h2>
       <p>

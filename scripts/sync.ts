@@ -16,6 +16,11 @@
 //   data/ffi.json               rtci-ffi's exported calls: Rust docs + generated TypeScript types
 //   data/profiles.json          docs/behaviour-profiles.md as sections and tables
 //   data/conformance.json       docs/conformance/audit/COUNTS.md tables + the spec file count
+//
+// The site's overrides (`overrides/<repo>/<tag>/`, lib/overrides.ts) are checked against the
+// tags here: an override whose section or passage is gone from the tag's document fails the
+// run (with --check too); one the tag's document already says is reported. The data derived
+// from a document (profiles, the README's Status section) is derived from the revised text.
 
 import { parse as parseToml } from "@std/toml";
 import { TaggedSource } from "./lib/git.ts";
@@ -23,6 +28,7 @@ import { type ApiCrate, readCrateApi, scanStatements, summary } from "./lib/rust
 import { type MdSection, sections } from "./lib/md.ts";
 
 import { RELEASES } from "./releases.ts";
+import { applyOverrides, checkOverride, loadOverrides, type Override } from "../lib/overrides.ts";
 
 type RepoKey = keyof typeof RELEASES;
 
@@ -44,6 +50,26 @@ const sources = Object.fromEntries(
     new TaggedSource(args[key] ?? `${ROOT}/.sources/${key}`, RELEASES[key].tag),
   ]),
 ) as Record<RepoKey, TaggedSource>;
+
+// ---------------------------------------------------------------------------------------------
+// Overrides: site-authored revisions of released documents (lib/overrides.ts).
+
+const overrides = Object.fromEntries(
+  (Object.keys(RELEASES) as RepoKey[]).map((k) => [k, loadOverrides(k, RELEASES[k].tag)]),
+) as Record<RepoKey, Override[]>;
+const atTag = (key: RepoKey, path: string) =>
+  `${RELEASES[key].repo}/blob/${RELEASES[key].tag}/${path}`;
+const versionOf = (key: RepoKey) => RELEASES[key].tag.replace(/^v/, "");
+/** A document at the tag with the site's overrides applied (for data derived from it). */
+async function readRevised(key: RepoKey, path: string): Promise<string> {
+  return applyOverrides(
+    overrides[key],
+    path,
+    await sources[key].read(path),
+    versionOf(key),
+    atTag(key, path),
+  );
+}
 
 /** Everything this run produces: path relative to the repository → content. */
 const outputs = new Map<string, string>();
@@ -397,7 +423,7 @@ json("data/ffi.json", {
 // Behaviour profiles: docs/behaviour-profiles.md (itself generated from the code's table and
 // checked by rtci's CI), as sections and tables, with its own counts cross-checked.
 
-const profilesMd = await sources.rtci.read("docs/behaviour-profiles.md");
+const profilesMd = await readRevised("rtci", "docs/behaviour-profiles.md");
 const profileSections = sections(profilesMd, 2);
 const governed = profileSections.find((s) => /^1\. Defaults that differ/.test(s.heading));
 const governedTable = governed?.blocks.find((b) => b.kind === "table");
@@ -459,7 +485,7 @@ const auditFiles = [...await sources.rtci.files()].filter((p) =>
 );
 const NOT_SPECS = /\/(COUNTS|OPEN-MUST|RULES)\.md$|-summary\.md$/;
 const specFiles = auditFiles.filter((p) => !NOT_SPECS.test(p)).map((p) => p.split("/").pop()!);
-const readme = await sources.rtci.read("README.md");
+const readme = await readRevised("rtci", "README.md");
 const status = /\n## Status\n([\s\S]*?)\n## /.exec(readme)?.[1].trim();
 if (!status) throw new Error("README.md: no Status section");
 const statedSpecs = /against (\d+) specifications/.exec(status)?.[1];
@@ -485,9 +511,40 @@ for (const key of Object.keys(VENDOR) as RepoKey[]) {
     outputs.set(`vendor/${key}/${path}`, await sources[key].read(path));
   }
 }
+// Every override names a vendored file, and its section or passage must still be in the tag's
+// document; one the document already says is reported for deletion.
+const overrideErrors: string[] = [];
+let overridesApplied = 0;
+for (const key of Object.keys(RELEASES) as RepoKey[]) {
+  for (const o of overrides[key]) {
+    if (!VENDOR[key].includes(o.file)) {
+      overrideErrors.push(`${o.source}: ${o.file} is not a vendored file of ${key}`);
+      continue;
+    }
+    const r = checkOverride(o, await sources[key].read(o.file));
+    if (r.error) overrideErrors.push(r.error);
+    else if (r.identical) console.warn(`override no longer needed: ${r.identical}`);
+    else overridesApplied++;
+  }
+  // Overrides kept for a tag the site no longer documents.
+  try {
+    for (const e of Deno.readDirSync(`${ROOT}/overrides/${key}`)) {
+      if (e.isDirectory && e.name !== RELEASES[key].tag) {
+        console.warn(`override directory for an old tag: overrides/${key}/${e.name}; delete it`);
+      }
+    }
+  } catch (e) {
+    if (!(e instanceof Deno.errors.NotFound)) throw e;
+  }
+}
+if (overrideErrors.length) {
+  for (const e of overrideErrors) console.error(`override: ${e}`);
+  Deno.exit(1);
+}
+
 json("vendor/SOURCES.json", {
   note:
-    "Verbatim copies of files at the release tags below, written by scripts/sync.ts. Do not edit.",
+    "Verbatim copies of files at the release tags below, written by scripts/sync.ts. Do not edit. Pages apply the site's revisions in overrides/ on top (lib/overrides.ts).",
   repos: Object.fromEntries(
     (Object.keys(RELEASES) as RepoKey[]).map((
       k,
@@ -541,7 +598,7 @@ const apiItems = api.reduce((n, c) => n + c.modules.reduce((m, mod) => m + mod.i
 console.log(
   `${
     CHECK ? "check" : "sync"
-  }: ${outputs.size} files, ${api.length} crates, ${apiItems} API entries, ${ffiCalls.length} FFI calls, ${rows.length} governed behaviours; ${stale} ${
+  }: ${outputs.size} files, ${api.length} crates, ${apiItems} API entries, ${ffiCalls.length} FFI calls, ${rows.length} governed behaviours, ${overridesApplied} overrides; ${stale} ${
     CHECK ? "stale" : "changed"
   }`,
 );

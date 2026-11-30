@@ -1,5 +1,5 @@
 {
-  "note": "Verbatim copies of files at the release tags below, written by scripts/sync.ts. Do not edit.",
+  "note": "Verbatim copies of files at the release tags below, written by scripts/sync.ts. Do not edit. Pages apply the site's revisions in overrides/ on top (lib/overrides.ts).",
   "repos": {
     "rtci": {
       "repo": "https://github.com/Brainwires/rtci",
