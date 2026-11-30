@@ -1,7 +1,8 @@
 // The landing page. Every statement here restates rtci's README, its manifests or the audit's
 // generated counts at the release tag (data/), with the source linked.
 import { Code } from "../components/ui.tsx";
-import { blobAt, cratesIo, docsRs, FFI, HOST, RTCI, SECURITY_NOTICE } from "../lib/site.ts";
+import { AUDIT_SCOPE, blobAt, cratesIo, docsRs, FFI, HOST, RTCI, WHATS_NEW } from "../lib/site.ts";
+import { renderInline } from "../lib/markdown.ts";
 import crates from "../data/crates.json" with { type: "json" };
 import conformance from "../data/conformance.json" with { type: "json" };
 import profiles from "../data/profiles.json" with { type: "json" };
@@ -91,7 +92,9 @@ const FAMILY = [
     version: HOST.version,
     role: "Host I/O",
     body: crates.host.description,
-    extra: "Front ends build on it; rtci-ffi is one.",
+    extra: `Front ends build on it; rtci-ffi is one. Both still build against rtci ${
+      crates.pins["rtci-host"].rtci.version
+    } (their manifests), not ${RTCI.version}.`,
     repo: HOST.repo,
   },
   {
@@ -133,15 +136,12 @@ export default function Landing() {
           <a class="btn" href="/docs/api">API reference</a>
         </div>
         <Code lang="sh">{`cargo add rtci@${RTCI.version}`}</Code>
-        {SECURITY_NOTICE && (
+        {WHATS_NEW && (
           <div class="callout">
             <p>
-              <strong>Security: rtci {SECURITY_NOTICE.version} fixes</strong>{" "}
-              {SECURITY_NOTICE.summary} Update from 0.4.0 (<code>cargo update -p rtci</code>
-              ; rtci-host and rtci-ffi depend on rtci 0.4 and pick it up). See the{" "}
-              <a href={`/docs/changelog/${SECURITY_NOTICE.slug}`}>
-                changelog for {SECURITY_NOTICE.version}
-              </a>.
+              <strong>rtci {WHATS_NEW.version}:</strong>{" "}
+              <span dangerouslySetInnerHTML={{ __html: renderInline(WHATS_NEW.headline) }} />{" "}
+              <a href="/docs/changelog#whats-new">What&apos;s new in {WHATS_NEW.version}</a>.
             </p>
           </div>
         )}
@@ -253,6 +253,7 @@ export default function Landing() {
             </p>
           </div>
         </div>
+        {AUDIT_SCOPE && <p dangerouslySetInnerHTML={{ __html: renderInline(AUDIT_SCOPE) }} />}
         <p class="pillar-link">
           <a href="/docs/conformance">How the audit works, and what is open →</a>
         </p>

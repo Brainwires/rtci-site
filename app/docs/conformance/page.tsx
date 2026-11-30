@@ -3,7 +3,7 @@
 // open MUST rows' arithmetic from OPEN-MUST.md (vendored).
 import { DocsShell, Html } from "../../../components/ui.tsx";
 import { readVendored, renderInline, renderVendored } from "../../../lib/markdown.ts";
-import { blobAt, RTCI, treeAt } from "../../../lib/site.ts";
+import { AUDIT_SCOPE, blobAt, RTCI, treeAt } from "../../../lib/site.ts";
 import conformance from "../../../data/conformance.json" with { type: "json" };
 
 export const metadata = {
@@ -142,14 +142,22 @@ export default async function Conformance() {
           1.3 was not affected). {ccsFixed
             ? (
               <>
-                Fixed in 0.4.1: every record of a protected epoch is now authenticated whatever its
-                content type, and these rows hold for 0.4.1. Users of 0.4.0 and earlier should
-                update (<a href="/docs/changelog/rtci-0.4.1">changelog for 0.4.1</a>).
+                Fixed in 0.4.1 (<a href="/docs/changelog/rtci-0.4.1">changelog for 0.4.1</a>): every
+                record of a protected epoch is authenticated whatever its content type, and these
+                rows hold for 0.4.1 and later, {RTCI.version} included.
               </>
             )
             : "A fix is in preparation: every record of a protected epoch is authenticated whatever its content type."}
         </p>
       </div>
+      {AUDIT_SCOPE && (
+        <div class="callout">
+          <p>
+            <strong>What the counts cover.</strong>{" "}
+            <span dangerouslySetInnerHTML={{ __html: renderInline(AUDIT_SCOPE) }} />
+          </p>
+        </div>
+      )}
       <h3>Every verdict</h3>
       <T table={conformance.total as Table} />
       <details class="perfile">

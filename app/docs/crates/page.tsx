@@ -174,8 +174,11 @@ export default function Crates() {
       <Callout>
         Versions move together inside the rtci workspace (every crate is {RTCI.version}). rtci-host
         {" "}
-        {HOST.version} is built against rtci 0.4, and rtci-ffi {FFI.version}{" "}
-        against rtci-host 0.2 and rtci 0.4 (their manifests).
+        {HOST.version} is built against rtci {crates.pins["rtci-host"].rtci.version}, and rtci-ffi
+        {" "}
+        {FFI.version} against rtci-host {crates.pins["rtci-ffi"]["rtci-host"]} and rtci{" "}
+        {crates.pins["rtci-ffi"].rtci.version}{" "}
+        (their manifests and crates.io): neither has a release on rtci {RTCI.version} yet.
       </Callout>
     </DocsShell>
   );

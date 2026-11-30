@@ -10,8 +10,9 @@ lead: rtci-host {{host.version}} gives each Peer (one RTCPeerConnection) its soc
 cargo add rtci-host@{{host.version}}
 ```
 
-rtci-host depends on rtci 0.4 (default features off, `crypto-aws-lc-rs` on). Its README says:
-pre-1.0 and not externally audited; tested with rtci 0.4.
+rtci-host depends on rtci 0.4 (default features off, `crypto-aws-lc-rs` on), not on rtci
+{{rtci.version}}: rtci-host {{host.version}} has no release on rtci 0.5 yet, so it builds the engine
+at 0.4.x. Its README says: pre-1.0 and not externally audited; tested with rtci 0.4.
 
 ## The gate and the socket factory
 

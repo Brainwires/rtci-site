@@ -2,7 +2,7 @@
 // data/crates.json; the rtci-ffi assets and checksums from the release's own SHA256SUMS
 // (data/releases.json). Both are written by scripts/sync.ts from the release tags.
 import { Callout, Code, DocsShell } from "../../../components/ui.tsx";
-import { blobAt, cratesIo, docsRs, FFI, HOST, RTCI, SECURITY_NOTICE } from "../../../lib/site.ts";
+import { blobAt, cratesIo, docsRs, FFI, HOST, RTCI, WHATS_NEW } from "../../../lib/site.ts";
 import { renderInline } from "../../../lib/markdown.ts";
 import crates from "../../../data/crates.json" with { type: "json" };
 
@@ -18,7 +18,10 @@ const RTCI_FEATURES: Record<string, string> = {
     "Default. The ring crypto provider, no C toolchain required. Additive with `crypto-aws-lc-rs`: with both on, ring is preferred.",
   "crypto-aws-lc-rs":
     "The aws-lc-rs crypto provider (pulls in the aws-lc-sys C toolchain). Use it with `default-features = false` to leave ring out.",
-  pem: "PEM certificate import in DTLS.",
+  pem:
+    "Changes nothing: PEM certificate import and export is always built, and the feature is kept so that dependents that enable it still build.",
+  "ecdsa-rfc6979":
+    "RFC 6979 deterministic ECDSA for the certificate key (RFC 8446 appendix C.3): RustCrypto's `p256` / `p384`, selected by `SettingEngineBuilder::with_deterministic_ecdsa` and the `StrictRfc` profile, which needs it.",
   "turn-tls-webpki-roots":
     "The Mozilla root certificates (webpki-roots, CDLA-Permissive-2.0) for the engine's TURN-over-TLS connections; without it the application gives roots or a verifier (`with_turn_tls`).",
   openssl: "An OpenSSL AES-CTR cipher for SRTP.",
@@ -120,15 +123,14 @@ export default function Install() {
 
       <h2>rtci, the engine</h2>
       <Code lang="sh">{`cargo add rtci@${RTCI.version}`}</Code>
-      {SECURITY_NOTICE && (
+      {WHATS_NEW && (
         <div class="callout">
           <p>
-            <strong>Security: rtci {SECURITY_NOTICE.version} fixes</strong>{" "}
-            {SECURITY_NOTICE.summary} Update from 0.4.0 (<code>cargo update -p rtci</code>
-            ; rtci-host and rtci-ffi depend on rtci 0.4 and pick it up). See the{" "}
-            <a href={`/docs/changelog/${SECURITY_NOTICE.slug}`}>
-              changelog for {SECURITY_NOTICE.version}
-            </a>.
+            <strong>rtci {WHATS_NEW.version}:</strong>{" "}
+            <span dangerouslySetInnerHTML={{ __html: renderInline(WHATS_NEW.headline) }} /> See{" "}
+            <a href="/docs/changelog#whats-new">What&apos;s new in {WHATS_NEW.version}</a> and the
+            {" "}
+            <a href={`/docs/changelog/${WHATS_NEW.slug}`}>full changelog</a>.
           </p>
         </div>
       )}
@@ -137,10 +139,10 @@ export default function Install() {
       </p>
       <Code lang="toml" source="README.md, Crypto Providers" href={blobAt("rtci", "README.md")}>
         {`# Default: the ring provider, no C toolchain required.
-rtci = "0.4"
+rtci = "0.5"
 
 # aws-lc-rs instead (pulls in the aws-lc-sys C toolchain).
-rtci = { version = "0.4", default-features = false, features = ["crypto-aws-lc-rs"] }`}
+rtci = { version = "0.5", default-features = false, features = ["crypto-aws-lc-rs"] }`}
       </Code>
       <p>
         There is no process-global provider to install: the provider is selected per peer connection
@@ -211,8 +213,12 @@ rtci = { version = "0.4", default-features = false, features = ["crypto-aws-lc-r
       <p>
         {crates.host.description}. It depends on <code>rtci = "{pinRtci.version}"</code>{" "}
         with default features off and <code>{pinRtci.features.join(", ")}</code>{" "}
-        on (its manifest). The engine is single-threaded: run it on a current-thread tokio runtime
-        or inside a <code>tokio::task::LocalSet</code>. See{" "}
+        on (its manifest): rtci-host {HOST.version} and rtci-ffi {FFI.version} build against rtci
+        {" "}
+        {pinRtci.version}, not {RTCI.version}, so an application that uses rtci-host gets rtci{" "}
+        {pinRtci.version}.x for it (a direct dependency on rtci {RTCI.version}{" "}
+        as well would build both). The engine is single-threaded: run it on a current-thread tokio
+        runtime or inside a <code>tokio::task::LocalSet</code>. See{" "}
         <a href="/docs/rtci-host">Using rtci-host</a>.
       </p>
 
@@ -321,8 +327,13 @@ deno fmt bindings/rtci_ffi.ts bindings/rust_type.ts`}
         <strong>rtci-ring.</strong> The project also publishes{" "}
         <a href={cratesIo("rtci-ring")} rel="noopener">rtci-ring</a>{" "}
         0.17.14, its fork of ring 0.17.14 in which RSA private values are erased before their memory
-        is freed (its crates.io description). rtci {RTCI.version}&apos;s manifests depend on{" "}
-        <code>ring</code> 0.17.14 from crates.io, not on rtci-ring.
+        is freed (its crates.io description). rtci{" "}
+        {RTCI.version}&apos;s workspace manifest takes its <code>ring</code>{" "}
+        dependency from it (<code>
+          ring = {"{"} package = "rtci-ring", version = "0.17.14" {"}"}
+        </code>; the library is still <code>ring</code>); rtci 0.4 depended on <code>ring</code>
+        {" "}
+        0.17.14 from crates.io.
       </Callout>
     </DocsShell>
   );

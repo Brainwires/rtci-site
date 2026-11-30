@@ -2,7 +2,8 @@
 // one page per release (vendored from the release tags).
 import { DocsShell } from "../../../components/ui.tsx";
 import { allReleases } from "../../../lib/changelog.ts";
-import { FFI, HOST, RTCI } from "../../../lib/site.ts";
+import { renderInline } from "../../../lib/markdown.ts";
+import { AUDIT_SCOPE, FFI, HOST, RTCI, SECURITY_HISTORY, WHATS_NEW } from "../../../lib/site.ts";
 
 export const metadata = {
   title: "Changelog",
@@ -20,6 +21,25 @@ export default async function Changelog() {
       title="Changelog"
       lead={`From each repository's CHANGELOG.md at its release tag (rtci ${RTCI.tag}, rtci-host ${HOST.tag}, rtci-ffi ${FFI.tag}). Newest first.`}
     >
+      {WHATS_NEW && (
+        <>
+          <h2 id="whats-new">What&apos;s new in {WHATS_NEW.version}</h2>
+          <p>
+            rtci {WHATS_NEW.version} is{" "}
+            <span dangerouslySetInnerHTML={{ __html: renderInline(WHATS_NEW.headline) }} />
+          </p>
+          <ul>
+            {WHATS_NEW.points.map((p, i) => (
+              <li key={i} dangerouslySetInnerHTML={{ __html: renderInline(p) }} />
+            ))}
+          </ul>
+          {AUDIT_SCOPE && <p dangerouslySetInnerHTML={{ __html: renderInline(AUDIT_SCOPE) }} />}
+          <p>
+            Every change, with its RFC section, setting and test:{" "}
+            <a href={`/docs/changelog/${WHATS_NEW.slug}`}>rtci {WHATS_NEW.version}</a>.
+          </p>
+        </>
+      )}
       <h2>rtci</h2>
       <ul class="releases">
         {rtci.map((r) => (
@@ -30,6 +50,19 @@ export default async function Changelog() {
           </li>
         ))}
       </ul>
+      {SECURITY_HISTORY.length > 0 && (
+        <>
+          <h3>Security fixes in earlier releases</h3>
+          <ul>
+            {SECURITY_HISTORY.map((s) => (
+              <li key={s.slug}>
+                <a href={`/docs/changelog/${s.slug}`}>rtci {s.version}</a>{" "}
+                <span dangerouslySetInnerHTML={{ __html: renderInline(s.line) }} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <h2>rtci-host and rtci-ffi</h2>
       <ul class="releases">
         {releases.filter((r) => r.repo !== "rtci").map((r) => (

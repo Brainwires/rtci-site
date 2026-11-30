@@ -78,18 +78,48 @@ for (
 }
 
 /**
- * A security notice for the documented rtci release, shown on the landing and install pages:
- * set for a release that fixes a vulnerability earlier releases have (its changelog page slug).
+ * "What's new" for the documented rtci release (Markdown), restating the first paragraph of its
+ * CHANGELOG.md entry: shown in full on the changelog page, its `headline` on the landing and
+ * install pages. Set by hand when the release moves; null for a release without one.
  */
-export const SECURITY_NOTICE: { version: string; summary: string; slug: string } | null =
-  RTCI.version === "0.4.1"
-    ? {
-      version: "0.4.1",
-      summary:
-        "a forged DTLS 1.2 ChangeCipherSpec record, sent from the peer's address without any key, could end an established association. rtci 0.4.0 and every earlier release are affected; DTLS 1.3 is not.",
-      slug: "rtci-0.4.1",
-    }
-    : null;
+export const WHATS_NEW: {
+  version: string;
+  slug: string;
+  headline: string;
+  points: string[];
+} | null = RTCI.version === "0.5.0"
+  ? {
+    version: "0.5.0",
+    slug: "rtci-0.5.0",
+    headline:
+      'the first release of the 0.5 line. The audit\'s last open MUST and SHOULD rows are closed, fifty-two defaults change (each with the setting that gives the 0.4 form where there is one), and two additions break exhaustive code: `RTCCertificate` gains a public `origin` field, and `RTCLocalCandidatesNeededReason` gains `RolledBack`. Moving from 0.4 is an edit of the version requirement (`rtci = "0.5"`), not a `cargo update`.',
+    points: [
+      '**Conformance.** Train 38 of the clause-by-clause conformance work closes the last open MUST and SHOULD rows of the audit (0 open MUST rows, 0.4.0: 3; 0 open SHOULD rows, 0.4.0: 17; none violated), then re-reads every row marked "not applicable" and every narrow "tested" row against the code: six fix branches made those rows true, several with real defects fixed.',
+      "**Two additions break exhaustive code.** No public API was removed (`AgentConfig::insecure_skip_verify` is deprecated, not removed), but `RTCCertificate` gains a public `origin` field, so a struct literal needs it, and `RTCLocalCandidatesNeededReason` gains `RolledBack` before `DiscardedBySetting`, so a numeric cast of that variant changes.",
+      '**Fifty-two defaults change**, which is why this is a new 0.x minor line. Each is listed under "Behaviour changes" with the setting that gives the 0.4 form where there is one. Among them: keys left in dead stack frames by the record paths are overwritten (`rtci_crypto::set_record_stack_erasure`), ICE and TURN passwords are erased, the TURN client refuses unsigned success responses and redirections it cannot follow, STUN and TURN requests answered with a 5xx error are resent, rtci-dtls refuses out-of-order and malformed DTLS 1.2 handshake messages, engine gathering starts at the first local description (`with_gathering_before_local_description` for the old order), and DTLS 1.2 prefers AEAD suites and refuses MD5 / SHA-1 chains. The `StrictRfc` profile\'s deterministic ECDSA needs the `ecdsa-rfc6979` feature; the TLS 1.3 rows are checked against RFC 9846, which obsoletes RFC 8446.',
+      '**Security fixes.** An ICE restart into the "relay" policy no longer keeps using a host or server-reflexive pair, and a FORWARD TSN that repeats one stream costs one pass over its queue; the forged-ChangeCipherSpec fix of 0.4.1 is in this line too.',
+      "**New.** The PR-SCTP priority policy and a bounded send buffer, DATA bundled with the COOKIE ECHO and a deferred FORWARD TSN (options), RFC 8627 FlexFEC with retransmission behind `DefaultInterceptorOptions::video_flexfec`, a stretching congestion-feedback interval, and RPSI in rtci-video. Testing adds Wycheproof vectors for every provider, fuzz seed corpora and round-trip oracles, and a mutation-testing gate.",
+    ],
+  }
+  : null;
+
+/**
+ * What the audit's "0 open MUST / 0 open SHOULD" covers in the documented release (Markdown),
+ * shown on the landing, conformance and changelog pages; null when it covers every crate.
+ */
+export const AUDIT_SCOPE: string | null = RTCI.version === "0.5.0"
+  ? "The audit's 0 open MUST and 0 open SHOULD rows cover the engine crates. They do not yet cover the socket duties of the reference driver `rtci-stream-driver` (the I/O the engine leaves to its driver); those are fixed for 0.6.0, which is not released yet."
+  : null;
+
+/** Security fixes of earlier rtci releases, one line each, for the changelog page's history. */
+export const SECURITY_HISTORY: { version: string; slug: string; line: string }[] = [
+  {
+    version: "0.4.1",
+    slug: "rtci-0.4.1",
+    line:
+      "fixed a forged DTLS 1.2 ChangeCipherSpec record that, sent from the peer's address without any key, could end an established association (0.4.0 and every earlier release affected; DTLS 1.3 not). 0.5.0 carries the same fix.",
+  },
+];
 
 /** The site's canonical origin (owner's decision): canonical links, sitemap, Open Graph. */
 export const SITE_ORIGIN = "https://rtci.dev";

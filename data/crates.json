@@ -4,7 +4,7 @@
       "name": "rtci",
       "repo": "rtci",
       "dir": "",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "A sans-I/O WebRTC implementation: peer connections with ICE, DTLS-SRTP, SCTP data channels, RTP/RTCP and JSEP negotiation",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -44,7 +44,8 @@
           "name": "pem",
           "enables": [
             "dtls/pem"
-          ]
+          ],
+          "comment": "A no-op kept for compatibility (upstream removed the name): PEM certificate import and export (`RTCCertificate::from_pem` / `serialize_pem`, rtci-dtls `Certificate::from_pem`) is always built."
         },
         {
           "name": "turn-tls-webpki-roots",
@@ -62,6 +63,13 @@
           "name": "performance-defaults",
           "enables": [],
           "comment": "BehaviourProfile::Performance as the default profile (docs/behaviour-profiles.md). With chrome-defaults also on, Chrome is the default and the build warns."
+        },
+        {
+          "name": "ecdsa-rfc6979",
+          "enables": [
+            "crypto/ecdsa-rfc6979"
+          ],
+          "comment": "RFC 6979 deterministic ECDSA for the certificate key (RFC 8446 appendix C.3), selected by `SettingEngineBuilder::with_deterministic_ecdsa` and the `StrictRfc` profile: RustCrypto's p256 / p384 (rtci-crypto's feature of the same name). Off by default: the providers' hedged nonce is the default (docs/conformance/audit/rfc8446.md, RFC8446-C.3-1). With the setting on and the feature off, the DTLS transport refuses to start and says so."
         },
         {
           "name": "crypto-aws-lc-rs",
@@ -94,7 +102,7 @@
       "name": "rtci-crypto",
       "repo": "rtci",
       "dir": "rtci-crypto",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "Provider-neutral cryptography interface of a sans-I/O WebRTC stack, with ring and aws-lc-rs providers",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -133,6 +141,14 @@
           "enables": []
         },
         {
+          "name": "ecdsa-rfc6979",
+          "enables": [
+            "dep:p256",
+            "dep:p384"
+          ],
+          "comment": "RFC 6979 deterministic ECDSA (P-256 / SHA-256, P-384 / SHA-384) for a signing key that exports its PKCS#8 form: RFC 8446 appendix C.3 (`rfc6979::deterministic_ecdsa`). RustCrypto's p256 and p384, default features off. Off by default."
+        },
+        {
           "name": "openssl",
           "enables": [
             "dep:openssl"
@@ -151,7 +167,8 @@
         "features": [
           "crypto-ring",
           "crypto-aws-lc-rs",
-          "test-support"
+          "test-support",
+          "ecdsa-rfc6979"
         ]
       },
       "procMacro": false,
@@ -162,7 +179,7 @@
       "name": "rtci-datachannel",
       "repo": "rtci",
       "dir": "rtci-datachannel",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "WebRTC data channels and the Data Channel Establishment Protocol (RFC 8831, RFC 8832), sans-I/O",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -180,7 +197,7 @@
       "name": "rtci-dtls",
       "repo": "rtci",
       "dir": "rtci-dtls",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "Sans-I/O DTLS 1.2 and 1.3 (RFC 6347, RFC 9147) with DTLS-SRTP key export, for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -226,7 +243,7 @@
       "name": "rtci-ice",
       "repo": "rtci",
       "dir": "rtci-ice",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "Sans-I/O ICE agent (RFC 8445) with trickle ICE, ICE-TCP and consent freshness, for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -264,7 +281,7 @@
       "name": "rtci-interceptor",
       "repo": "rtci",
       "dir": "rtci-interceptor",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "Sans-I/O RTP/RTCP interceptor pipeline for WebRTC: RTCP reports, NACK, TWCC, congestion control, pacing, FEC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -282,7 +299,7 @@
       "name": "rtci-interceptor-derive",
       "repo": "rtci",
       "dir": "rtci-interceptor-derive",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "Derive and attribute macros for the interceptor traits of a sans-I/O WebRTC stack",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -300,7 +317,7 @@
       "name": "rtci-media",
       "repo": "rtci",
       "dir": "rtci-media",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "Media samples and container readers and writers (IVF, Ogg Opus, H.264 / H.265 Annex B) for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -318,7 +335,7 @@
       "name": "rtci-mdns",
       "repo": "rtci",
       "dir": "rtci-mdns",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "Sans-I/O mDNS (RFC 6762) querier and responder, as used for WebRTC mDNS ICE candidates",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -336,7 +353,7 @@
       "name": "rtci-rtcp",
       "repo": "rtci",
       "dir": "rtci-rtcp",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "RTCP packet parsing and serialization (RFC 3550, RFC 4585, RFC 5104, RFC 3611, RFC 8888) for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -354,7 +371,7 @@
       "name": "rtci-rtp",
       "repo": "rtci",
       "dir": "rtci-rtp",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "RTP packets, header extensions (RFC 3550, RFC 8285) and codec payload formats for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -372,7 +389,7 @@
       "name": "rtci-sctp",
       "repo": "rtci",
       "dir": "rtci-sctp",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "Sans-I/O SCTP (RFC 9260) with partial reliability and stream reconfiguration, for WebRTC data channels",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -396,7 +413,7 @@
       "name": "rtci-sdp",
       "repo": "rtci",
       "dir": "rtci-sdp",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "SDP parsing and serialization (RFC 8866) with the attributes WebRTC negotiation uses",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -414,7 +431,7 @@
       "name": "rtci-sframe",
       "repo": "rtci",
       "dir": "rtci-sframe",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "Sans-I/O SFrame (RFC 9605) end-to-end media encryption",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -450,7 +467,7 @@
       "name": "rtci-shared",
       "repo": "rtci",
       "dir": "rtci-shared",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "Shared types of a sans-I/O WebRTC stack: marshalling traits, transport context, replay detection, the stream transport interface",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -485,7 +502,7 @@
       "name": "rtci-srtp",
       "repo": "rtci",
       "dir": "rtci-srtp",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "Sans-I/O SRTP and SRTCP (RFC 3711, RFC 7714 AES-GCM, RFC 9335 Cryptex) for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -534,7 +551,7 @@
       "name": "rtci-stun",
       "repo": "rtci",
       "dir": "rtci-stun",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "STUN messages, attributes and a sans-I/O client (RFC 8489), for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -574,7 +591,7 @@
       "name": "rtci-turn",
       "repo": "rtci",
       "dir": "rtci-turn",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "Sans-I/O TURN client (RFC 8656, RFC 6062 TCP allocations) for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -599,7 +616,8 @@
         },
         {
           "name": "metrics",
-          "enables": []
+          "enables": [],
+          "comment": "A no-op kept for compatibility: no code is gated by it (removing the name would break dependents that enable it)."
         }
       ],
       "docsRs": {
@@ -616,7 +634,7 @@
       "name": "rtci-stream-driver",
       "repo": "rtci",
       "dir": "examples/stream-driver",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "description": "A socket driver for a sans-I/O WebRTC engine (ICE-TCP, TURN over TCP and TLS, whole peer connections) on an async runtime of your choice",
       "rustVersion": "1.89",
       "edition": "2024",
