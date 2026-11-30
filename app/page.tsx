@@ -1,7 +1,7 @@
 // The landing page. Every statement here restates rtci's README, its manifests or the audit's
 // generated counts at the release tag (data/), with the source linked.
 import { Code } from "../components/ui.tsx";
-import { blobAt, cratesIo, docsRs, FFI, HOST, RTCI } from "../lib/site.ts";
+import { blobAt, cratesIo, docsRs, FFI, HOST, RTCI, SECURITY_NOTICE } from "../lib/site.ts";
 import crates from "../data/crates.json" with { type: "json" };
 import conformance from "../data/conformance.json" with { type: "json" };
 import profiles from "../data/profiles.json" with { type: "json" };
@@ -133,6 +133,18 @@ export default function Landing() {
           <a class="btn" href="/docs/api">API reference</a>
         </div>
         <Code lang="sh">{`cargo add rtci@${RTCI.version}`}</Code>
+        {SECURITY_NOTICE && (
+          <div class="callout">
+            <p>
+              <strong>Security: rtci {SECURITY_NOTICE.version} fixes</strong>{" "}
+              {SECURITY_NOTICE.summary} Update from 0.4.0 (<code>cargo update -p rtci</code>
+              ; rtci-host and rtci-ffi depend on rtci 0.4 and pick it up). See the{" "}
+              <a href={`/docs/changelog/${SECURITY_NOTICE.slug}`}>
+                changelog for {SECURITY_NOTICE.version}
+              </a>.
+            </p>
+          </div>
+        )}
         <Code
           lang="rust"
           source="README.md, Event Loop Example (excerpt)"

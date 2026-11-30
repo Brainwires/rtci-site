@@ -2,9 +2,9 @@
 file: docs/conformance.md
 replace: section
 heading: "## Standing departures from a MUST"
-reason: the released section gives "the owner has decided" and a "coordinator ruling" as reasons; restated on its grounds (standards work, then libwebrtc as shipped in Chrome, then measurements), for 0.4.0 as released
+reason: the released section gives "the owner has decided" and a "coordinator ruling" as reasons; restated on its grounds (standards work, then libwebrtc as shipped in Chrome, then measurements), for 0.4.x as released
 ---
-This section lists the defaults of 0.4.0 that do not take the literal form of a MUST although a
+This section lists the defaults of 0.4.x that do not take the literal form of a MUST although a
 peer could take that form. It is not a list of incompatibilities: no entry asks a peer to send
 or accept anything deployed peers do not already send and accept. Everywhere else the default
 follows the RFC, its MUSTs first; the defaults that differ because a named browser or deployed
@@ -62,7 +62,7 @@ offer's order, each repair format with its primary
   `tests/jsep_answer_offered_formats_only.rs::without_the_setting_an_answer_adds_the_other_formats_after_the_offered_ones`.
   Recorded 2026-11-27 (jsep-95).
 
-### RFC 6184 section 7.2.2: where PDON starts (audit row RFC6184-7.2.2-1, `partial` in 0.4.0)
+### RFC 6184 section 7.2.2: where PDON starts (audit row RFC6184-7.2.2-1, `partial` in 0.4.x)
 
 The MUST: "Let PDON be a variable that is initialized to 0 at the beginning of the RTP session.
 [...] If the value of DON of the NAL unit is larger than the value of PDON, the DON distance is
@@ -137,7 +137,7 @@ version of TLS that is expected to be negotiated", and in the next paragraph "Th
 the same version number in the HelloVerifyRequest that it would use when sending a ServerHello".
 A DTLS 1.2 server cannot follow both.
 
-The default in 0.4.0: a DTLS 1.2 server's HelloVerifyRequest says DTLS 1.0 (fe ff), its
+The default in 0.4.x: a DTLS 1.2 server's HelloVerifyRequest says DTLS 1.0 (fe ff), its
 ServerHello DTLS 1.2 (fe fd): the SHOULD.
 
 - **Ground: the RFC contradicts itself; deployed stacks; standards work in progress.** OpenSSL
@@ -150,7 +150,7 @@ ServerHello DTLS 1.2 (fe fd): the SHOULD.
 - **What a peer can observe:** two bytes of the HelloVerifyRequest, which clients ignore.
 - **The other form:** `rtci-dtls` `ConfigBuilder::with_hello_verify_request_version(PROTOCOL_VERSION1_2)`
   writes the ServerHello's version (the MUST); the peer connection does not expose it, and
-  `StrictRfc` does not select it in 0.4.0.
+  `StrictRfc` does not select it in 0.4.x.
 - Test: `rtci-dtls/src/endpoint/endpoint_test.rs::hello_verify_request_says_dtls_1_0_unless_configured_to_say_1_2`.
   Recorded 2026-11-26.
 - In the next release: the MUST's form is the default (a MUST outranks a SHOULD of the same

@@ -1,8 +1,8 @@
 {
   "rtci": {
-    "version": "0.4.0",
-    "tag": "v0.4.0",
-    "commit": "df16228f9598c31a52b809f3d4e137483ebfe891",
+    "version": "0.4.1",
+    "tag": "v0.4.1",
+    "commit": "f29996966898001720f76e92e011963882d7a14d",
     "repo": "https://github.com/Brainwires/rtci",
     "rustVersion": "1.89",
     "edition": "2024",

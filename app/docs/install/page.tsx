@@ -2,7 +2,7 @@
 // data/crates.json; the rtci-ffi assets and checksums from the release's own SHA256SUMS
 // (data/releases.json). Both are written by scripts/sync.ts from the release tags.
 import { Callout, Code, DocsShell } from "../../../components/ui.tsx";
-import { blobAt, cratesIo, docsRs, FFI, HOST, RTCI } from "../../../lib/site.ts";
+import { blobAt, cratesIo, docsRs, FFI, HOST, RTCI, SECURITY_NOTICE } from "../../../lib/site.ts";
 import { renderInline } from "../../../lib/markdown.ts";
 import crates from "../../../data/crates.json" with { type: "json" };
 
@@ -120,6 +120,18 @@ export default function Install() {
 
       <h2>rtci, the engine</h2>
       <Code lang="sh">{`cargo add rtci@${RTCI.version}`}</Code>
+      {SECURITY_NOTICE && (
+        <div class="callout">
+          <p>
+            <strong>Security: rtci {SECURITY_NOTICE.version} fixes</strong>{" "}
+            {SECURITY_NOTICE.summary} Update from 0.4.0 (<code>cargo update -p rtci</code>
+            ; rtci-host and rtci-ffi depend on rtci 0.4 and pick it up). See the{" "}
+            <a href={`/docs/changelog/${SECURITY_NOTICE.slug}`}>
+              changelog for {SECURITY_NOTICE.version}
+            </a>.
+          </p>
+        </div>
+      )}
       <p>
         Or in <code>Cargo.toml</code>, with the provider chosen (from the README):
       </p>

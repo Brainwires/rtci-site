@@ -4,7 +4,7 @@ replace: section
 heading: "## Standing departures from a SHOULD"
 reason: the released introduction says StrictRfc leaves the RFC form off, which its own row contradicts (StrictRfc turns it on); restated on its grounds with libwebrtc's behaviour cited
 ---
-A default follows the RFC, its SHOULDs included. Listed here is a default of 0.4.0 that departs
+A default follows the RFC, its SHOULDs included. Listed here is a default of 0.4.x that departs
 from a SHOULD for a reason other than a named peer that cannot take the RFC form (those are the
 audit's `setting` rows, in [behaviour-profiles.md](behaviour-profiles.md)), with its ground in the
 order given under "Standing departures from a MUST". The RFC form is an explicit setting, and

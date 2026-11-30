@@ -1,7 +1,7 @@
 ---
 file: rtci-sctp/README.md
 replace: text
-reason: says I-DATA is not implemented; 0.4.0 implements it (rtci-sctp/src/association/interleaving.rs, chunk_i_forward_tsn.rs; docs/conformance/w1.md RFC 8260 2.1-2.3 rows at v0.4.0)
+reason: says I-DATA is not implemented; 0.4.x implements it (rtci-sctp/src/association/interleaving.rs, chunk_i_forward_tsn.rs; docs/conformance/w1.md RFC 8260 2.1-2.3 rows at v0.4.1)
 ---
 <!-- original -->
 - RFC 8260, stream schedulers (user message interleaving, I-DATA, is not implemented)

@@ -77,5 +77,19 @@ for (
   PAGE_FOR.rtci[`rtci-${c}`] = `/docs/api/rtci-${c}`;
 }
 
+/**
+ * A security notice for the documented rtci release, shown on the landing and install pages:
+ * set for a release that fixes a vulnerability earlier releases have (its changelog page slug).
+ */
+export const SECURITY_NOTICE: { version: string; summary: string; slug: string } | null =
+  RTCI.version === "0.4.1"
+    ? {
+      version: "0.4.1",
+      summary:
+        "a forged DTLS 1.2 ChangeCipherSpec record, sent from the peer's address without any key, could end an established association. rtci 0.4.0 and every earlier release are affected; DTLS 1.3 is not.",
+      slug: "rtci-0.4.1",
+    }
+    : null;
+
 /** The site's canonical origin (owner's decision): canonical links, sitemap, Open Graph. */
 export const SITE_ORIGIN = "https://rtci.dev";

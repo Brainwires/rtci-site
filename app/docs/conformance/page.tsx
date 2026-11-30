@@ -127,7 +127,8 @@ export default async function Conformance() {
       <T table={conformance.rfcBehaviour as Table} />
       <div class="callout">
         <p>
-          <strong>A correction to these counts.</strong> {CCS_ROWS.length} rows are recorded{" "}
+          <strong>A correction to the 0.4.0 counts.</strong> {CCS_ROWS.length} rows were recorded
+          {" "}
           <code>tested</code> in 0.4.0 although a defect violated them:{" "}
           {CCS_ROWS.map((r, i) => (
             <span key={r}>
@@ -135,11 +136,17 @@ export default async function Conformance() {
               <code>{r}</code>
             </span>
           ))} (three MUST, three SHOULD; the fix also names{" "}
-          <code>RFC9146-6-1</code>). The four DTLS 1.2 record ciphers handed a record of content
-          type ChangeCipherSpec at a protected epoch back unopened, so one forged datagram from the
+          <code>RFC9146-6-1</code>). The DTLS 1.2 record ciphers handed a record of content type
+          ChangeCipherSpec at a protected epoch back unopened, so one forged datagram from the
           peer&apos;s address, without any key, could end an established DTLS 1.2 association (DTLS
           1.3 was not affected). {ccsFixed
-            ? "Fixed in 0.4.1: every record of a protected epoch is now authenticated whatever its content type."
+            ? (
+              <>
+                Fixed in 0.4.1: every record of a protected epoch is now authenticated whatever its
+                content type, and these rows hold for 0.4.1. Users of 0.4.0 and earlier should
+                update (<a href="/docs/changelog/rtci-0.4.1">changelog for 0.4.1</a>).
+              </>
+            )
             : "A fix is in preparation: every record of a protected epoch is authenticated whatever its content type."}
         </p>
       </div>

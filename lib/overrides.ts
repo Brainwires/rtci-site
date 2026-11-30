@@ -168,7 +168,7 @@ export function checkOverride(o: Override, text: string): { error?: string; iden
 
 /** The visible note a revised passage carries. */
 export function revisedNote(version: string, atTag: string): string {
-  return `*Revised on rtci.dev after the ${version} release; it describes ${version} as released. [The text as released](${atTag}).*`;
+  return `*Revised on rtci.dev after the release; it describes ${version} as released. [The text as released](${atTag}).*`;
 }
 
 /**
