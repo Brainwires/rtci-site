@@ -91,7 +91,7 @@ const VENDOR: Record<RepoKey, string[]> = {
     "docs/conformance/audit/RULES.md",
     "examples/stream-driver-loopback/stream-driver-loopback.rs",
   ],
-  "rtci-host": ["crates/rtci-host/README.md", "CHANGELOG.md", "js/README.md"],
+  "rtci-host": ["crates/rtci-host/README.md", "CHANGELOG.md"],
   "rtci-ffi": ["README.md", "CHANGELOG.md"],
 };
 

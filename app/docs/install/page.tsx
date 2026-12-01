@@ -139,10 +139,10 @@ export default function Install() {
       </p>
       <Code lang="toml" source="README.md, Crypto Providers" href={blobAt("rtci", "README.md")}>
         {`# Default: the ring provider, no C toolchain required.
-rtci = "0.5"
+rtci = "0.6"
 
 # aws-lc-rs instead (pulls in the aws-lc-sys C toolchain).
-rtci = { version = "0.5", default-features = false, features = ["crypto-aws-lc-rs"] }`}
+rtci = { version = "0.6", default-features = false, features = ["crypto-aws-lc-rs"] }`}
       </Code>
       <p>
         There is no process-global provider to install: the provider is selected per peer connection
@@ -331,9 +331,9 @@ deno fmt bindings/rtci_ffi.ts bindings/rust_type.ts`}
         {RTCI.version}&apos;s workspace manifest takes its <code>ring</code>{" "}
         dependency from it (<code>
           ring = {"{"} package = "rtci-ring", version = "0.17.14" {"}"}
-        </code>; the library is still <code>ring</code>); rtci 0.4 depended on <code>ring</code>
+        </code>; the library is still <code>ring</code>), as 0.5.0&apos;s did; rtci 0.4 depended on
         {" "}
-        0.17.14 from crates.io.
+        <code>ring</code> 0.17.14 from crates.io.
       </Callout>
     </DocsShell>
   );

@@ -6,6 +6,24 @@ All notable changes to `rtci-ffi` are documented here. The format is based on
 
 ## [Unreleased]
 
+### 0.2.0
+
+Security: built on `rtci-host` 0.3 / `rtci` 0.5, which carries security fixes
+0.4.1 does not (SCTP FORWARD TSN hardening; an ICE restart into the "relay"
+policy no longer keeps using a host or server-reflexive pair; an alternate TURN
+server's certificate is checked; a DTLS 1.3 0-RTT to DTLS 1.2 downgrade is
+refused). rtci 0.5's changed defaults reach the library unchanged; the rtci
+0.5.0 release notes list each. No call or event of the ABI changed; `buildId()`
+is now `rtci-ffi/0.2.0`, and the prebuilt release libraries of 0.1.x should be
+replaced with these.
+
+### 0.1.1
+
+Security: built against `rtci` 0.4.1, which fixes a forged DTLS 1.2
+ChangeCipherSpec ending an established association without keys (0.4.0 and
+earlier; DTLS 1.3 unaffected). The prebuilt release libraries of 0.1.0 carry
+0.4.0; use these instead. No API change.
+
 ### 0.1.0
 
 First release as its own crate and repository (it grew inside

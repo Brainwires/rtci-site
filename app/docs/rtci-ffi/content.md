@@ -77,12 +77,16 @@ resolves to `{"network":3}` once a `port` network's sockets are bound.
 
 ## A W3C API over it: the shim
 
-rtci-ffi does not install `RTCPeerConnection` itself. The rtci-host repository at {{host.tag}}
-carries a JavaScript shim, `rtci_webrtc.js` (in `js/`, not published as a package), that gives a
-Deno runtime without built-in WebRTC the W3C API over rtci-ffi; it checks the library's SHA-256
-before `dlopen` and its `buildId()` after, and answers `gaterequest`s from `Deno.permissions`:
+rtci-ffi does not install `RTCPeerConnection` itself. The JavaScript half, the shim that installs
+`RTCPeerConnection` and the rest of the W3C API over the library and answers its permission gate
+from `Deno.permissions`, lives with the runtime that uses it (rtci-ffi's README); it verifies the
+release library's SHA-256 before loading it. For Dodo it is in the Dodo repository,
+`auxiliary-js/webrtc/` ([are-we-dodo-yet/dodo#55](https://github.com/are-we-dodo-yet/dodo/pull/55),
+named by rtci-host's README at {{host.tag}}). The gate is cooperative: `--allow-ffi` gives the
+library full native rights, so it keeps WebRTC within the user's flags but is not a sandbox.
 
-@code rtci-host js/README.md "rtci_webrtc.js: the W3C WebRTC API over rtci-ffi"
+Up to rtci-host 0.2.0 the shim, `rtci_webrtc.js`, lived in the rtci-host repository's `js/`
+directory; rtci-host 0.3.0 no longer carries it.
 
 ## Building it yourself
 
