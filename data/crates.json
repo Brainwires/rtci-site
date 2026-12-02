@@ -695,7 +695,7 @@
     "name": "rtci-host",
     "repo": "rtci-host",
     "dir": "crates/rtci-host",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "description": "The host I/O around the sans-I/O rtci WebRTC engine: sockets, timers, STUN/TURN clients, ICE-TCP, mDNS and media, behind a permission gate and a socket factory",
     "edition": "2024",
     "license": "MIT OR Apache-2.0",
@@ -710,7 +710,7 @@
     "name": "rtci-ffi",
     "repo": "rtci-ffi",
     "dir": "",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "rtci-host as a dynamic library for JavaScript runtimes that load WebRTC through FFI (dodo-bindgen)",
     "edition": "2024",
     "license": "MIT OR Apache-2.0",
@@ -724,7 +724,7 @@
   "pins": {
     "rtci-host": {
       "rtci": {
-        "version": "0.5",
+        "version": "0.6",
         "default-features": false,
         "features": [
           "crypto-aws-lc-rs"
@@ -733,13 +733,13 @@
     },
     "rtci-ffi": {
       "rtci": {
-        "version": "0.5",
+        "version": "0.6",
         "default-features": false,
         "features": [
           "crypto-aws-lc-rs"
         ]
       },
-      "rtci-host": "0.3"
+      "rtci-host": "0.4"
     }
   }
 }

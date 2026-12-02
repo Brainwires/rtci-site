@@ -17699,7 +17699,7 @@
   },
   {
     "crate": "rtci-host",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "modules": [
       {
         "path": "rtci_host",
@@ -17709,436 +17709,436 @@
             "kind": "struct",
             "name": "IceServerArg",
             "doc": "One `RTCIceServer`.",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.IceServerArg.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.IceServerArg.html"
           },
           {
             "kind": "struct",
             "name": "ConfigArg",
             "doc": "`RTCConfiguration`, as the front end's JavaScript passes it.",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.ConfigArg.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.ConfigArg.html"
           },
           {
             "kind": "fn",
             "name": "parse_ice_servers",
             "doc": "Parses every URL of `RTCConfiguration.iceServers` (the W3C `SyntaxError` / `InvalidAccessError` checks); no gate is asked.",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/fn.parse_ice_servers.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/fn.parse_ice_servers.html"
           },
           {
             "kind": "fn",
             "name": "check_ice_servers",
             "doc": "Asks `gate` for each server's host and port before DNS (`ReachKind::IceServer`); the first refusal is a `ErrorKind::NotCapable` error.",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/fn.check_ice_servers.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/fn.check_ice_servers.html"
           },
           {
             "kind": "fn",
             "name": "needs_tls",
             "doc": "Whether any server needs TLS (`turns:` / `stuns:`): the front end then builds `PeerOptions::tls`.",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/fn.needs_tls.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/fn.needs_tls.html"
           },
           {
             "kind": "struct",
             "name": "CandidateArg",
             "doc": "`RTCIceCandidateInit`.",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.CandidateArg.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.CandidateArg.html"
           },
           {
             "kind": "struct",
             "name": "DataChannelArg",
             "doc": "`createDataChannel(label, init)`.",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.DataChannelArg.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.DataChannelArg.html"
           },
           {
             "kind": "struct",
             "name": "CreatedChannel",
             "doc": "A created data channel: its engine handle and its stream id, when assigned.",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.CreatedChannel.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.CreatedChannel.html"
           },
           {
             "kind": "struct",
             "name": "KeygenArg",
             "doc": "`generateCertificate`'s algorithm (WebCrypto's dictionaries).",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.KeygenArg.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.KeygenArg.html"
           },
           {
             "kind": "struct",
             "name": "CertificateInfo",
             "doc": "An `RTCCertificate` for the front end's JavaScript.",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.CertificateInfo.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.CertificateInfo.html"
           },
           {
             "kind": "struct",
             "name": "FingerprintInfo",
             "doc": "One `RTCDtlsFingerprint`.",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.FingerprintInfo.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.FingerprintInfo.html"
           },
           {
             "kind": "struct",
             "name": "AskGate",
             "doc": "An asynchronous gate answered by ticket. Deny by default: until `AskGate::attach` every question is refused at once (`NO_GATE_REGISTERED`). Once attached, each question the engine asks queues a `GateRequest` (`AskGate::take_requests`) and runs the notifier (`AskGate::set_notify`); `AskGate::answer` delivers the verdict. An answer is remembered and reused for the same question from any …",
             "from": "ask_gate::AskGate",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.AskGate.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.AskGate.html"
           },
           {
             "kind": "struct",
             "name": "GateRequest",
             "doc": "One question for the front end: the `gaterequest` event.",
             "from": "ask_gate::GateRequest",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.GateRequest.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.GateRequest.html"
           },
           {
             "kind": "constant",
             "name": "NO_GATE_REGISTERED",
             "doc": "The refusal for every question asked before `AskGate::attach`.",
             "from": "ask_gate::NO_GATE_REGISTERED",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/constant.NO_GATE_REGISTERED.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/constant.NO_GATE_REGISTERED.html"
           },
           {
             "kind": "struct",
             "name": "CertificateStore",
             "doc": "The `RTCCertificate`s of a realm, by id: each holds a key and an X.509 certificate for the DTLS handshakes of the connections given it. The front end removes an entry when its `RTCCertificate` is garbage collected; a connection keeps its own copy.",
             "from": "certificate::CertificateStore",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.CertificateStore.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.CertificateStore.html"
           },
           {
             "kind": "fn",
             "name": "certificate_fingerprints",
             "doc": "The certificate's fingerprints, in each algorithm the engine computes.",
             "from": "certificate::certificate_fingerprints",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/fn.certificate_fingerprints.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/fn.certificate_fingerprints.html"
           },
           {
             "kind": "fn",
             "name": "certificate_from_pem",
             "doc": "The inverse of `certificate_to_pem`; anything else is a `SyntaxError`.",
             "from": "certificate::certificate_from_pem",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/fn.certificate_from_pem.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/fn.certificate_from_pem.html"
           },
           {
             "kind": "fn",
             "name": "certificate_to_pem",
             "doc": "`Deno.webrtc.exportCertificate`: the key and certificate as PEM, with the `expires` time, to keep a server's DTLS fingerprint across restarts.",
             "from": "certificate::certificate_to_pem",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/fn.certificate_to_pem.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/fn.certificate_to_pem.html"
           },
           {
             "kind": "fn",
             "name": "expires_ms",
             "doc": "The W3C `expires`, a DOMTimeStamp: whole milliseconds since the epoch.",
             "from": "certificate::expires_ms",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/fn.expires_ms.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/fn.expires_ms.html"
           },
           {
             "kind": "fn",
             "name": "generate_certificate",
             "doc": "The DTLS key: ECDSA P-256 (what browsers default to), or RSASSA-PKCS1-v1_5 with SHA-256 and the public exponent 65537 (WebCrypto's algorithm dictionaries, as `generateCertificate` takes them). CPU-heavy for RSA: call it off the engine's thread.",
             "from": "certificate::generate_certificate",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/fn.generate_certificate.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/fn.generate_certificate.html"
           },
           {
             "kind": "struct",
             "name": "Error",
             "doc": "A failure of an `rtci-host` call: its kind and message.",
             "from": "error::Error",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.Error.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.Error.html"
           },
           {
             "kind": "enum",
             "name": "ErrorKind",
             "doc": "Which exception a failure is, as the W3C WebRTC specs name them.",
             "from": "error::ErrorKind",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/enum.ErrorKind.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/enum.ErrorKind.html"
           },
           {
             "kind": "type",
             "name": "Result",
             "doc": "`Result` with this crate's `Error`.",
             "from": "error::Result",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/type.Result.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/type.Result.html"
           },
           {
             "kind": "constant",
             "name": "DEFAULT_ASK_TIMEOUT",
             "doc": "How long the engine waits for an asked answer by default (`NetGate::ask_timeout`).",
             "from": "gate::DEFAULT_ASK_TIMEOUT",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/constant.DEFAULT_ASK_TIMEOUT.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/constant.DEFAULT_ASK_TIMEOUT.html"
           },
           {
             "kind": "struct",
             "name": "DenyAllGate",
             "doc": "Refuses everything.",
             "from": "gate::DenyAllGate",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.DenyAllGate.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.DenyAllGate.html"
           },
           {
             "kind": "enum",
             "name": "Direction",
             "doc": "Whether a `Reach` sends to an address or binds one.",
             "from": "gate::Direction",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/enum.Direction.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/enum.Direction.html"
           },
           {
             "kind": "struct",
             "name": "GateToken",
             "doc": "Proof that the gate allowed a `Reach`: every `NetIo` call that creates a socket or resolves a name takes one. Only the engine mints them (there is no public constructor), from an allow for the `Reach` the call is for, so a `NetIo` implementation may check `GateToken::reach` against its arguments.",
             "from": "gate::GateToken",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.GateToken.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.GateToken.html"
           },
           {
             "kind": "enum",
             "name": "Host",
             "doc": "A host a `Reach` names: a name (an ICE server URL's host, before DNS) or an IP address.",
             "from": "gate::Host",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/enum.Host.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/enum.Host.html"
           },
           {
             "kind": "type",
             "name": "LocalBoxFuture",
             "doc": "A boxed, `!Send` future (the engine is single-threaded).",
             "from": "gate::LocalBoxFuture",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/type.LocalBoxFuture.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/type.LocalBoxFuture.html"
           },
           {
             "kind": "trait",
             "name": "NetGate",
             "doc": "The net permission gate. There is no allowing default: every `Peer`, `Network` and `IceTransport` is given one, and `DenyAllGate` refuses everything.",
             "from": "gate::NetGate",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/trait.NetGate.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/trait.NetGate.html"
           },
           {
             "kind": "enum",
             "name": "Proto",
             "doc": "The transport of a `Reach`.",
             "from": "gate::Proto",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/enum.Proto.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/enum.Proto.html"
           },
           {
             "kind": "struct",
             "name": "Reach",
             "doc": "One thing the engine wants to reach.",
             "from": "gate::Reach",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.Reach.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.Reach.html"
           },
           {
             "kind": "enum",
             "name": "ReachKind",
             "doc": "Why the engine asks (for logs and prompts; a gate may also decide on it). The engine's cache of asked answers ignores the kind: an answer for one kind is reused for another with the same direction, transport, host, port and `resolved_from`.",
             "from": "gate::ReachKind",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/enum.ReachKind.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/enum.ReachKind.html"
           },
           {
             "kind": "enum",
             "name": "Verdict",
             "doc": "A gate's answer.",
             "from": "gate::Verdict",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/enum.Verdict.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/enum.Verdict.html"
           },
           {
             "kind": "enum",
             "name": "IceEvent",
             "doc": "An event for JavaScript, delivered in batches by `op_webrtc_ice_next_events`.",
             "from": "ice_transport::IceEvent",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/enum.IceEvent.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/enum.IceEvent.html"
           },
           {
             "kind": "struct",
             "name": "IceTransport",
             "doc": "",
             "from": "ice_transport::IceTransport",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.IceTransport.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.IceTransport.html"
           },
           {
             "kind": "fn",
             "name": "engine_log_level",
             "doc": "The engine's log level (off by default: its outcomes are `RTCPeerConnection` events). A host's logger shows engine records at or above it, and no others.",
             "from": "log_level::engine_log_level",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/fn.engine_log_level.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/fn.engine_log_level.html"
           },
           {
             "kind": "fn",
             "name": "is_engine_log_target",
             "doc": "Whether a log record comes from the WebRTC engine (the `rtci` and `rtci_*` crates), whose records `set_engine_log_level` governs. This crate's own records (`rtci_host::*`) are not the engine's: they follow the host's log filter, as they did inside the Deno extension.",
             "from": "log_level::is_engine_log_target",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/fn.is_engine_log_target.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/fn.is_engine_log_target.html"
           },
           {
             "kind": "fn",
             "name": "set_engine_log_level",
             "doc": "Sets the engine's log level by name: `off`, `error`, `warn`, `info`, `debug` or `trace` (a `ErrorKind::Type` error for any other).",
             "from": "log_level::set_engine_log_level",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/fn.set_engine_log_level.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/fn.set_engine_log_level.html"
           },
           {
             "kind": "struct",
             "name": "IceTimeoutsArg",
             "doc": "",
             "from": "net::IceTimeoutsArg",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.IceTimeoutsArg.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.IceTimeoutsArg.html"
           },
           {
             "kind": "enum",
             "name": "MdnsMode",
             "doc": "What a connection does with mDNS `.local` host candidates.",
             "from": "net::MdnsMode",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/enum.MdnsMode.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/enum.MdnsMode.html"
           },
           {
             "kind": "struct",
             "name": "Network",
             "doc": "",
             "from": "net::Network",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.Network.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.Network.html"
           },
           {
             "kind": "struct",
             "name": "NetworkArg",
             "doc": "",
             "from": "net::NetworkArg",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.NetworkArg.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.NetworkArg.html"
           },
           {
             "kind": "struct",
             "name": "NetworkOptions",
             "doc": "",
             "from": "net::NetworkOptions",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.NetworkOptions.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.NetworkOptions.html"
           },
           {
             "kind": "struct",
             "name": "PortRangeArg",
             "doc": "",
             "from": "net::PortRangeArg",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.PortRangeArg.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.PortRangeArg.html"
           },
           {
             "kind": "struct",
             "name": "PublicAddress",
             "doc": "A public address and the private one it maps to (`None`: every private address).",
             "from": "net::PublicAddress",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.PublicAddress.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.PublicAddress.html"
           },
           {
             "kind": "struct",
             "name": "SharedEndpoint",
             "doc": "One of a shared port's sockets.",
             "from": "net::SharedEndpoint",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.SharedEndpoint.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.SharedEndpoint.html"
           },
           {
             "kind": "struct",
             "name": "TcpEndpoint",
             "doc": "One of an ICE-TCP network's listeners.",
             "from": "net::TcpEndpoint",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.TcpEndpoint.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.TcpEndpoint.html"
           },
           {
             "kind": "trait",
             "name": "NetIo",
             "doc": "The socket factory.",
             "from": "net_io::NetIo",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/trait.NetIo.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/trait.NetIo.html"
           },
           {
             "kind": "struct",
             "name": "PlainNetIo",
             "doc": "The operating system's sockets and resolver, unrouted.",
             "from": "net_io::PlainNetIo",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.PlainNetIo.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.PlainNetIo.html"
           },
           {
             "kind": "struct",
             "name": "UdpOpts",
             "doc": "How `NetIo::bind_udp` binds.",
             "from": "net_io::UdpOpts",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.UdpOpts.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.UdpOpts.html"
           },
           {
             "kind": "fn",
             "name": "mdns_socket",
             "doc": "Finishes an mDNS socket (IPv4, UDP): reuse options and the bind on `0.0.0.0:5353` unless `bound` (a socket handed out bound already, as a sandbox broker does), non-blocking, multicast TTL 255 with loopback, and the mDNS group joined on each non-loopback IPv4 address of `hosts` (on the default interface when none joins). For `NetIo::bind_mdns` implementations.",
             "from": "net_io::mdns_socket",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/fn.mdns_socket.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/fn.mdns_socket.html"
           },
           {
             "kind": "struct",
             "name": "IceServerSpec",
             "doc": "A STUN or TURN server URL from `RTCConfiguration.iceServers`, parsed and permission-checked by the constructor.",
             "from": "peer::IceServerSpec",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.IceServerSpec.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.IceServerSpec.html"
           },
           {
             "kind": "enum",
             "name": "JsEvent",
             "doc": "An event for JavaScript, delivered in batches by `Peer::next_events`. Data channels are named by their engine handle (`channel`), which exists before the SCTP stream id does.",
             "from": "peer::JsEvent",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/enum.JsEvent.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/enum.JsEvent.html"
           },
           {
             "kind": "struct",
             "name": "PairCandidate",
             "doc": "One candidate of `SelectedPair`, with the fields JavaScript needs to build the `RTCIceCandidate` (a peer-reflexive remote candidate is exposed without its address, so it can't be found among the signalled ones).",
             "from": "peer::PairCandidate",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.PairCandidate.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.PairCandidate.html"
           },
           {
             "kind": "struct",
             "name": "Payload",
             "doc": "A received payload's bytes (a data channel message, an RTP packet, a frame). Serializes as bytes.",
             "from": "peer::Payload",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.Payload.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.Payload.html"
           },
           {
             "kind": "struct",
             "name": "Peer",
             "doc": "",
             "from": "peer::Peer",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.Peer.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.Peer.html"
           },
           {
             "kind": "struct",
             "name": "PeerDescriptions",
             "doc": "The four description slots of a connection, each `(type, sdp)`.",
             "from": "peer::PeerDescriptions",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.PeerDescriptions.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.PeerDescriptions.html"
           },
           {
             "kind": "struct",
             "name": "PeerOptions",
             "doc": "Options for `Peer::new`, from `RTCConfiguration`.",
             "from": "peer::PeerOptions",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.PeerOptions.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.PeerOptions.html"
           },
           {
             "kind": "struct",
             "name": "SelectedPair",
             "doc": "The ICE agent's selected candidate pair.",
             "from": "peer::SelectedPair",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/struct.SelectedPair.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/struct.SelectedPair.html"
           },
           {
             "kind": "enum",
             "name": "ServerTransport",
             "doc": "How a STUN/TURN client reaches its server.",
             "from": "peer::ServerTransport",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/enum.ServerTransport.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/enum.ServerTransport.html"
           },
           {
             "kind": "fn",
             "name": "epoch_fields_relative",
             "doc": "One stats dictionary with its epoch fields made relative to `wall_ms`, the wall clock (milliseconds since the epoch) when the report was asked for: JavaScript adds the Performance time of that moment, so the timestamps are `DOMHighResTimeStamp`s on `performance.timeOrigin`'s timeline (W3C webrtc-stats, hr-time) whatever the wall clock does.",
             "from": "peer::epoch_fields_relative",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/fn.epoch_fields_relative.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/fn.epoch_fields_relative.html"
           },
           {
             "kind": "module",
             "name": "media_types",
             "doc": "The media types the front ends pass and receive (transceivers, tracks, codecs, capabilities, frames).",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/media_types/index.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/media_types/index.html"
           },
           {
             "kind": "fn",
             "name": "fake_media_devices",
             "doc": "Whether the fake capture devices are on (`DENO_FAKE_MEDIA_DEVICES=1`).",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/fn.fake_media_devices.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/fn.fake_media_devices.html"
           }
         ]
       },
@@ -18151,77 +18151,77 @@
             "name": "ReceivedFrameInfo",
             "doc": "What a received frame's metadata names.",
             "from": "crate::encoded_frames::ReceivedFrameInfo",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/media_types/struct.ReceivedFrameInfo.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/media_types/struct.ReceivedFrameInfo.html"
           },
           {
             "kind": "struct",
             "name": "Capabilities",
             "doc": "",
             "from": "crate::media::Capabilities",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/media_types/struct.Capabilities.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/media_types/struct.Capabilities.html"
           },
           {
             "kind": "struct",
             "name": "CodecArg",
             "doc": "`RTCRtpCodec` as JavaScript sees it: a dictionary, so a member the codec doesn't have (a video codec's `channels`, an absent fmtp line) is left out rather than `null`.",
             "from": "crate::media::CodecArg",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/media_types/struct.CodecArg.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/media_types/struct.CodecArg.html"
           },
           {
             "kind": "struct",
             "name": "EncodingArg",
             "doc": "",
             "from": "crate::media::EncodingArg",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/media_types/struct.EncodingArg.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/media_types/struct.EncodingArg.html"
           },
           {
             "kind": "struct",
             "name": "FakeFrame",
             "doc": "A fake capture device's frame, for an encoded transform.",
             "from": "crate::media::FakeFrame",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/media_types/struct.FakeFrame.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/media_types/struct.FakeFrame.html"
           },
           {
             "kind": "struct",
             "name": "RemoteSection",
             "doc": "One m-section of the remote description, by mid.",
             "from": "crate::media::RemoteSection",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/media_types/struct.RemoteSection.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/media_types/struct.RemoteSection.html"
           },
           {
             "kind": "struct",
             "name": "SenderFrameInfo",
             "doc": "What an encoded frame's metadata names about its sender.",
             "from": "crate::media::SenderFrameInfo",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/media_types/struct.SenderFrameInfo.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/media_types/struct.SenderFrameInfo.html"
           },
           {
             "kind": "struct",
             "name": "TrackArg",
             "doc": "",
             "from": "crate::media::TrackArg",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/media_types/struct.TrackArg.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/media_types/struct.TrackArg.html"
           },
           {
             "kind": "struct",
             "name": "TransceiverArg",
             "doc": "",
             "from": "crate::media::TransceiverArg",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/media_types/struct.TransceiverArg.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/media_types/struct.TransceiverArg.html"
           },
           {
             "kind": "struct",
             "name": "TransceiverInfo",
             "doc": "A transceiver as JavaScript reconciles it after every operation.",
             "from": "crate::media::TransceiverInfo",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/media_types/struct.TransceiverInfo.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/media_types/struct.TransceiverInfo.html"
           },
           {
             "kind": "fn",
             "name": "capabilities",
             "doc": "`RTCRtpSender.getCapabilities(kind)` / `RTCRtpReceiver.getCapabilities`: what the media stack offers, read from the offer of a connection that is never used for anything else (the engine's codec lists are internal). RTX is listed once, without the `apt` that ties each RTX payload type to its primary, as browsers list it.",
             "from": "crate::media::capabilities",
-            "href": "https://docs.rs/rtci-host/0.3.0/rtci_host/media_types/fn.capabilities.html"
+            "href": "https://docs.rs/rtci-host/0.4.0/rtci_host/media_types/fn.capabilities.html"
           }
         ]
       }

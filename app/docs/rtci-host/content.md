@@ -10,11 +10,12 @@ lead: rtci-host {{host.version}} gives each Peer (one RTCPeerConnection) its soc
 cargo add rtci-host@{{host.version}}
 ```
 
-rtci-host {{host.version}} depends on rtci 0.5 (default features off, `crypto-aws-lc-rs` on; its
-manifest and crates.io), not on rtci {{rtci.version}}: rtci-host has no release on rtci 0.6 yet, so
-it builds the engine at 0.5.x, without 0.6.0's changes. Its changelog for 0.3.0 says it moved to
-rtci 0.5 for the security fixes 0.4.1 lacks, with no rtci-host code changed. Its README says:
-pre-1.0 and not externally audited (its Status line still reads "tested with rtci 0.4").
+rtci-host {{host.version}} depends on rtci 0.6 (default features off, `crypto-aws-lc-rs` on; its
+manifest and crates.io), so it builds the engine at {{rtci.version}} or a later 0.6.x. Its changelog
+for 0.4.0 says it moved to rtci 0.6 for the security fixes 0.5 lacks, with no rtci-host code
+changed (rtci 0.6's breaking changes are all in `rtci-stream-driver`, which rtci-host does not use).
+Its README says: pre-1.0 and not externally audited (its Status line still reads "tested with rtci
+0.4").
 
 ## The gate and the socket factory
 

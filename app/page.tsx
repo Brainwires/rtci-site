@@ -92,9 +92,9 @@ const FAMILY = [
     version: HOST.version,
     role: "Host I/O",
     body: crates.host.description,
-    extra: `Front ends build on it; rtci-ffi is one. Both still build against rtci ${
+    extra: `Front ends build on it; rtci-ffi is one. Both build against rtci ${
       crates.pins["rtci-host"].rtci.version
-    } (their manifests), not ${RTCI.version}.`,
+    } (their manifests and crates.io).`,
     repo: HOST.repo,
   },
   {

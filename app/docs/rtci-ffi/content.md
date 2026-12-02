@@ -12,6 +12,10 @@ them against its `SHA256SUMS` ([Install & download](/docs/install#rtci-ffi-prebu
 every file and checksum). Put the library beside the bindings it came with: the generated
 `rtci_ffi.ts` opens `rtci_ffi.<target>.<so|dylib|dll>` from its own directory.
 
+rtci-ffi {{ffi.version}} is built on rtci-host 0.4 and rtci 0.6 (its manifest and crates.io): its
+`buildId()` is `rtci-ffi/{{ffi.version}}`, and its changelog says the prebuilt libraries of 0.2.x,
+which carry rtci 0.5, should be replaced with these.
+
 ## The surface
 
 One class, `Engine`, and `buildId(out, cap)`. Every call, with its Rust documentation and its

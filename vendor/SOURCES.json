@@ -37,8 +37,8 @@
     },
     "rtci-host": {
       "repo": "https://github.com/Brainwires/rtci-host",
-      "tag": "v0.3.0",
-      "commit": "2f31327eaff5dbc344b8ce440552f60622e585f4",
+      "tag": "v0.4.0",
+      "commit": "f5316687aae39ed96cb5ad1fd3e2d6cddca1769d",
       "files": [
         "crates/rtci-host/README.md",
         "CHANGELOG.md"
@@ -46,8 +46,8 @@
     },
     "rtci-ffi": {
       "repo": "https://github.com/Brainwires/rtci-ffi",
-      "tag": "v0.2.0",
-      "commit": "6cba538e0823c2a7def187d16e0438a7c3a4cae1",
+      "tag": "v0.3.0",
+      "commit": "f159c73666742b41afa73798f1ac05c7fbce6e9a",
       "files": [
         "README.md",
         "CHANGELOG.md"

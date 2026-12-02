@@ -6,6 +6,19 @@ All notable changes to `rtci-ffi` are documented here. The format is based on
 
 ## [Unreleased]
 
+### 0.3.0
+
+Security: built on `rtci-host` 0.4 / `rtci` 0.6, which carries security fixes
+0.5 does not: SCTP paths whose cost a peer could make grow with the
+association's state now cost what the input costs; junk or repeated DTLS
+handshake fragments no longer lock the genuine handshake message out; a
+replayed ICE success response no longer keeps a path alive. rtci 0.6's changed
+defaults reach the library unchanged (a data channel opens once its
+DATA_CHANNEL_OPEN is sent, as in libwebrtc; VP8 frames are packed without
+regard to partitions); the rtci 0.6.0 release notes list each. No call or event
+of the ABI changed; `buildId()` is now `rtci-ffi/0.3.0`, and the prebuilt
+release libraries of 0.2.x should be replaced with these.
+
 ### 0.2.0
 
 Security: built on `rtci-host` 0.3 / `rtci` 0.5, which carries security fixes

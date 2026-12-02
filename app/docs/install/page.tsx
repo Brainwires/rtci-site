@@ -215,10 +215,12 @@ rtci = { version = "0.6", default-features = false, features = ["crypto-aws-lc-r
         with default features off and <code>{pinRtci.features.join(", ")}</code>{" "}
         on (its manifest): rtci-host {HOST.version} and rtci-ffi {FFI.version} build against rtci
         {" "}
-        {pinRtci.version}, not {RTCI.version}, so an application that uses rtci-host gets rtci{" "}
-        {pinRtci.version}.x for it (a direct dependency on rtci {RTCI.version}{" "}
-        as well would build both). The engine is single-threaded: run it on a current-thread tokio
-        runtime or inside a <code>tokio::task::LocalSet</code>. See{" "}
+        {pinRtci.version}{" "}
+        (their manifests and crates.io), so an application that uses rtci-host and depends on rtci
+        {" "}
+        {RTCI.version}{" "}
+        directly builds the engine once. The engine is single-threaded: run it on a current-thread
+        tokio runtime or inside a <code>tokio::task::LocalSet</code>. See{" "}
         <a href="/docs/rtci-host">Using rtci-host</a>.
       </p>
 
