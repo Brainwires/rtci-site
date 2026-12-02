@@ -177,9 +177,9 @@ export default function Crates() {
         {HOST.version} is built against rtci {crates.pins["rtci-host"].rtci.version}, and rtci-ffi
         {" "}
         {FFI.version} against rtci-host {crates.pins["rtci-ffi"]["rtci-host"]} and rtci{" "}
-        {crates.pins["rtci-ffi"].rtci.version} (their manifests and crates.io), so both use the rtci
+        {crates.pins["rtci-ffi"].rtci.version} (their manifests and crates.io), so both pick up rtci
         {" "}
-        {RTCI.version} line.
+        {RTCI.version}.
       </Callout>
     </DocsShell>
   );

@@ -3,7 +3,15 @@
 import { DocsShell } from "../../../components/ui.tsx";
 import { allReleases } from "../../../lib/changelog.ts";
 import { renderInline } from "../../../lib/markdown.ts";
-import { AUDIT_SCOPE, FFI, HOST, RTCI, SECURITY_HISTORY, WHATS_NEW } from "../../../lib/site.ts";
+import {
+  AUDIT_SCOPE,
+  FFI,
+  HOST,
+  RTCI,
+  SECURITY_HISTORY,
+  WHATS_NEW,
+  WHATS_NEW_EARLIER,
+} from "../../../lib/site.ts";
 
 export const metadata = {
   title: "Changelog",
@@ -40,6 +48,23 @@ export default async function Changelog() {
           </p>
         </>
       )}
+      {WHATS_NEW_EARLIER.map((w) => (
+        <>
+          <h2 id={`whats-new-${w.version.replace(/\./g, "-")}`}>What&apos;s new in {w.version}</h2>
+          <p>
+            rtci {w.version} is{" "}
+            <span dangerouslySetInnerHTML={{ __html: renderInline(w.headline) }} />
+          </p>
+          <ul>
+            {w.points.map((p, i) => (
+              <li key={i} dangerouslySetInnerHTML={{ __html: renderInline(p) }} />
+            ))}
+          </ul>
+          <p>
+            Every change: <a href={`/docs/changelog/${w.slug}`}>rtci {w.version}</a>.
+          </p>
+        </>
+      ))}
       <h2>rtci</h2>
       <ul class="releases">
         {rtci.map((r) => (

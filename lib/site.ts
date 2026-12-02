@@ -77,37 +77,51 @@ for (
   PAGE_FOR.rtci[`rtci-${c}`] = `/docs/api/rtci-${c}`;
 }
 
+/** A "What's new" entry (Markdown), restating the first paragraph of a CHANGELOG.md entry. */
+export type WhatsNew = { version: string; slug: string; headline: string; points: string[] };
+
+/** rtci 0.6.0, the first release of the documented 0.6 line. */
+const WHATS_NEW_0_6_0: WhatsNew = {
+  version: "0.6.0",
+  slug: "rtci-0.6.0",
+  headline:
+    "the first release of the 0.6 line: it carries the work planned for 0.5.1 together with a shared driver, `rtci-stream-driver`'s `PeerDriver`, the one driver for applications that let rtci own their sockets. Only `rtci-stream-driver`'s API breaks (its configuration structs are `#[non_exhaustive]` with builders). The audit now covers the stream driver's socket duties too: 0 MUST rows and 0 SHOULD rows open. Moving from 0.5 is an edit of the version requirement (`rtci = \"0.6\"`), not a `cargo update`.",
+  points: [
+    "**The shared driver.** `rtci-stream-driver`'s `PeerDriver` chooses host addresses itself (RFC 8445 5.1.1.1, RFC 8835 3.3, RFC 8828 Mode 2 by default, every interface only with the user's consent), watches interfaces and restarts ICE when they change, runs the engine's own STUN and TURN gathering, releases TURN allocations on shutdown, and comes with a task handle usable from tokio, smol or a plain thread and a perfect-negotiation helper (W3C webrtc-pc 10.7).",
+    '**Breaking, in `rtci-stream-driver` only.** Its configuration structs (`PeerDriverConfig`, `DriverConfig`, `AddressFilter`, `MulticastConfig`, `LinkConfig`) are `#[non_exhaustive]` with builders, so a struct literal no longer compiles; `PeerDriverEvent` is `#[non_exhaustive]` (new `AddressesChanged` and `NetworkChanged`); the mock runtime\'s `Fate` gains `QueueFull` and its `DatagramRecord` gains `dont_fragment`. Each break is listed under "Breaking changes" with its migration.',
+    "**Audit.** The driver's socket duties are now in the audit, and the rows it did not meet are fixed: `.local` names are never sent to unicast DNS nor completed from the search list, arrival times are taken when the socket hands a datagram over, refused sends reach the discard statistics, ECN is read from the socket, Don't Fragment is set per datagram as the engine asks, and `RTCConfiguration` has `targetLatency`. 0 MUST rows and 0 SHOULD rows are open, the stream driver's socket duties included (5,229 MUST and 1,072 SHOULD rows apply).",
+    "**Security.** The SCTP paths a peer could make the association repeat over its whole queue are bounded per chunk (reassembly, gap reports, SACKs, stream resets, FORWARD TSN, renumbering); junk or repeated DTLS handshake fragments no longer shut the genuine message out, and a replayed ICE success response no longer keeps a path alive (both low; found by comparing with webrtc-rs/rtc); key erasure inside the providers takes less time (HMAC-SHA1 composed in place, hardware AES on AArch64).",
+    "**Faster and fixed.** An in-band data channel opens when its DATA_CHANNEL_OPEN is sent, a VP8 frame is packed without regard to partitions (about one packet fewer a frame), and the NACK responder and SRTP send path cost less per packet. Data channel messages already read are no longer lost when a read removes the SCTP stream, and four smaller items found in the same comparison are fixed.",
+  ],
+};
+
 /**
- * "What's new" for the documented rtci release (Markdown), restating the first paragraph of its
- * CHANGELOG.md entry: shown in full on the changelog page, its `headline` on the landing and
- * install pages. Set by hand when the release moves; null for a release without one.
+ * "What's new" for the documented rtci release: shown in full on the changelog page, its
+ * `headline` on the landing and install pages. Set by hand when the release moves; null for a
+ * release without one.
  */
-export const WHATS_NEW: {
-  version: string;
-  slug: string;
-  headline: string;
-  points: string[];
-} | null = RTCI.version === "0.6.0"
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.1"
   ? {
-    version: "0.6.0",
-    slug: "rtci-0.6.0",
+    version: "0.6.1",
+    slug: "rtci-0.6.1",
     headline:
-      "the first release of the 0.6 line: it carries the work planned for 0.5.1 together with a shared driver, `rtci-stream-driver`'s `PeerDriver`, the one driver for applications that let rtci own their sockets. Only `rtci-stream-driver`'s API breaks (its configuration structs are `#[non_exhaustive]` with builders). The audit now covers the stream driver's socket duties too: 0 MUST rows and 0 SHOULD rows open. Moving from 0.5 is an edit of the version requirement (`rtci = \"0.6\"`), not a `cargo update`.",
+      'a patch release of the 0.6 line: three fixes found while moving ParolNet onto `PeerDriver`, the ICE candidate pool, and no API break (additions only). `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
     points: [
-      "**The shared driver.** `rtci-stream-driver`'s `PeerDriver` chooses host addresses itself (RFC 8445 5.1.1.1, RFC 8835 3.3, RFC 8828 Mode 2 by default, every interface only with the user's consent), watches interfaces and restarts ICE when they change, runs the engine's own STUN and TURN gathering, releases TURN allocations on shutdown, and comes with a task handle usable from tokio, smol or a plain thread and a perfect-negotiation helper (W3C webrtc-pc 10.7).",
-      '**Breaking, in `rtci-stream-driver` only.** Its configuration structs (`PeerDriverConfig`, `DriverConfig`, `AddressFilter`, `MulticastConfig`, `LinkConfig`) are `#[non_exhaustive]` with builders, so a struct literal no longer compiles; `PeerDriverEvent` is `#[non_exhaustive]` (new `AddressesChanged` and `NetworkChanged`); the mock runtime\'s `Fate` gains `QueueFull` and its `DatagramRecord` gains `dont_fragment`. Each break is listed under "Breaking changes" with its migration.',
-      "**Audit.** The driver's socket duties are now in the audit, and the rows it did not meet are fixed: `.local` names are never sent to unicast DNS nor completed from the search list, arrival times are taken when the socket hands a datagram over, refused sends reach the discard statistics, ECN is read from the socket, Don't Fragment is set per datagram as the engine asks, and `RTCConfiguration` has `targetLatency`. 0 MUST rows and 0 SHOULD rows are open, the stream driver's socket duties included (5,229 MUST and 1,072 SHOULD rows apply).",
-      "**Security.** The SCTP paths a peer could make the association repeat over its whole queue are bounded per chunk (reassembly, gap reports, SACKs, stream resets, FORWARD TSN, renumbering); junk or repeated DTLS handshake fragments no longer shut the genuine message out, and a replayed ICE success response no longer keeps a path alive (both low; found by comparing with webrtc-rs/rtc); key erasure inside the providers takes less time (HMAC-SHA1 composed in place, hardware AES on AArch64).",
-      "**Faster and fixed.** An in-band data channel opens when its DATA_CHANNEL_OPEN is sent, a VP8 frame is packed without regard to partitions (about one packet fewer a frame), and the NACK responder and SRTP send path cost less per packet. Data channel messages already read are no longer lost when a read removes the SCTP stream, and four smaller items found in the same comparison are fixed.",
+      "**Fixed.** Host candidates an application or `rtci-stream-driver`'s `PeerDriver` adds one at a time now get unique, family-interleaved local preferences, IPv6 first (RFC 8445 section 5.1.2.1 MUST, RFC 8421; in 0.6.0 every such host candidate had local preference 65535). An ICE restart no longer offers the candidates of an address the host has lost (new `RTCPeerConnection::withdraw_local_candidates_of_base`, which the driver calls whenever it retires an address). The answerer of a new DTLS association keeps its previous socket until the new pair is selected (0.6.0 dropped the packets sent on the old path for about one round trip at every SRTP re-keying). A datagram the socket is not ready for waits for it instead of being dropped.",
+      "**New.** With `iceCandidatePoolSize` above zero the engine pre-gathers (W3C webrtc-pc 4.2.1, RFC 9429 3.5.4); ChannelData goes unpadded over UDP (RFC 8656 12.5).",
+      "**Audit.** 0 MUST and 0 SHOULD rows open (5,230 MUST and 1,074 SHOULD rows apply).",
     ],
   }
   : null;
+
+/** Earlier releases of the documented line, newest first, each with its own "What's new". */
+export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.6.1" ? [WHATS_NEW_0_6_0] : [];
 
 /**
  * What the audit's "0 open MUST / 0 open SHOULD" covers in the documented release (Markdown),
  * shown on the landing, conformance and changelog pages; null when it covers every crate.
  */
-export const AUDIT_SCOPE: string | null = RTCI.version === "0.6.0"
+export const AUDIT_SCOPE: string | null = RTCI.version.startsWith("0.6.")
   ? "The audit's 0 open MUST and 0 open SHOULD rows cover the engine crates and, since 0.6.0, the socket duties of the reference driver `rtci-stream-driver` (the I/O the engine leaves to its driver); 0.5.0's counts covered the engine crates only."
   : null;
 
@@ -117,13 +131,13 @@ export const SECURITY_HISTORY: { version: string; slug: string; line: string }[]
     version: "0.5.0",
     slug: "rtci-0.5.0",
     line:
-      'fixed an ICE restart into the "relay" policy that kept using a host or server-reflexive pair, and made a FORWARD TSN that repeats one stream cost one pass over its queue. 0.6.0 carries both fixes.',
+      'fixed an ICE restart into the "relay" policy that kept using a host or server-reflexive pair, and made a FORWARD TSN that repeats one stream cost one pass over its queue. The 0.6 line carries both fixes.',
   },
   {
     version: "0.4.1",
     slug: "rtci-0.4.1",
     line:
-      "fixed a forged DTLS 1.2 ChangeCipherSpec record that, sent from the peer's address without any key, could end an established association (0.4.0 and every earlier release affected; DTLS 1.3 not). 0.5.0 and 0.6.0 carry the same fix.",
+      "fixed a forged DTLS 1.2 ChangeCipherSpec record that, sent from the peer's address without any key, could end an established association (0.4.0 and every earlier release affected; DTLS 1.3 not). 0.5.0 and the 0.6 line carry the same fix.",
   },
 ];
 
