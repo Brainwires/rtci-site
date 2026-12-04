@@ -3,8 +3,8 @@
   "repos": {
     "rtci": {
       "repo": "https://github.com/Brainwires/rtci",
-      "tag": "v0.6.1",
-      "commit": "a7db7cf7b07026131c4485b3b421aaff8cf895bc",
+      "tag": "v0.6.2",
+      "commit": "05ef2b21822c13c73ddddfab0c0bfbc3fec4c457",
       "files": [
         "README.md",
         "CHANGELOG.md",
@@ -46,8 +46,8 @@
     },
     "rtci-ffi": {
       "repo": "https://github.com/Brainwires/rtci-ffi",
-      "tag": "v0.3.0",
-      "commit": "f159c73666742b41afa73798f1ac05c7fbce6e9a",
+      "tag": "v0.3.1",
+      "commit": "08b5299d3ff4a713a49f4ce362afd1003e82da12",
       "files": [
         "README.md",
         "CHANGELOG.md"

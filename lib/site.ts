@@ -95,27 +95,44 @@ const WHATS_NEW_0_6_0: WhatsNew = {
   ],
 };
 
+/** rtci 0.6.1, the first patch of the 0.6 line. */
+const WHATS_NEW_0_6_1: WhatsNew = {
+  version: "0.6.1",
+  slug: "rtci-0.6.1",
+  headline:
+    'a patch release of the 0.6 line: three fixes found while moving ParolNet onto `PeerDriver`, the ICE candidate pool, and no API break (additions only). `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+  points: [
+    "**Fixed.** Host candidates an application or `rtci-stream-driver`'s `PeerDriver` adds one at a time now get unique, family-interleaved local preferences, IPv6 first (RFC 8445 section 5.1.2.1 MUST, RFC 8421; in 0.6.0 every such host candidate had local preference 65535). An ICE restart no longer offers the candidates of an address the host has lost (new `RTCPeerConnection::withdraw_local_candidates_of_base`, which the driver calls whenever it retires an address). The answerer of a new DTLS association keeps its previous socket until the new pair is selected (0.6.0 dropped the packets sent on the old path for about one round trip at every SRTP re-keying). A datagram the socket is not ready for waits for it instead of being dropped.",
+    "**New.** With `iceCandidatePoolSize` above zero the engine pre-gathers (W3C webrtc-pc 4.2.1, RFC 9429 3.5.4); ChannelData goes unpadded over UDP (RFC 8656 12.5).",
+    "**Audit.** 0 MUST and 0 SHOULD rows open (5,230 MUST and 1,074 SHOULD rows apply).",
+  ],
+};
+
 /**
  * "What's new" for the documented rtci release: shown in full on the changelog page, its
  * `headline` on the landing and install pages. Set by hand when the release moves; null for a
  * release without one.
  */
-export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.1"
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.2"
   ? {
-    version: "0.6.1",
-    slug: "rtci-0.6.1",
+    version: "0.6.2",
+    slug: "rtci-0.6.2",
     headline:
-      'a patch release of the 0.6 line: three fixes found while moving ParolNet onto `PeerDriver`, the ICE candidate pool, and no API break (additions only). `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+      'a patch release of the 0.6 line: hardening of DTLS handshake reassembly and SCTP stream resets, a faster connection start, and no API break (additions only). `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
     points: [
-      "**Fixed.** Host candidates an application or `rtci-stream-driver`'s `PeerDriver` adds one at a time now get unique, family-interleaved local preferences, IPv6 first (RFC 8445 section 5.1.2.1 MUST, RFC 8421; in 0.6.0 every such host candidate had local preference 65535). An ICE restart no longer offers the candidates of an address the host has lost (new `RTCPeerConnection::withdraw_local_candidates_of_base`, which the driver calls whenever it retires an address). The answerer of a new DTLS association keeps its previous socket until the new pair is selected (0.6.0 dropped the packets sent on the old path for about one round trip at every SRTP re-keying). A datagram the socket is not ready for waits for it instead of being dropped.",
-      "**New.** With `iceCandidatePoolSize` above zero the engine pre-gathers (W3C webrtc-pc 4.2.1, RFC 9429 3.5.4); ChannelData goes unpadded over UDP (RFC 8656 12.5).",
-      "**Audit.** 0 MUST and 0 SHOULD rows open (5,230 MUST and 1,074 SHOULD rows apply).",
+      "**Security.** What DTLS handshake reassembly holds is bounded per association and over a server endpoint's associations together, DTLS 1.2 and 1.3 alike (0.6.1 and earlier let anyone sending from a peer's address make each association hold about 2 MB, without limit over associations); a forged unprotected DTLS 1.3 fragment or repeated hello no longer stalls a handshake with a HelloRetryRequest; an SCTP peer's resets of every stream no longer cost work per stream; SCTP compares cookies and nonces in constant time.",
+      "**Faster start.** A peer connection's DTLS server answers the first ClientHello (no cookie exchange over ICE, one round trip less), data goes on the first valid ICE pair before the nomination by default (W3C's selected pair), and the DTLS server picks its own preferred SRTP profile (AES-GCM for a browser client, under a third of the per-packet cost). Before the nomination, backup pairs keep their consent and data leaves a silent pair at once.",
+      "**Also.** A lite agent frees unselected candidates, host candidates take RFC 8421's IPv6-first order, offers state `a=maxptime`, and RTCP bandwidth counts the SRTP tag.",
+      "**Fixed.** A lost address leaves no TURN allocation, keepalive or listener behind and no candidate in a restart's answer; the first mDNS datagram of a `PeerDriver` connection is no longer lost; the controlling agent waits for better pairs still being checked; ICE-TCP simultaneous-open converges on one connection.",
+      "**Audit.** 0 MUST and 0 SHOULD rows open (5,231 MUST and 1,074 SHOULD rows apply).",
     ],
   }
   : null;
 
 /** Earlier releases of the documented line, newest first, each with its own "What's new". */
-export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.6.1" ? [WHATS_NEW_0_6_0] : [];
+export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.6.2"
+  ? [WHATS_NEW_0_6_1, WHATS_NEW_0_6_0]
+  : [];
 
 /**
  * What the audit's "0 open MUST / 0 open SHOULD" covers in the documented release (Markdown),

@@ -6,7 +6,17 @@ All notable changes to `rtci-ffi` are documented here. The format is based on
 
 ## [Unreleased]
 
-### 0.3.0
+## [0.3.1] - 2026-12-02
+
+Built on `rtci` 0.6.1 (`rtci-host` stays 0.4), which fixes: host candidates
+added with `add_local_candidate` get unique priorities, IPv6 first; an ICE
+restart no longer offers candidates of an address the host has lost; the
+answerer keeps its old socket through an SRTP re-key; a timer no longer
+rebuilds the local SDP, which halves the CPU each timer costs; and the ICE
+candidate pool pre-gathers when `iceCandidatePoolSize` is above 0. No call or
+event of the ABI changed; `buildId()` is now `rtci-ffi/0.3.1`.
+
+## [0.3.0] - 2026-12-01
 
 Security: built on `rtci-host` 0.4 / `rtci` 0.6, which carries security fixes
 0.5 does not: SCTP paths whose cost a peer could make grow with the
@@ -19,7 +29,7 @@ regard to partitions); the rtci 0.6.0 release notes list each. No call or event
 of the ABI changed; `buildId()` is now `rtci-ffi/0.3.0`, and the prebuilt
 release libraries of 0.2.x should be replaced with these.
 
-### 0.2.0
+## [0.2.0] - 2026-11-30
 
 Security: built on `rtci-host` 0.3 / `rtci` 0.5, which carries security fixes
 0.4.1 does not (SCTP FORWARD TSN hardening; an ICE restart into the "relay"
@@ -30,14 +40,14 @@ refused). rtci 0.5's changed defaults reach the library unchanged; the rtci
 is now `rtci-ffi/0.2.0`, and the prebuilt release libraries of 0.1.x should be
 replaced with these.
 
-### 0.1.1
+## [0.1.1] - 2026-11-29
 
 Security: built against `rtci` 0.4.1, which fixes a forged DTLS 1.2
 ChangeCipherSpec ending an established association without keys (0.4.0 and
 earlier; DTLS 1.3 unaffected). The prebuilt release libraries of 0.1.0 carry
 0.4.0; use these instead. No API change.
 
-### 0.1.0
+## [0.1.0] - 2026-11-29
 
 First release as its own crate and repository (it grew inside
 `Brainwires/rtci-host`; its history comes with it). Tested with `rtci-host` 0.2
