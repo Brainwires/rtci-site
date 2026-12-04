@@ -135,19 +135,34 @@ const WHATS_NEW_0_6_3: WhatsNew = {
   ],
 };
 
+/** rtci 0.6.4, the fourth patch of the 0.6 line. */
+const WHATS_NEW_0_6_4: WhatsNew = {
+  version: "0.6.4",
+  slug: "rtci-0.6.4",
+  headline:
+    'a patch release of the 0.6 line with one RTCP fix and no API change. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+  points: [
+    "**Fixed.** Every regular sender report now answers the latest receiver reference time (RTCP XR RRTR) of each participant (RFC 3611 section 4.5). In 0.6.3 a sender answered each reference time in one sender report only, so about every other report carried no DLRR block and the peer's `remote-outbound-rtp` `roundTripTime` (which W3C webrtc-stats defines from the latest report with a DLRR block) came and went between reads; it now stays once the first exchange is done. Found by Denext's run of the WPT test `webrtc-stats/supported-stats.https.html`.",
+    "**Audit.** 0 MUST and 0 SHOULD rows open (5,231 MUST and 1,074 SHOULD rows apply).",
+  ],
+};
+
 /**
  * "What's new" for the documented rtci release: shown in full on the changelog page, its
  * `headline` on the landing and install pages. Set by hand when the release moves; null for a
  * release without one.
  */
-export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.4"
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.5"
   ? {
-    version: "0.6.4",
-    slug: "rtci-0.6.4",
+    version: "0.6.5",
+    slug: "rtci-0.6.5",
     headline:
-      'a patch release of the 0.6 line with one RTCP fix and no API change. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+      'a patch release of the 0.6 line: post-quantum key exchange on the default build, and no API break. `rtci = "0.6"` already picks it up (`cargo update -p rtci`). If you build 0.6.4 or earlier and rcgen 0.14.11 resolves, certificate generation fails: upgrade to 0.6.5 or pin `rcgen = "=0.14.10"`.',
     points: [
-      "**Fixed.** Every regular sender report now answers the latest receiver reference time (RTCP XR RRTR) of each participant (RFC 3611 section 4.5). In 0.6.3 a sender answered each reference time in one sender report only, so about every other report carried no DLRR block and the peer's `remote-outbound-rtp` `roundTripTime` (which W3C webrtc-stats defines from the latest report with a DLRR block) came and went between reads; it now stays once the first exchange is done. Found by Denext's run of the WPT test `webrtc-stats/supported-stats.https.html`.",
+      "**Post-quantum key exchange.** The ring provider gains the hybrid X25519MLKEM768 (RFC 10024; ML-KEM-768 from the pure-Rust RustCrypto `ml-kem`, X25519 from ring), so DTLS 1.3 and TURN over TLS now offer it first on both crypto backends, on the default build. A handshake recorded today cannot be decrypted later by a quantum computer, and the exchange is never weaker than X25519 alone. Its known-answer tests are NIST's ACVP vectors for FIPS 203, and it interoperates with the AWS-LC side.",
+      "**What is and is not post-quantum.** The key exchange of DTLS 1.3 and of TURN over TLS is. Signatures and certificates are not: self-signed DTLS certificates are ECDSA P-256 (or Ed25519, RSA where an application supplies one), as WebRTC requires. DTLS 1.2 key exchange is classical too.",
+      '**Fixed, and a notice for 0.6.4 and earlier.** A self-signed certificate is now ECDSA P-256 by name. rcgen 0.14.11 (2026-12-04) changed its default key from P-256 to P-384, which rtci\'s certificate path does not import, so every earlier rtci release that resolves rcgen 0.14.11 fails to make a DTLS certificate ("Unsupported key_pair"). Upgrade to 0.6.5, or pin `rcgen = "=0.14.10"` in your `Cargo.lock` (`cargo update -p rcgen --precise 0.14.10`).',
+      "**Also.** The legacy `SenderReportInterceptor` answers the latest receiver reference time in every report, as the default session does since 0.6.4; RFC 8656 section references corrected.",
       "**Audit.** 0 MUST and 0 SHOULD rows open (5,231 MUST and 1,074 SHOULD rows apply).",
     ],
   }
