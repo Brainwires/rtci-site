@@ -3,8 +3,8 @@
   "repos": {
     "rtci": {
       "repo": "https://github.com/Brainwires/rtci",
-      "tag": "v0.6.2",
-      "commit": "05ef2b21822c13c73ddddfab0c0bfbc3fec4c457",
+      "tag": "v0.6.3",
+      "commit": "3fc5bc1bf75e48386d392197767d526ca1bad109",
       "files": [
         "README.md",
         "CHANGELOG.md",

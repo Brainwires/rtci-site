@@ -108,22 +108,34 @@ const WHATS_NEW_0_6_1: WhatsNew = {
   ],
 };
 
+/** rtci 0.6.2, the second patch of the 0.6 line. */
+const WHATS_NEW_0_6_2: WhatsNew = {
+  version: "0.6.2",
+  slug: "rtci-0.6.2",
+  headline:
+    'a patch release of the 0.6 line: hardening of DTLS handshake reassembly and SCTP stream resets, a faster connection start, and no API break (additions only). `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+  points: [
+    "**Security.** What DTLS handshake reassembly holds is bounded per association and over a server endpoint's associations together, DTLS 1.2 and 1.3 alike (0.6.1 and earlier let anyone sending from a peer's address make each association hold about 2 MB, without limit over associations); a forged unprotected DTLS 1.3 fragment or repeated hello no longer stalls a handshake with a HelloRetryRequest; an SCTP peer's resets of every stream no longer cost work per stream; SCTP compares cookies and nonces in constant time.",
+    "**Faster start.** A peer connection's DTLS server answers the first ClientHello (no cookie exchange over ICE, one round trip less), data goes on the first valid ICE pair before the nomination by default (W3C's selected pair), and the DTLS server picks its own preferred SRTP profile (AES-GCM for a browser client, under a third of the per-packet cost). Before the nomination, backup pairs keep their consent and data leaves a silent pair at once.",
+    "**Also.** A lite agent frees unselected candidates, host candidates take RFC 8421's IPv6-first order, offers state `a=maxptime`, and RTCP bandwidth counts the SRTP tag.",
+    "**Fixed.** A lost address leaves no TURN allocation, keepalive or listener behind and no candidate in a restart's answer; the first mDNS datagram of a `PeerDriver` connection is no longer lost; the controlling agent waits for better pairs still being checked; ICE-TCP simultaneous-open converges on one connection.",
+    "**Audit.** 0 MUST and 0 SHOULD rows open (5,231 MUST and 1,074 SHOULD rows apply).",
+  ],
+};
+
 /**
  * "What's new" for the documented rtci release: shown in full on the changelog page, its
  * `headline` on the landing and install pages. Set by hand when the release moves; null for a
  * release without one.
  */
-export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.2"
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.3"
   ? {
-    version: "0.6.2",
-    slug: "rtci-0.6.2",
+    version: "0.6.3",
+    slug: "rtci-0.6.3",
     headline:
-      'a patch release of the 0.6 line: hardening of DTLS handshake reassembly and SCTP stream resets, a faster connection start, and no API break (additions only). `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+      'a patch release of the 0.6 line with one engine fix and no API change. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
     points: [
-      "**Security.** What DTLS handshake reassembly holds is bounded per association and over a server endpoint's associations together, DTLS 1.2 and 1.3 alike (0.6.1 and earlier let anyone sending from a peer's address make each association hold about 2 MB, without limit over associations); a forged unprotected DTLS 1.3 fragment or repeated hello no longer stalls a handshake with a HelloRetryRequest; an SCTP peer's resets of every stream no longer cost work per stream; SCTP compares cookies and nonces in constant time.",
-      "**Faster start.** A peer connection's DTLS server answers the first ClientHello (no cookie exchange over ICE, one round trip less), data goes on the first valid ICE pair before the nomination by default (W3C's selected pair), and the DTLS server picks its own preferred SRTP profile (AES-GCM for a browser client, under a third of the per-packet cost). Before the nomination, backup pairs keep their consent and data leaves a silent pair at once.",
-      "**Also.** A lite agent frees unselected candidates, host candidates take RFC 8421's IPv6-first order, offers state `a=maxptime`, and RTCP bandwidth counts the SRTP tag.",
-      "**Fixed.** A lost address leaves no TURN allocation, keepalive or listener behind and no candidate in a restart's answer; the first mDNS datagram of a `PeerDriver` connection is no longer lost; the controlling agent waits for better pairs still being checked; ICE-TCP simultaneous-open converges on one connection.",
+      "**Fixed.** When an SRTP key nears the end of its lifetime the engine renews the DTLS association on a new 3-tuple (RFC 8842 section 5.1), which over TURN means a new allocation on each side. The answerer of a new DTLS association now keeps its TURN allocation until the new pair carries the call and makes one new allocation (RFC 8445 sections 9 and 5.1.1.4); 0.6.2 deleted it when applying the answer and allocated twice, so the offerer was relayed into a deleted allocation until the new pair was selected.",
       "**Audit.** 0 MUST and 0 SHOULD rows open (5,231 MUST and 1,074 SHOULD rows apply).",
     ],
   }
