@@ -123,19 +123,31 @@ const WHATS_NEW_0_6_2: WhatsNew = {
   ],
 };
 
+/** rtci 0.6.3, the third patch of the 0.6 line. */
+const WHATS_NEW_0_6_3: WhatsNew = {
+  version: "0.6.3",
+  slug: "rtci-0.6.3",
+  headline:
+    'a patch release of the 0.6 line with one engine fix and no API change. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+  points: [
+    "**Fixed.** When an SRTP key nears the end of its lifetime the engine renews the DTLS association on a new 3-tuple (RFC 8842 section 5.1), which over TURN means a new allocation on each side. The answerer of a new DTLS association now keeps its TURN allocation until the new pair carries the call and makes one new allocation (RFC 8445 sections 9 and 5.1.1.4); 0.6.2 deleted it when applying the answer and allocated twice, so the offerer was relayed into a deleted allocation until the new pair was selected.",
+    "**Audit.** 0 MUST and 0 SHOULD rows open (5,231 MUST and 1,074 SHOULD rows apply).",
+  ],
+};
+
 /**
  * "What's new" for the documented rtci release: shown in full on the changelog page, its
  * `headline` on the landing and install pages. Set by hand when the release moves; null for a
  * release without one.
  */
-export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.3"
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.4"
   ? {
-    version: "0.6.3",
-    slug: "rtci-0.6.3",
+    version: "0.6.4",
+    slug: "rtci-0.6.4",
     headline:
-      'a patch release of the 0.6 line with one engine fix and no API change. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+      'a patch release of the 0.6 line with one RTCP fix and no API change. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
     points: [
-      "**Fixed.** When an SRTP key nears the end of its lifetime the engine renews the DTLS association on a new 3-tuple (RFC 8842 section 5.1), which over TURN means a new allocation on each side. The answerer of a new DTLS association now keeps its TURN allocation until the new pair carries the call and makes one new allocation (RFC 8445 sections 9 and 5.1.1.4); 0.6.2 deleted it when applying the answer and allocated twice, so the offerer was relayed into a deleted allocation until the new pair was selected.",
+      "**Fixed.** Every regular sender report now answers the latest receiver reference time (RTCP XR RRTR) of each participant (RFC 3611 section 4.5). In 0.6.3 a sender answered each reference time in one sender report only, so about every other report carried no DLRR block and the peer's `remote-outbound-rtp` `roundTripTime` (which W3C webrtc-stats defines from the latest report with a DLRR block) came and went between reads; it now stays once the first exchange is done. Found by Denext's run of the WPT test `webrtc-stats/supported-stats.https.html`.",
       "**Audit.** 0 MUST and 0 SHOULD rows open (5,231 MUST and 1,074 SHOULD rows apply).",
     ],
   }
