@@ -147,23 +147,38 @@ const WHATS_NEW_0_6_4: WhatsNew = {
   ],
 };
 
+/** rtci 0.6.5, the fifth patch of the 0.6 line. */
+const WHATS_NEW_0_6_5: WhatsNew = {
+  version: "0.6.5",
+  slug: "rtci-0.6.5",
+  headline:
+    'a patch release of the 0.6 line: post-quantum key exchange on the default build, and no API break. `rtci = "0.6"` already picks it up (`cargo update -p rtci`). If you build 0.6.4 or earlier and rcgen 0.14.11 resolves, certificate generation fails: upgrade to 0.6.5 or pin `rcgen = "=0.14.10"`.',
+  points: [
+    "**Post-quantum key exchange.** The ring provider gains the hybrid X25519MLKEM768 (RFC 10024; ML-KEM-768 from the pure-Rust RustCrypto `ml-kem`, X25519 from ring), so DTLS 1.3 and TURN over TLS now offer it first on both crypto backends, on the default build. A handshake recorded today cannot be decrypted later by a quantum computer, and the exchange is never weaker than X25519 alone. Its known-answer tests are NIST's ACVP vectors for FIPS 203, and it interoperates with the AWS-LC side.",
+    "**What is and is not post-quantum.** The key exchange of DTLS 1.3 and of TURN over TLS is. Signatures and certificates are not: self-signed DTLS certificates are ECDSA P-256 (or Ed25519, RSA where an application supplies one), as WebRTC requires. DTLS 1.2 key exchange is classical too.",
+    '**Fixed, and a notice for 0.6.4 and earlier.** A self-signed certificate is now ECDSA P-256 by name. rcgen 0.14.11 (2026-12-04) changed its default key from P-256 to P-384, which rtci\'s certificate path does not import, so every earlier rtci release that resolves rcgen 0.14.11 fails to make a DTLS certificate ("Unsupported key_pair"). Upgrade to 0.6.5, or pin `rcgen = "=0.14.10"` in your `Cargo.lock` (`cargo update -p rcgen --precise 0.14.10`).',
+    "**Also.** The legacy `SenderReportInterceptor` answers the latest receiver reference time in every report, as the default session does since 0.6.4; RFC 8656 section references corrected.",
+    "**Audit.** 0 MUST and 0 SHOULD rows open (5,231 MUST and 1,074 SHOULD rows apply).",
+  ],
+};
+
 /**
  * "What's new" for the documented rtci release: shown in full on the changelog page, its
  * `headline` on the landing and install pages. Set by hand when the release moves; null for a
  * release without one.
  */
-export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.5"
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.6"
   ? {
-    version: "0.6.5",
-    slug: "rtci-0.6.5",
+    version: "0.6.6",
+    slug: "rtci-0.6.6",
     headline:
-      'a patch release of the 0.6 line: post-quantum key exchange on the default build, and no API break. `rtci = "0.6"` already picks it up (`cargo update -p rtci`). If you build 0.6.4 or earlier and rcgen 0.14.11 resolves, certificate generation fails: upgrade to 0.6.5 or pin `rcgen = "=0.14.10"`.',
+      'a patch release of the 0.6 line with additions only and no API break. `rtci = "0.6"` already picks it up (`cargo update -p rtci`). It also fixes the certificate failure of 0.6.4 and earlier with rcgen 0.14.11 for applications that hand the engine rcgen\'s default key.',
     points: [
-      "**Post-quantum key exchange.** The ring provider gains the hybrid X25519MLKEM768 (RFC 10024; ML-KEM-768 from the pure-Rust RustCrypto `ml-kem`, X25519 from ring), so DTLS 1.3 and TURN over TLS now offer it first on both crypto backends, on the default build. A handshake recorded today cannot be decrypted later by a quantum computer, and the exchange is never weaker than X25519 alone. Its known-answer tests are NIST's ACVP vectors for FIPS 203, and it interoperates with the AWS-LC side.",
-      "**What is and is not post-quantum.** The key exchange of DTLS 1.3 and of TURN over TLS is. Signatures and certificates are not: self-signed DTLS certificates are ECDSA P-256 (or Ed25519, RSA where an application supplies one), as WebRTC requires. DTLS 1.2 key exchange is classical too.",
-      '**Fixed, and a notice for 0.6.4 and earlier.** A self-signed certificate is now ECDSA P-256 by name. rcgen 0.14.11 (2026-12-04) changed its default key from P-256 to P-384, which rtci\'s certificate path does not import, so every earlier rtci release that resolves rcgen 0.14.11 fails to make a DTLS certificate ("Unsupported key_pair"). Upgrade to 0.6.5, or pin `rcgen = "=0.14.10"` in your `Cargo.lock` (`cargo update -p rcgen --precise 0.14.10`).',
-      "**Also.** The legacy `SenderReportInterceptor` answers the latest receiver reference time in every report, as the default session does since 0.6.4; RFC 8656 section references corrected.",
-      "**Audit.** 0 MUST and 0 SHOULD rows open (5,231 MUST and 1,074 SHOULD rows apply).",
+      "**Key exchange in the stats.** The stats report the transport's key exchange group, webrtc-provisional-stats `tlsGroup` (`X25519MLKEM768` by default), through `RTCStatsReport::tls_group`. The engine's rustls provider on ring (TURN over TLS, and applications that use `ring_crypto_provider()`) also sends the X25519 half of its X25519MLKEM768 share as a key share of its own, so a TLS 1.3 server without the hybrid answers at once instead of with a HelloRetryRequest.",
+      "**ECDSA P-384.** Both providers import and sign with ECDSA P-384 keys, so `from_key_pair` accepts rcgen's default key since rcgen 0.14.11 (0.6.5 and earlier refused it with \"Unsupported key_pair\"); the engine's own certificates stay on P-256.",
+      "**Fixed.** DTLS 1.2 verifies an ECDSA signature with the curve of the peer's certificate and the hash the peer named (RFC 5246 section 7.4.1.4.1, RFC 8422 section 5.10); a peer whose P-256 key signed with SHA-384 was refused, though both were advertised.",
+      "**Documentation.** The DTLS key-erasure process search's exact-range exclusion (shipped in 0.6.2) and its 300-run measurement are recorded.",
+      "**Audit.** 0 MUST and 0 SHOULD rows open (5,233 MUST and 1,074 SHOULD rows apply).",
     ],
   }
   : null;
