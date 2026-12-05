@@ -162,23 +162,38 @@ const WHATS_NEW_0_6_5: WhatsNew = {
   ],
 };
 
+/** rtci 0.6.6, the sixth patch of the 0.6 line. */
+const WHATS_NEW_0_6_6: WhatsNew = {
+  version: "0.6.6",
+  slug: "rtci-0.6.6",
+  headline:
+    'a patch release of the 0.6 line with additions only and no API break. `rtci = "0.6"` already picks it up (`cargo update -p rtci`). It also fixes the certificate failure of 0.6.4 and earlier with rcgen 0.14.11 for applications that hand the engine rcgen\'s default key.',
+  points: [
+    "**Key exchange in the stats.** The stats report the transport's key exchange group, webrtc-provisional-stats `tlsGroup` (`X25519MLKEM768` by default), through `RTCStatsReport::tls_group`. The engine's rustls provider on ring (TURN over TLS, and applications that use `ring_crypto_provider()`) also sends the X25519 half of its X25519MLKEM768 share as a key share of its own, so a TLS 1.3 server without the hybrid answers at once instead of with a HelloRetryRequest.",
+    "**ECDSA P-384.** Both providers import and sign with ECDSA P-384 keys, so `from_key_pair` accepts rcgen's default key since rcgen 0.14.11 (0.6.5 and earlier refused it with \"Unsupported key_pair\"); the engine's own certificates stay on P-256.",
+    "**Fixed.** DTLS 1.2 verifies an ECDSA signature with the curve of the peer's certificate and the hash the peer named (RFC 5246 section 7.4.1.4.1, RFC 8422 section 5.10); a peer whose P-256 key signed with SHA-384 was refused, though both were advertised.",
+    "**Documentation.** The DTLS key-erasure process search's exact-range exclusion (shipped in 0.6.2) and its 300-run measurement are recorded.",
+    "**Audit.** 0 MUST and 0 SHOULD rows open (5,233 MUST and 1,074 SHOULD rows apply).",
+  ],
+};
+
 /**
  * "What's new" for the documented rtci release: shown in full on the changelog page, its
  * `headline` on the landing and install pages. Set by hand when the release moves; null for a
  * release without one.
  */
-export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.6"
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.7"
   ? {
-    version: "0.6.6",
-    slug: "rtci-0.6.6",
+    version: "0.6.7",
+    slug: "rtci-0.6.7",
     headline:
-      'a patch release of the 0.6 line with additions only and no API break. `rtci = "0.6"` already picks it up (`cargo update -p rtci`). It also fixes the certificate failure of 0.6.4 and earlier with rcgen 0.14.11 for applications that hand the engine rcgen\'s default key.',
+      'a patch release of the 0.6 line with additions only and no API break: the hybrid post-quantum key exchange SecP384r1MLKEM1024 beside X25519MLKEM768. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
     points: [
-      "**Key exchange in the stats.** The stats report the transport's key exchange group, webrtc-provisional-stats `tlsGroup` (`X25519MLKEM768` by default), through `RTCStatsReport::tls_group`. The engine's rustls provider on ring (TURN over TLS, and applications that use `ring_crypto_provider()`) also sends the X25519 half of its X25519MLKEM768 share as a key share of its own, so a TLS 1.3 server without the hybrid answers at once instead of with a HelloRetryRequest.",
-      "**ECDSA P-384.** Both providers import and sign with ECDSA P-384 keys, so `from_key_pair` accepts rcgen's default key since rcgen 0.14.11 (0.6.5 and earlier refused it with \"Unsupported key_pair\"); the engine's own certificates stay on P-256.",
-      "**Fixed.** DTLS 1.2 verifies an ECDSA signature with the curve of the peer's certificate and the hash the peer named (RFC 5246 section 7.4.1.4.1, RFC 8422 section 5.10); a peer whose P-256 key signed with SHA-384 was refused, though both were advertised.",
-      "**Documentation.** The DTLS key-erasure process search's exact-range exclusion (shipped in 0.6.2) and its 300-run measurement are recorded.",
-      "**Audit.** 0 MUST and 0 SHOULD rows open (5,233 MUST and 1,074 SHOULD rows apply).",
+      "**SecP384r1MLKEM1024.** Both crypto providers gain the hybrid SecP384r1MLKEM1024 (RFC 10024; P-384 ECDH and ML-KEM-1024, code point 0x11ED) for DTLS 1.3, TURN over DTLS and TURN over TLS. X25519MLKEM768 stays first by default; SecP384r1MLKEM1024 is listed second without a key share.",
+      "**Preferring 1024.** `with_prefer_post_quantum_1024` (on `SettingEngineBuilder` and the DTLS `ConfigBuilder`, and the ring and aws-lc rustls provider functions) puts SecP384r1MLKEM1024 first with its share and keeps X25519MLKEM768's second. The DTLS ClientHello is then three datagrams instead of two (3,022-byte body); a peer without SecP384r1MLKEM1024 still answers without a HelloRetryRequest. By default the ClientHello grows by 2 bytes and stays two datagrams.",
+      "**Alerts.** DTLS 1.3 answers a key exchange that fails on its own side with internal_error, and a refused peer share with illegal_parameter (RFC 10024 section 4.2).",
+      "**Security.** The aws-lc-rs provider's X25519MLKEM768 no longer leaves its ML-KEM shared secret in a freed Rust heap block. The new key exchange is tested against every NIST ACVP ML-KEM-1024 key generation, encapsulation and encapsulation key check case (FIPS 203).",
+      "**Audit.** The new RFC 10024 table has 16 rows. 1 MUST row is open (RFC10024-4.2-6 on the rustls path: rustls answers every key exchange error with illegal_parameter, which the engine cannot change), and 0 SHOULD rows are open (5,245 MUST and 1,074 SHOULD rows apply).",
     ],
   }
   : null;
@@ -189,11 +204,11 @@ export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.6.2"
   : [];
 
 /**
- * What the audit's "0 open MUST / 0 open SHOULD" covers in the documented release (Markdown),
+ * What the audit's open MUST and SHOULD rows cover in the documented release (Markdown),
  * shown on the landing, conformance and changelog pages; null when it covers every crate.
  */
 export const AUDIT_SCOPE: string | null = RTCI.version.startsWith("0.6.")
-  ? "The audit's 0 open MUST and 0 open SHOULD rows cover the engine crates and, since 0.6.0, the socket duties of the reference driver `rtci-stream-driver` (the I/O the engine leaves to its driver); 0.5.0's counts covered the engine crates only."
+  ? "The audit's open MUST and open SHOULD rows cover the engine crates and, since 0.6.0, the socket duties of the reference driver `rtci-stream-driver` (the I/O the engine leaves to its driver); 0.5.0's counts covered the engine crates only."
   : null;
 
 /** Security fixes of earlier rtci releases, one line each, for the changelog page's history. */
