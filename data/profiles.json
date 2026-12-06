@@ -1138,7 +1138,7 @@
       ]
     },
     {
-      "heading": "Examined: the default is libwebrtc's too, or already the RFC's (56)",
+      "heading": "Examined: the default is libwebrtc's too, or already the RFC's (58)",
       "blocks": [
         {
           "kind": "table",
@@ -1359,6 +1359,14 @@
               [
                 "`DefaultInterceptorOptions::nack_retransmission_rate_limit`",
                 "the same in every profile: the engine default, WithinTarget (RFC 4588 7: retransmissions count against the target and the original stream gives them room); UpToTarget is the form of libwebrtc's RtpSender when it is given a retransmission_rate_limiter. libwebrtc has no retransmission rate limit on video at a222406d: call/rtp_video_sender.cc (lines 292-354) configures no retransmission_rate_limiter, which modules/rtp_rtcp/source/rtp_rtcp_interface.h line 92 defaults to nullptr, so RTPSender::ReSendPacket's TryUseRate check (rtp_sender.cc lines 331-333) never applies; instead modules/video_coding/fec_controller_default.cc (lines 146-167) lowers the encoder target by the share NACK and FEC took, capped at kProtectionOverheadRateThreshold 0.5 (line 31). That is the RFC's form (retransmissions inside the target, the originals lowered to make room) closer than UpToTarget, which is not libwebrtc's rule at this revision; Performance keeps the default (UpToTarget measured worse than WithinTarget on the paced default chain in gcc-2)"
+              ],
+              [
+                "`DefaultInterceptorOptions::nack_interval`",
+                "20 ms in every profile, libwebrtc's: NackPeriodicProcessor::kUpdateInterval (modules/video_coding/nack_requester.h @ a222406d, lines 44-45), the period of NackRequester::ProcessNacks (nack_requester.cc lines 116-124), which repeats a request once a round trip has passed (GetNackBatch kTimeOnly, lines 235-265). RFC 4585 and RFC 4588 set no interval: a first request leaves when its gap is found, on the packet that reveals it (RFC 4585 3.5.2; NackRequester::OnReceivedPacket, lines 175-184, kSeqNumOnly), or when the reordering allowance has passed"
+              ],
+              [
+                "`DefaultInterceptorOptions::nack_initial_rtt`",
+                "100 ms in every profile, libwebrtc's kDefaultRtt (modules/video_coding/nack_requester.cc @ a222406d, line 36), the time between two requests for one packet until a round trip is measured (UpdateRtt, lines 201-204). RFC 4588 6.3 bases that time on the observed round trip and gives no value before one is observed"
               ],
               [
                 "`SettingEngineBuilder::with_audio_redundancy`",

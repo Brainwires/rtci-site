@@ -11,6 +11,14 @@ peer's NACKs with RTX (`configure_nack` configures the NACK interceptors on thei
 release repair video under netem loss in both directions against Pion, str0m and aiortc
 ([Interoperability](/docs/interop)).
 
+Since 0.6.8 the NACK generator asks for a gap on the packet that reveals it, looks for first requests
+every 20 ms, repeats a request at most every 100 ms and assumes a 100 ms round trip until one is
+measured (`DefaultInterceptorOptions::nack_interval` and `nack_initial_rtt`,
+`NackGeneratorBuilder::with_repeat_interval`). A retransmission that arrives after the receiver gave
+its gap up is no longer taken for path reordering, which in ParolNet's simulation had stopped every
+NACK for ten seconds. A PLI or FIR drops the responder's repairs still waiting for room, so the key
+frame's repairs are not held behind them.
+
 ## The opt-in coders
 
 All in

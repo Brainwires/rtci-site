@@ -177,23 +177,37 @@ const WHATS_NEW_0_6_6: WhatsNew = {
   ],
 };
 
+/** rtci 0.6.7, the seventh patch of the 0.6 line. */
+const WHATS_NEW_0_6_7: WhatsNew = {
+  version: "0.6.7",
+  slug: "rtci-0.6.7",
+  headline:
+    'a patch release of the 0.6 line with additions only and no API break: the hybrid post-quantum key exchange SecP384r1MLKEM1024 beside X25519MLKEM768. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+  points: [
+    "**SecP384r1MLKEM1024.** Both crypto providers gain the hybrid SecP384r1MLKEM1024 (RFC 10024; P-384 ECDH and ML-KEM-1024, code point 0x11ED) for DTLS 1.3, TURN over DTLS and TURN over TLS. X25519MLKEM768 stays first by default; SecP384r1MLKEM1024 is listed second without a key share.",
+    "**Preferring 1024.** `with_prefer_post_quantum_1024` (on `SettingEngineBuilder` and the DTLS `ConfigBuilder`, and the ring and aws-lc rustls provider functions) puts SecP384r1MLKEM1024 first with its share and keeps X25519MLKEM768's second. The DTLS ClientHello is then three datagrams instead of two (3,022-byte body); a peer without SecP384r1MLKEM1024 still answers without a HelloRetryRequest. By default the ClientHello grows by 2 bytes and stays two datagrams.",
+    "**Alerts.** DTLS 1.3 answers a key exchange that fails on its own side with internal_error, and a refused peer share with illegal_parameter (RFC 10024 section 4.2).",
+    "**Security.** The aws-lc-rs provider's X25519MLKEM768 no longer leaves its ML-KEM shared secret in a freed Rust heap block. The new key exchange is tested against every NIST ACVP ML-KEM-1024 key generation, encapsulation and encapsulation key check case (FIPS 203).",
+    "**Audit.** The new RFC 10024 table has 16 rows. 1 MUST row is open (RFC10024-4.2-6 on the rustls path: rustls answers every key exchange error with illegal_parameter, which the engine cannot change), and 0 SHOULD rows are open (5,245 MUST and 1,074 SHOULD rows apply).",
+  ],
+};
+
 /**
  * "What's new" for the documented rtci release: shown in full on the changelog page, its
  * `headline` on the landing and install pages. Set by hand when the release moves; null for a
  * release without one.
  */
-export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.7"
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.8"
   ? {
-    version: "0.6.7",
-    slug: "rtci-0.6.7",
+    version: "0.6.8",
+    slug: "rtci-0.6.8",
     headline:
-      'a patch release of the 0.6 line with additions only and no API break: the hybrid post-quantum key exchange SecP384r1MLKEM1024 beside X25519MLKEM768. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+      'a patch release of the 0.6 line with additions only and no API break, and a default behaviour change in NACK. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
     points: [
-      "**SecP384r1MLKEM1024.** Both crypto providers gain the hybrid SecP384r1MLKEM1024 (RFC 10024; P-384 ECDH and ML-KEM-1024, code point 0x11ED) for DTLS 1.3, TURN over DTLS and TURN over TLS. X25519MLKEM768 stays first by default; SecP384r1MLKEM1024 is listed second without a key share.",
-      "**Preferring 1024.** `with_prefer_post_quantum_1024` (on `SettingEngineBuilder` and the DTLS `ConfigBuilder`, and the ring and aws-lc rustls provider functions) puts SecP384r1MLKEM1024 first with its share and keeps X25519MLKEM768's second. The DTLS ClientHello is then three datagrams instead of two (3,022-byte body); a peer without SecP384r1MLKEM1024 still answers without a HelloRetryRequest. By default the ClientHello grows by 2 bytes and stays two datagrams.",
-      "**Alerts.** DTLS 1.3 answers a key exchange that fails on its own side with internal_error, and a refused peer share with illegal_parameter (RFC 10024 section 4.2).",
-      "**Security.** The aws-lc-rs provider's X25519MLKEM768 no longer leaves its ML-KEM shared secret in a freed Rust heap block. The new key exchange is tested against every NIST ACVP ML-KEM-1024 key generation, encapsulation and encapsulation key check case (FIPS 203).",
-      "**Audit.** The new RFC 10024 table has 16 rows. 1 MUST row is open (RFC10024-4.2-6 on the rustls path: rustls answers every key exchange error with illegal_parameter, which the engine cannot change), and 0 SHOULD rows are open (5,245 MUST and 1,074 SHOULD rows apply).",
+      "**NACK.** The generator no longer takes a retransmission for path reordering (one that arrived after the receiver gave its gap up stopped every NACK for ten seconds in ParolNet's simulation), asks for a gap on the packet that reveals it, looks for first requests every 20 ms, repeats a request at most every 100 ms and assumes a 100 ms round trip until one is measured (`DefaultInterceptorOptions::nack_interval` and `nack_initial_rtt`, `NackGeneratorBuilder::with_repeat_interval`). In ParolNet's 48-seed sweep the worst freeze fell from 0.827 s on 0.6.7 to 0.467 s.",
+      "**PLI and FIR.** A PLI or FIR drops the NACK responder's repairs still waiting for room, so the key frame's repairs are not held behind them.",
+      "**Deterministic tests.** `MockRuntime::deterministic(seed)` hands the engine a seeded random source and a fixed wall clock, so two peer connections on it exchange the same datagrams byte for byte in every run and process (the `deterministic` features, off by default). The engine's maps that decide what is sent first are ordered.",
+      "**Audit.** 1 MUST row open (RFC10024-4.2-6 on the rustls path) and 0 SHOULD rows open (5,245 MUST and 1,074 SHOULD rows apply).",
     ],
   }
   : null;
