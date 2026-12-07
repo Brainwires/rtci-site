@@ -1,8 +1,8 @@
 {
   "rtci": {
-    "version": "0.6.9",
-    "tag": "v0.6.9",
-    "commit": "865d18d6f3535092eb26215be88152f6f50b7360",
+    "version": "0.6.10",
+    "tag": "v0.6.10",
+    "commit": "d380bb62e652aaeed7a5703a1324a3bc17cf1fa8",
     "repo": "https://github.com/Brainwires/rtci",
     "rustVersion": "1.89",
     "edition": "2024",
@@ -18,23 +18,23 @@
     "license": "MIT OR Apache-2.0"
   },
   "rtci-ffi": {
-    "version": "0.3.1",
-    "tag": "v0.3.1",
-    "commit": "08b5299d3ff4a713a49f4ce362afd1003e82da12",
+    "version": "0.3.2",
+    "tag": "v0.3.2",
+    "commit": "e192b78bb0f7190288de6d0d84c95d178a786762",
     "repo": "https://github.com/Brainwires/rtci-ffi",
     "rustVersion": null,
     "edition": "2024",
     "license": "MIT OR Apache-2.0",
     "assets": {
-      "sha256sums": "https://github.com/Brainwires/rtci-ffi/releases/download/v0.3.1/SHA256SUMS",
+      "sha256sums": "https://github.com/Brainwires/rtci-ffi/releases/download/v0.3.2/SHA256SUMS",
       "files": [
         {
           "file": "rtci_ffi.aarch64-apple-darwin.dylib",
-          "sha256": "49dab35646ca9f7798dd84ddd3cf8c57849caaa387f2a3c4d22343e2504c3b5e"
+          "sha256": "6e1405351b519623abe31b40cbe83271e28acfb6387e0940115cd0790fc8269b"
         },
         {
           "file": "rtci_ffi.aarch64-unknown-linux-gnu.so",
-          "sha256": "037cf4f7669ab561d7fe099eda07561c6e56f9c2a8811637b3ce1097ef528301"
+          "sha256": "dbc351c6533995c6afc1fc3464d2f1d4f1868c9a0cae34a1a8cf933165d98f9b"
         },
         {
           "file": "rtci_ffi.ts",
@@ -42,15 +42,15 @@
         },
         {
           "file": "rtci_ffi.x86_64-apple-darwin.dylib",
-          "sha256": "34e10f22d253887fc12c102be657b8d32d2add7c62f076279d70b2d6a1508d1a"
+          "sha256": "19f33aa516f40942df59e238dcaa4f8e2a0b042522ea5d20d0c43d05c418998d"
         },
         {
           "file": "rtci_ffi.x86_64-pc-windows-msvc.dll",
-          "sha256": "487d8341be7b1597bc822e0751ac54790f72c504cc574609a86a6f2ee37315c7"
+          "sha256": "968f209096a80d58d9fee6ba50df139ad3be66d350b32104d14da165d2b8ce8d"
         },
         {
           "file": "rtci_ffi.x86_64-unknown-linux-gnu.so",
-          "sha256": "510e7f7e5e1288a50a785f9d348be139177ec63239d734fb4d6fe3e56922e7e0"
+          "sha256": "3311adc1f7846b302acfd7e115c567c4818ffd7afa24a7938fdc107907200615"
         },
         {
           "file": "rust_type.ts",

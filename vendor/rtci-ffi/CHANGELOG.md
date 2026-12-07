@@ -6,6 +6,22 @@ All notable changes to `rtci-ffi` are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-07
+
+Built on `rtci` 0.6.9 (`rtci-host` stays 0.4). Security: DTLS handshake
+reassembly is bounded per association and per server endpoint; the DTLS 1.3
+handshake can no longer be ended or stalled by unprotected records from the
+peer's address after the hellos, and a peer's KeyUpdates no longer grow the read
+keys without bound; a DTLS 1.2 client refuses a ServerKeyExchange over a curve
+it did not offer; the aws-lc-rs provider's X25519MLKEM768 no longer leaves its
+ML-KEM shared secret in freed memory; and the TLS dependencies reach the 2026
+advisory fixes. Also: a faster connection start (one round trip less, data on
+the first valid ICE pair), SecP384r1MLKEM1024 offered second after
+X25519MLKEM768, DTLS 1.2 ECDSA verified with the peer certificate's curve, a
+steady `roundTripTime` on `remote-outbound-rtp`, the TURN allocation kept
+through an SRTP re-key, and NACK no longer stalled by reordering. No call or
+event of the ABI changed; `buildId()` is now `rtci-ffi/0.3.2`.
+
 ## [0.3.1] - 2026-12-02
 
 Built on `rtci` 0.6.1 (`rtci-host` stays 0.4), which fixes: host candidates

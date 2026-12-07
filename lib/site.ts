@@ -206,31 +206,47 @@ const WHATS_NEW_0_6_8: WhatsNew = {
   ],
 };
 
+/** rtci 0.6.9, the ninth patch of the 0.6 line. */
+const WHATS_NEW_0_6_9: WhatsNew = {
+  version: "0.6.9",
+  slug: "rtci-0.6.9",
+  headline:
+    'a patch release of the 0.6 line from a security review of 0.6.8, with additions only and no API break: forged DTLS 1.3 packets can no longer end or stall a handshake, and a hybrid post-quantum key exchange can be required. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+  points: [
+    "**DTLS 1.3 handshake records.** After the hellos every handshake message is protected (RFC 9147 section 5.1), so the engine now drops unauthenticated handshake records there instead of letting them reach the handshake: a forged plaintext message could end it with unexpected_message. A plaintext fatal alert after the hellos is ignored (the peer sends its alerts under the handshake keys), and an unauthenticated ACK acknowledges nothing and asks for the flight at most once per timer interval, out of no retransmission budget. Anyone who can put the peer's address on a datagram can no longer end or stall a handshake this way.",
+    "**KeyUpdate.** A KeyUpdate under keys older than the newest read epoch (which RFC 9147 section 8 forbids) installed another read epoch each time, without bound; it is refused with unexpected_message, and at most two application read epochs are held.",
+    "**Dependency floors.** `rustls >= 0.23.46` (RUSTSEC-2026-0285, 0346, 0347, 0348 and 0349, the last a post-quantum downgrade through an unauthenticated ServerHello) and `rustls-webpki >= 0.103.16` (RUSTSEC-2026-0382 and 0104), which the TURN-over-TLS client runs.",
+    "**DTLS 1.2 curves.** A DTLS 1.2 client refuses a ServerKeyExchange over a curve it did not offer, or over a TLS 1.3-only hybrid group, with illegal_parameter (RFC 8422 section 5.4); it used to run its ECDH over whatever curve the server named.",
+    "**Requiring post-quantum.** `with_require_post_quantum_key_exchange` (on `SettingEngineBuilder` and the DTLS `ConfigBuilder`; off by default) makes a hybrid group, X25519MLKEM768 or SecP384r1MLKEM1024, the only key exchange accepted: DTLS 1.3 only, both hybrids offered with a key share each, a client without them refused with insufficient_security, a classical ServerHello with illegal_parameter and DTLS 1.2 with protocol_version. It covers the peer connection's DTLS and TURN over DTLS, not TURN over TLS (rustls) yet. Browsers speak DTLS 1.2, so it fails every call to one: it is for peers known to have the hybrids. See [Key exchange](/docs/crypto#key-exchange).",
+    "**Audit.** 1 MUST row open (RFC10024-4.2-6 on the rustls path) and 0 SHOULD rows open (5,245 MUST and 1,074 SHOULD rows apply).",
+  ],
+};
+
 /**
  * "What's new" for the documented rtci release: shown in full on the changelog page, its
  * `headline` on the landing and install pages. Set by hand when the release moves; null for a
  * release without one.
  */
-export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.9"
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.10"
   ? {
-    version: "0.6.9",
-    slug: "rtci-0.6.9",
+    version: "0.6.10",
+    slug: "rtci-0.6.10",
     headline:
-      'a patch release of the 0.6 line from a security review of 0.6.8, with additions only and no API break: forged DTLS 1.3 packets can no longer end or stall a handshake, and a hybrid post-quantum key exchange can be required. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+      'a patch release of the 0.6 line with additions only and no API break: requiring a post-quantum key exchange now covers TURN over TLS too, and the opt-in pause/resume interceptor bounds the remote sources it tracks. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
     points: [
-      "**DTLS 1.3 handshake records.** After the hellos every handshake message is protected (RFC 9147 section 5.1), so the engine now drops unauthenticated handshake records there instead of letting them reach the handshake: a forged plaintext message could end it with unexpected_message. A plaintext fatal alert after the hellos is ignored (the peer sends its alerts under the handshake keys), and an unauthenticated ACK acknowledges nothing and asks for the flight at most once per timer interval, out of no retransmission budget. Anyone who can put the peer's address on a datagram can no longer end or stall a handshake this way.",
-      "**KeyUpdate.** A KeyUpdate under keys older than the newest read epoch (which RFC 9147 section 8 forbids) installed another read epoch each time, without bound; it is refused with unexpected_message, and at most two application read epochs are held.",
-      "**Dependency floors.** `rustls >= 0.23.46` (RUSTSEC-2026-0285, 0346, 0347, 0348 and 0349, the last a post-quantum downgrade through an unauthenticated ServerHello) and `rustls-webpki >= 0.103.16` (RUSTSEC-2026-0382 and 0104), which the TURN-over-TLS client runs.",
-      "**DTLS 1.2 curves.** A DTLS 1.2 client refuses a ServerKeyExchange over a curve it did not offer, or over a TLS 1.3-only hybrid group, with illegal_parameter (RFC 8422 section 5.4); it used to run its ECDH over whatever curve the server named.",
-      "**Requiring post-quantum.** `with_require_post_quantum_key_exchange` (on `SettingEngineBuilder` and the DTLS `ConfigBuilder`; off by default) makes a hybrid group, X25519MLKEM768 or SecP384r1MLKEM1024, the only key exchange accepted: DTLS 1.3 only, both hybrids offered with a key share each, a client without them refused with insufficient_security, a classical ServerHello with illegal_parameter and DTLS 1.2 with protocol_version. It covers the peer connection's DTLS and TURN over DTLS, not TURN over TLS (rustls) yet. Browsers speak DTLS 1.2, so it fails every call to one: it is for peers known to have the hybrids. See [Key exchange](/docs/crypto#key-exchange).",
+      "**Requiring post-quantum, TURN over TLS.** `SettingEngineBuilder::with_require_post_quantum_key_exchange` now covers TURN over TLS and `stuns:` (rustls) as well: TLS 1.3 alone, X25519MLKEM768 and SecP384r1MLKEM1024 alone (in the order `with_prefer_post_quantum_1024` gives) and no classical key share. A server that selects anything else, or has neither hybrid, fails the handshake and is not used; in 0.6.9 such a server got X25519 with the setting on. See [Key exchange](/docs/crypto#key-exchange).",
+      "**rustls on its own.** `dtls::rustls_provider::require_post_quantum_key_exchange(provider)` returns a rustls provider whose key exchange groups are retained to the hybrids, and `dtls::rustls_provider::is_post_quantum_hybrid(group)` tells a hybrid group from the rest.",
+      "**Pause/resume interceptor.** The map of when each remote SSRC was last heard from took SSRCs from the peer's RTP and RTCP without a bound (an opt-in interceptor, fed by the authenticated peer). It now holds at most 1024 sources, the RTCP session's member bound; an overflow keeps the requesters of the local streams, the only entries the time-out of RFC 7728 section 6.3.2 reads, so no behaviour changes.",
+      "**Fuzzing.** The release gate builds all 167 fuzz targets and runs each of them, 122 of which no CI job ran before. `oss-fuzz/` holds the files an OSS-Fuzz enrolment submits (the project is not enrolled yet), described in the repository's `docs/oss-fuzz.md`.",
       "**Audit.** 1 MUST row open (RFC10024-4.2-6 on the rustls path) and 0 SHOULD rows open (5,245 MUST and 1,074 SHOULD rows apply).",
     ],
   }
   : null;
 
 /** Earlier releases of the documented line, newest first, each with its own "What's new". */
-export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.6.9"
+export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.6.10"
   ? [
+    WHATS_NEW_0_6_9,
     WHATS_NEW_0_6_8,
     WHATS_NEW_0_6_7,
     WHATS_NEW_0_6_6,
