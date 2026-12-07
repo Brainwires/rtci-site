@@ -77,7 +77,11 @@ Two settings change this, on `SettingEngineBuilder` for a peer connection and on
   (`illegal_parameter`) or DTLS 1.2 (`protocol_version`), and the transport goes to `Failed`. A
   configuration that cannot offer the hybrids (a provider without ML-KEM, `rtci-dtls`'s
   `with_post_quantum_key_share(false)`, versions that do not reach DTLS 1.3) does not build. It covers the
-  peer connection's DTLS and TURN over DTLS; TURN over TLS (rustls) is not covered yet. Browsers
+  peer connection's DTLS and TURN over DTLS, and since 0.6.10 TURN over TLS and `stuns:` (rustls):
+  the client offers TLS 1.3 alone with the two hybrids alone (no classical key share) and fails a
+  handshake with a server that has neither, so such a TURN server is not used. For rustls used on
+  its own, `dtls::rustls_provider::require_post_quantum_key_exchange(provider)` retains a
+  provider's key exchange groups to the hybrids (`is_post_quantum_hybrid` tells them apart). Browsers
   speak DTLS 1.2, so it fails every call to one: it is for peers known to have the hybrids, where
   it closes the classical fallback a configuration error or a downgrade would otherwise take
   silently.
