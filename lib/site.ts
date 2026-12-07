@@ -192,29 +192,55 @@ const WHATS_NEW_0_6_7: WhatsNew = {
   ],
 };
 
+/** rtci 0.6.8, the eighth patch of the 0.6 line. */
+const WHATS_NEW_0_6_8: WhatsNew = {
+  version: "0.6.8",
+  slug: "rtci-0.6.8",
+  headline:
+    'a patch release of the 0.6 line with additions only and no API break, and a default behaviour change in NACK. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+  points: [
+    "**NACK.** The generator no longer takes a retransmission for path reordering (one that arrived after the receiver gave its gap up stopped every NACK for ten seconds in ParolNet's simulation), asks for a gap on the packet that reveals it, looks for first requests every 20 ms, repeats a request at most every 100 ms and assumes a 100 ms round trip until one is measured (`DefaultInterceptorOptions::nack_interval` and `nack_initial_rtt`, `NackGeneratorBuilder::with_repeat_interval`). In ParolNet's 48-seed sweep the worst freeze fell from 0.827 s on 0.6.7 to 0.467 s.",
+    "**PLI and FIR.** A PLI or FIR drops the NACK responder's repairs still waiting for room, so the key frame's repairs are not held behind them.",
+    "**Deterministic tests.** `MockRuntime::deterministic(seed)` hands the engine a seeded random source and a fixed wall clock, so two peer connections on it exchange the same datagrams byte for byte in every run and process (the `deterministic` features, off by default). The engine's maps that decide what is sent first are ordered.",
+    "**Audit.** 1 MUST row open (RFC10024-4.2-6 on the rustls path) and 0 SHOULD rows open (5,245 MUST and 1,074 SHOULD rows apply).",
+  ],
+};
+
 /**
  * "What's new" for the documented rtci release: shown in full on the changelog page, its
  * `headline` on the landing and install pages. Set by hand when the release moves; null for a
  * release without one.
  */
-export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.8"
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.9"
   ? {
-    version: "0.6.8",
-    slug: "rtci-0.6.8",
+    version: "0.6.9",
+    slug: "rtci-0.6.9",
     headline:
-      'a patch release of the 0.6 line with additions only and no API break, and a default behaviour change in NACK. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+      'a patch release of the 0.6 line from a security review of 0.6.8, with additions only and no API break: forged DTLS 1.3 packets can no longer end or stall a handshake, and a hybrid post-quantum key exchange can be required. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
     points: [
-      "**NACK.** The generator no longer takes a retransmission for path reordering (one that arrived after the receiver gave its gap up stopped every NACK for ten seconds in ParolNet's simulation), asks for a gap on the packet that reveals it, looks for first requests every 20 ms, repeats a request at most every 100 ms and assumes a 100 ms round trip until one is measured (`DefaultInterceptorOptions::nack_interval` and `nack_initial_rtt`, `NackGeneratorBuilder::with_repeat_interval`). In ParolNet's 48-seed sweep the worst freeze fell from 0.827 s on 0.6.7 to 0.467 s.",
-      "**PLI and FIR.** A PLI or FIR drops the NACK responder's repairs still waiting for room, so the key frame's repairs are not held behind them.",
-      "**Deterministic tests.** `MockRuntime::deterministic(seed)` hands the engine a seeded random source and a fixed wall clock, so two peer connections on it exchange the same datagrams byte for byte in every run and process (the `deterministic` features, off by default). The engine's maps that decide what is sent first are ordered.",
+      "**DTLS 1.3 handshake records.** After the hellos every handshake message is protected (RFC 9147 section 5.1), so the engine now drops unauthenticated handshake records there instead of letting them reach the handshake: a forged plaintext message could end it with unexpected_message. A plaintext fatal alert after the hellos is ignored (the peer sends its alerts under the handshake keys), and an unauthenticated ACK acknowledges nothing and asks for the flight at most once per timer interval, out of no retransmission budget. Anyone who can put the peer's address on a datagram can no longer end or stall a handshake this way.",
+      "**KeyUpdate.** A KeyUpdate under keys older than the newest read epoch (which RFC 9147 section 8 forbids) installed another read epoch each time, without bound; it is refused with unexpected_message, and at most two application read epochs are held.",
+      "**Dependency floors.** `rustls >= 0.23.46` (RUSTSEC-2026-0285, 0346, 0347, 0348 and 0349, the last a post-quantum downgrade through an unauthenticated ServerHello) and `rustls-webpki >= 0.103.16` (RUSTSEC-2026-0382 and 0104), which the TURN-over-TLS client runs.",
+      "**DTLS 1.2 curves.** A DTLS 1.2 client refuses a ServerKeyExchange over a curve it did not offer, or over a TLS 1.3-only hybrid group, with illegal_parameter (RFC 8422 section 5.4); it used to run its ECDH over whatever curve the server named.",
+      "**Requiring post-quantum.** `with_require_post_quantum_key_exchange` (on `SettingEngineBuilder` and the DTLS `ConfigBuilder`; off by default) makes a hybrid group, X25519MLKEM768 or SecP384r1MLKEM1024, the only key exchange accepted: DTLS 1.3 only, both hybrids offered with a key share each, a client without them refused with insufficient_security, a classical ServerHello with illegal_parameter and DTLS 1.2 with protocol_version. It covers the peer connection's DTLS and TURN over DTLS, not TURN over TLS (rustls) yet. Browsers speak DTLS 1.2, so it fails every call to one: it is for peers known to have the hybrids. See [Key exchange](/docs/crypto#key-exchange).",
       "**Audit.** 1 MUST row open (RFC10024-4.2-6 on the rustls path) and 0 SHOULD rows open (5,245 MUST and 1,074 SHOULD rows apply).",
     ],
   }
   : null;
 
 /** Earlier releases of the documented line, newest first, each with its own "What's new". */
-export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.6.2"
-  ? [WHATS_NEW_0_6_1, WHATS_NEW_0_6_0]
+export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.6.9"
+  ? [
+    WHATS_NEW_0_6_8,
+    WHATS_NEW_0_6_7,
+    WHATS_NEW_0_6_6,
+    WHATS_NEW_0_6_5,
+    WHATS_NEW_0_6_4,
+    WHATS_NEW_0_6_3,
+    WHATS_NEW_0_6_2,
+    WHATS_NEW_0_6_1,
+    WHATS_NEW_0_6_0,
+  ]
   : [];
 
 /**

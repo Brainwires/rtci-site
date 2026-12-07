@@ -44,6 +44,51 @@ configuration with `RTCConfigurationBuilder::with_certificates`.
 Interop cells at the release negotiate DTLS 1.2 with Pion and aiortc and DTLS 1.2 or 1.3 with
 str0m, in either role ([Interoperability](/docs/interop)).
 
+## Key exchange
+
+DTLS 1.3 offers hybrid post-quantum key exchange (RFC 10024) by default, on both built-in crypto
+providers: aws-lc-rs through AWS-LC, ring through RustCrypto's pure-Rust `ml-kem`. A handshake
+recorded today cannot be decrypted later with a quantum computer, and a hybrid is never weaker
+than its classical curve alone.
+
+By default a DTLS 1.3 client offers, most preferred first,
+`[X25519MLKEM768, SecP384r1MLKEM1024, secp256r1, x25519, secp384r1]`, with key shares for
+X25519MLKEM768 (code point 0x11EC) and secp256r1. SecP384r1MLKEM1024 (P-384 ECDH and ML-KEM-1024,
+0x11ED) is listed without a share, so a server that has it and not X25519MLKEM768 may choose it
+with a HelloRetryRequest. The X25519MLKEM768 share makes the ClientHello two datagrams at the
+default MTU. A server takes the first of the client's groups that it has a share for. The same
+hybrids, X25519MLKEM768 first, are offered by TURN over DTLS and by TURN over TLS (the engine's
+rustls providers).
+
+Two settings change this, on `SettingEngineBuilder` for a peer connection and on
+`dtls::config::ConfigBuilder` for `rtci-dtls` used on its own:
+
+- `with_prefer_post_quantum_1024(true)` puts SecP384r1MLKEM1024 first with its key share (1665
+  bytes) and keeps X25519MLKEM768's share second, so a peer with either hybrid answers without a
+  HelloRetryRequest. The ClientHello becomes three datagrams instead of two. It changes what this
+  side offers as the client, not what it picks as the server. It also covers TURN over DTLS and
+  TURN over TLS; for rustls used on its own, `dtls::rustls_provider::ring_crypto_provider_prefer_post_quantum_1024`
+  and `aws_lc_rs_crypto_provider_prefer_post_quantum_1024` are the same setting.
+- `with_require_post_quantum_key_exchange(true)` (since 0.6.9, off by default) makes a hybrid the
+  only key exchange accepted. This side then speaks DTLS 1.3 only and offers X25519MLKEM768 and
+  SecP384r1MLKEM1024 alone, with a key share for each, in the order `with_prefer_post_quantum_1024`
+  gives them. As the server it refuses a client that offers neither with `insufficient_security`
+  (RFC 8446 section 6.2); as the client it refuses a ServerHello that selects anything else
+  (`illegal_parameter`) or DTLS 1.2 (`protocol_version`), and the transport goes to `Failed`. A
+  configuration that cannot offer the hybrids (a provider without ML-KEM, `rtci-dtls`'s
+  `with_post_quantum_key_share(false)`, versions that do not reach DTLS 1.3) does not build. It covers the
+  peer connection's DTLS and TURN over DTLS; TURN over TLS (rustls) is not covered yet. Browsers
+  speak DTLS 1.2, so it fails every call to one: it is for peers known to have the hybrids, where
+  it closes the classical fallback a configuration error or a downgrade would otherwise take
+  silently.
+
+What is not post-quantum: DTLS 1.2's key exchange (an ECDHE curve; since 0.6.9 a DTLS 1.2 client
+refuses a ServerKeyExchange over a curve it did not offer), and signatures and certificates in
+either version (self-signed certificates are ECDSA P-256, as WebRTC requires).
+
+The group a transport negotiated is in the statistics as `tlsGroup`, read with
+`RTCStatsReport::tls_group(transport_id)` ([Statistics](/docs/statistics#key-exchange-group)).
+
 ## SRTP and SRTCP
 
 [`rtci-srtp`](/docs/api/rtci-srtp) encrypts and authenticates RTP and RTCP with the protection
