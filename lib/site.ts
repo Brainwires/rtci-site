@@ -2,6 +2,7 @@
 // tags), so a version, a tag or a commit is never typed by hand into a page.
 
 import releases from "../data/releases.json" with { type: "json" };
+import crates from "../data/crates.json" with { type: "json" };
 
 export const RTCI = releases.rtci;
 export const HOST = releases["rtci-host"];
@@ -38,6 +39,10 @@ export const PAGE_FOR: Record<RepoKey, Record<string, string>> = {
     "docs/behaviour-profiles.md": "/docs/profiles",
     "docs/interop.md": "/docs/interop",
     "docs/observability.md": "/docs/observability",
+    "docs/media.md": "/docs/frame-api",
+    "docs/turn-server.md": "/docs/turn-server",
+    "docs/sfu.md": "/docs/sfu",
+    "docs/congestion-control.md": "/docs/goog-cc",
     "docs/conformance/audit/COUNTS.md": "/docs/conformance",
     "docs/conformance-status.md": "/docs/conformance",
     "examples/stream-driver/README.md": "/docs/api/rtci-stream-driver",
@@ -53,30 +58,12 @@ export const PAGE_FOR: Record<RepoKey, Record<string, string>> = {
     "CHANGELOG.md": "/docs/changelog/rtci-ffi",
   },
 };
-// Each rtci-* crate README is its API page.
-for (
-  const c of [
-    "crypto",
-    "datachannel",
-    "dtls",
-    "ice",
-    "interceptor",
-    "interceptor-derive",
-    "mdns",
-    "media",
-    "rtcp",
-    "rtp",
-    "sctp",
-    "sdp",
-    "sframe",
-    "shared",
-    "srtp",
-    "stun",
-    "turn",
-  ]
-) {
-  PAGE_FOR.rtci[`rtci-${c}/README.md`] = `/docs/api/rtci-${c}`;
-  PAGE_FOR.rtci[`rtci-${c}`] = `/docs/api/rtci-${c}`;
+// Each published rtci-* crate's README is its API page (the crates of data/crates.json, so a crate
+// the release adds gets its page without an edit here).
+for (const c of crates.rtci) {
+  if (!c.dir.startsWith("rtci-")) continue;
+  PAGE_FOR.rtci[`${c.dir}/README.md`] = `/docs/api/${c.name}`;
+  PAGE_FOR.rtci[c.dir] = `/docs/api/${c.name}`;
 }
 
 /** A "What's new" entry (Markdown), restating the first paragraph of a CHANGELOG.md entry. */
@@ -239,34 +226,54 @@ const WHATS_NEW_0_6_10: WhatsNew = {
   ],
 };
 
+/** rtci 0.6.11, the eleventh patch of the 0.6 line. */
+const WHATS_NEW_0_6_11: WhatsNew = {
+  version: "0.6.11",
+  slug: "rtci-0.6.11",
+  headline:
+    'a patch release of the 0.6 line with additions only and no API break: calls with Chromium and Firefox are measured to negotiate the post-quantum X25519MLKEM768, and it adds a STUN server, an event log and plaintext capture for observability, and memory-safety and platform checks in CI. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+  points: [
+    "**Post-quantum with browsers, measured.** In the 0.6.11 release gate's interop run Chromium 156 and Firefox 157 negotiate DTLS 1.3 with the hybrid X25519MLKEM768 with rtci in both DTLS roles, so such a call is keyed by the hybrid; WebKit 27.2 negotiates DTLS 1.3 with a classical group (secp256r1 or x25519). The browser cells now record the group (rtci's `RTCStatsReport::tls_group`) per browser build on every run and fail on a missing or unknown one. Earlier entries said browsers speak DTLS 1.2 to rtci; they do not. See [Key exchange](/docs/crypto#key-exchange) and [Interoperability](/docs/interop#browsers-dtls-version-and-key-exchange-group).",
+    "**STUN server.** `rtci_stun::server::BindingServer`, a sans-I/O Binding server (RFC 8489 section 6.3): a datagram and its source address in, the response or nothing out. It answers with XOR-MAPPED-ADDRESS, SOFTWARE and FINGERPRINT, requires USERNAME and MESSAGE-INTEGRITY (or -SHA256) with `with_short_term_credentials`, and drops everything else without an answer; `handle_limited` consults a `RateLimiter` first (`PerSourceRateLimiter`, a token bucket per IPv4 address or IPv6 /64), and `stream_message_len` frames STUN over TCP. `examples/stun-server` runs it on UDP and TCP (`cargo run --example stun-server`). A TURN server is still to come. See [rtci-stun](/docs/api/rtci-stun).",
+    "**Observability.** Within the sans-I/O rules (no clock read, no I/O): the `tracing` feature (off by default) adds a span per connection and per transport and a `DEBUG` event on target `rtci::event` for every state change, description, key frame request and congestion decision; `RTCPeerConnection::enable_event_log` / `poll_event_log` give a versioned binary event log in the spirit of libwebrtc's `RtcEventLog` (`rtci::observability`, no addresses or payloads; `examples/event-log-dump` prints one); and `enable_plaintext_capture` / `poll_plaintext_capture` hand out RTP, RTCP and SCTP in the clear, which `rtci_stream_driver::pcapng::PcapngWriter` writes as pcapng for Wireshark. Plaintext capture is off by default and no behaviour profile turns it on. See [Observability](/docs/observability).",
+    "**Memory safety.** Every `unsafe` block, `unsafe impl` and `unsafe extern` block has a `// SAFETY:` comment and every `unsafe fn` a `# Safety` section; the sixteen library crates without unsafe code are `#![forbid(unsafe_code)]`, the four with it `#![deny(unsafe_op_in_unsafe_fn)]`, checked by `scripts/check-unsafe.py`. A new release-gate workflow runs Miri over the pure-Rust crates' unit tests, AddressSanitizer over every library crate's and ThreadSanitizer over the stream driver (the repository's `docs/memory-safety.md`). Fixed alongside: the Windows interface enumeration's buffer is now 8-byte aligned, and `rtci-media`'s audio buffer conversions have no unsafe code (`from_bytes` returns an error for a partial frame where it panicked).",
+    "**Platforms.** Every pull request that touches Rust code checks `wasm32-unknown-unknown` (the sans-I/O protocol crates), FreeBSD and Android (rtci's own code); the release gate builds the whole workspace natively on aarch64 Linux and for iOS. No tests run on those targets yet (the repository's `docs/platforms.md` has the tiers).",
+    "**App template.** `cargo generate --git https://github.com/Brainwires/rtci templates/app` gives an axum signaling server (rooms, trickle ICE relay, STUN and coturn REST TURN credentials), a native peer on `rtci` and `rtci-stream-driver`, a plain browser page and a hardened coturn `docker-compose.yml`.",
+    "**Benchmarks.** `benchmarks/compare/` runs the same scenarios (data channel throughput and round trips, SRTP media, forwarding and fan-out, setup, idle cost) for rtci, str0m, webrtc-rs, rustrtc, Pion and libdatachannel on one machine. No results are published yet.",
+    "**Docs and security.** A new README first screen (what rtci does, its limitations, install, a quick start that opens a data channel with a browser), a Security section, `CONTRIBUTING.md` and a code of conduct; the README no longer says the default build needs no C toolchain (ring compiles C and assembly). The audit's status moved to `docs/conformance-status.md` ([Conformance](/docs/conformance)). Advisories GHSA-xrh4-9crw-x4p9 (0.4.1's fix) and GHSA-qj4c-qcw2-j445 (0.6.9's) are published and submitted to RustSec.",
+    "**Audit.** 1 MUST row open (RFC10024-4.2-6 on the rustls path) and 0 SHOULD rows open (5,245 MUST and 1,074 SHOULD rows apply).",
+  ],
+};
+
 /**
  * "What's new" for the documented rtci release: shown in full on the changelog page, its
  * `headline` on the landing and install pages. Set by hand when the release moves; null for a
  * release without one.
  */
-export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.11"
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.12"
   ? {
-    version: "0.6.11",
-    slug: "rtci-0.6.11",
+    version: "0.6.12",
+    slug: "rtci-0.6.12",
     headline:
-      'a patch release of the 0.6 line with additions only and no API break: calls with Chromium and Firefox are measured to negotiate the post-quantum X25519MLKEM768, and it adds a STUN server, an event log and plaintext capture for observability, and memory-safety and platform checks in CI. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+      'a patch release of the 0.6 line with additions only and no API break: a frame-level media API with simulcast and SVC sending, `rtci-video` on crates.io, a sans-I/O TURN server, WHIP / WHEP and a layer-switching SFU example, libwebrtc\'s loss-based estimator for the Chrome profile, and a faster stream driver and data channel path. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
     points: [
-      "**Post-quantum with browsers, measured.** In the 0.6.11 release gate's interop run Chromium 156 and Firefox 157 negotiate DTLS 1.3 with the hybrid X25519MLKEM768 with rtci in both DTLS roles, so such a call is keyed by the hybrid; WebKit 27.2 negotiates DTLS 1.3 with a classical group (secp256r1 or x25519). The browser cells now record the group (rtci's `RTCStatsReport::tls_group`) per browser build on every run and fail on a missing or unknown one. Earlier entries said browsers speak DTLS 1.2 to rtci; they do not. See [Key exchange](/docs/crypto#key-exchange) and [Interoperability](/docs/interop#browsers-dtls-version-and-key-exchange-group).",
-      "**STUN server.** `rtci_stun::server::BindingServer`, a sans-I/O Binding server (RFC 8489 section 6.3): a datagram and its source address in, the response or nothing out. It answers with XOR-MAPPED-ADDRESS, SOFTWARE and FINGERPRINT, requires USERNAME and MESSAGE-INTEGRITY (or -SHA256) with `with_short_term_credentials`, and drops everything else without an answer; `handle_limited` consults a `RateLimiter` first (`PerSourceRateLimiter`, a token bucket per IPv4 address or IPv6 /64), and `stream_message_len` frames STUN over TCP. `examples/stun-server` runs it on UDP and TCP (`cargo run --example stun-server`). A TURN server is still to come. See [rtci-stun](/docs/api/rtci-stun).",
-      "**Observability.** Within the sans-I/O rules (no clock read, no I/O): the `tracing` feature (off by default) adds a span per connection and per transport and a `DEBUG` event on target `rtci::event` for every state change, description, key frame request and congestion decision; `RTCPeerConnection::enable_event_log` / `poll_event_log` give a versioned binary event log in the spirit of libwebrtc's `RtcEventLog` (`rtci::observability`, no addresses or payloads; `examples/event-log-dump` prints one); and `enable_plaintext_capture` / `poll_plaintext_capture` hand out RTP, RTCP and SCTP in the clear, which `rtci_stream_driver::pcapng::PcapngWriter` writes as pcapng for Wireshark. Plaintext capture is off by default and no behaviour profile turns it on. See [Observability](/docs/observability).",
-      "**Memory safety.** Every `unsafe` block, `unsafe impl` and `unsafe extern` block has a `// SAFETY:` comment and every `unsafe fn` a `# Safety` section; the sixteen library crates without unsafe code are `#![forbid(unsafe_code)]`, the four with it `#![deny(unsafe_op_in_unsafe_fn)]`, checked by `scripts/check-unsafe.py`. A new release-gate workflow runs Miri over the pure-Rust crates' unit tests, AddressSanitizer over every library crate's and ThreadSanitizer over the stream driver (the repository's `docs/memory-safety.md`). Fixed alongside: the Windows interface enumeration's buffer is now 8-byte aligned, and `rtci-media`'s audio buffer conversions have no unsafe code (`from_bytes` returns an error for a partial frame where it panicked).",
-      "**Platforms.** Every pull request that touches Rust code checks `wasm32-unknown-unknown` (the sans-I/O protocol crates), FreeBSD and Android (rtci's own code); the release gate builds the whole workspace natively on aarch64 Linux and for iOS. No tests run on those targets yet (the repository's `docs/platforms.md` has the tiers).",
-      "**App template.** `cargo generate --git https://github.com/Brainwires/rtci templates/app` gives an axum signaling server (rooms, trickle ICE relay, STUN and coturn REST TURN credentials), a native peer on `rtci` and `rtci-stream-driver`, a plain browser page and a hardened coturn `docker-compose.yml`.",
-      "**Benchmarks.** `benchmarks/compare/` runs the same scenarios (data channel throughput and round trips, SRTP media, forwarding and fan-out, setup, idle cost) for rtci, str0m, webrtc-rs, rustrtc, Pion and libdatachannel on one machine. No results are published yet.",
-      "**Docs and security.** A new README first screen (what rtci does, its limitations, install, a quick start that opens a data channel with a browser), a Security section, `CONTRIBUTING.md` and a code of conduct; the README no longer says the default build needs no C toolchain (ring compiles C and assembly). The audit's status moved to `docs/conformance-status.md` ([Conformance](/docs/conformance)). Advisories GHSA-xrh4-9crw-x4p9 (0.4.1's fix) and GHSA-qj4c-qcw2-j445 (0.6.9's) are published and submitted to RustSec.",
+      "**Frame-level media API.** `rtci_media::frame` (re-exported as `rtci::frame`): `FramePacketizer` turns one `EncodedFrame` into the RTP packets of one stream (Opus, VP8, VP9, AV1 with the Dependency Descriptor, H.264, H.265: payload descriptors, sequence numbers, the timestamp on the codec's clock, the marker bit), and `FrameAssembler` gives a received stream's frames back whole and in order, waiting for retransmissions, dropping what a loss broke and asking for a key frame. `rtci::frame::FrameSender` binds to a negotiated `RTCRtpSender` and `rtci::frame::FrameReceiver` to an `RTCRtpReceiver` (sending PLI, or FIR where only that was negotiated). The encoder stays the application's. See [Frame-level media API](/docs/frame-api).",
+      "**Simulcast and SVC sending.** Through the frame API: a frame per RID encoding (RFC 8853), with key-frame requests mapped to the encoding they name, and `set_scalability_mode` with every webrtc-svc mode a codec carries: VP8 temporal layers, VP9 flexible mode with the scalability structure, and the Dependency Descriptor with its structure and active decode targets. The mode configured is reported to `getParameters()`.",
+      "**rtci-video published.** The video pipeline is now the twentieth crate on crates.io: frame assembly, frame reference finding, a jitter buffer with playout timing, key-frame requests and the W3C video statistics. The default build has no codec and no C of its own; every codec is an opt-in feature (pure-Rust VP8 and AV1; libvpx, libdav1d and OpenH264 loaded at run time), and docs.rs documents all of them. See [rtci-video](/docs/api/rtci-video) and [its features](/docs/install#rtci-video).",
+      "**TURN server.** `rtci_turn::server` (feature `server`, on by default) is a sans-I/O TURN server (RFC 8656): UDP relaying over IPv4 or IPv6, long-term credentials with a stateless nonce, static users and coturn's `use-auth-secret` REST credentials (`rtci_turn::rest::rest_password` makes the password), and coturn-level hardening: special-purpose peer ranges denied by default with an allow-list override, nothing relayed to the server's own addresses, per-user and total allocation quotas, a per-allocation bandwidth limit and a cap on permissions. `examples/turn-server` runs it on tokio with UDP and TCP listeners and coturn's option names. Not yet: TLS and DTLS listeners, RFC 6062 TCP relaying, dual-stack allocations. See [TURN server](/docs/turn-server).",
+      "**WHIP, WHEP and an SFU.** `rtci-whip` has WHIP (RFC 9725) and WHEP (draft-ietf-wish-whep-05) for any HTTP stack, as pure functions over `http` types (`server::Endpoint`, `client::Client` and `client::Session`, `sdpfrag::SdpFrag`); it is not on crates.io yet (`publish = false`). `rtci-rtp` reads and writes libwebrtc's video layers allocation header extension (`VideoLayersAllocation`, `VIDEO_LAYERS_ALLOCATION_URI`). `examples/sfu` is a layer-switching SFU: a publisher over WHIP, subscribers over WHEP, every peer connection on one UDP port (`UfragMux`), each subscriber's simulcast layer chosen from its GCC estimate and switched at a key frame into one continuous stream. See [Building an SFU](/docs/sfu).",
+      "**Congestion control.** `LossBasedBweV2` (`rtci-interceptor`), a reimplementation of libwebrtc's loss-based estimator with its defaults (`LossBasedBweV2Config`), chosen with `Gcc::with_loss_based_estimator` / `with_loss_based_bwe_v2` or `DefaultInterceptorOptions::gcc_loss_based_estimator`: the target is the lower of the delay-based estimate and its own once it has three observations. The `Chrome` profile uses it; the default stays `Draft` (draft-ietf-rmcat-gcc-02 section 6). libwebrtc's GoogCC scenario tests run in virtual time. See [Congestion control vs GoogCC](/docs/goog-cc).",
+      "**SCTP.** A path change is learnt from the selected candidate pair's route (the old per-packet check compared placeholder 5-tuples and never fired), and only a new route resets the congestion window, ssthresh, RTO and path MTU discovery. Max.Burst now limits each sending pass to one burst per SACK taken and no longer cuts the congestion window for good (RFC 9260 6.1 D). A peer connection's SCTP receive window is 5 MiB, libwebrtc's, where it was 1 MiB (`with_sctp_max_receive_buffer_size` sets another), and SCTP packets reach DTLS without a copy.",
+      "**Performance.** In `rtci-stream-driver` an idle `PeerTask` waits up to 1 s instead of 20 ms (`task::DEFAULT_STEP_WAIT`, `PeerTask::with_step_wait`), the connection's timers run when due instead of after every wake, a round skips the second flush, and a received datagram is copied once; `poll_write` runs the write pipeline once per drain. On the project's comparison harness, GitHub-hosted runner (issue #121, against 0.6.11): 16 KiB data-channel throughput 346 → 1510 Mbit/s, idle CPU per connection 21× lower (100 pairs), round trip p50 248 → 76 µs.",
       "**Audit.** 1 MUST row open (RFC10024-4.2-6 on the rustls path) and 0 SHOULD rows open (5,245 MUST and 1,074 SHOULD rows apply).",
     ],
   }
   : null;
 
 /** Earlier releases of the documented line, newest first, each with its own "What's new". */
-export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.6.11"
+export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.6.12"
   ? [
+    WHATS_NEW_0_6_11,
     WHATS_NEW_0_6_10,
     WHATS_NEW_0_6_9,
     WHATS_NEW_0_6_8,

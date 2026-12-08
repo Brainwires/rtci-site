@@ -192,7 +192,10 @@ rtci = { version = "0.6", default-features = false, features = ["crypto-aws-lc-r
         Each protocol is a crate of its own, usable alone and re-exported by <code>rtci</code>{" "}
         (<code>rtci::ice</code>,{" "}
         <code>rtci::dtls</code>, ...): an application of the peer connection needs only{" "}
-        <code>rtci</code>. All are version {RTCI.version}, MSRV{" "}
+        <code>rtci</code>. Two build on <code>rtci</code>{" "}
+        instead and are not re-exported: the reference driver <code>rtci-stream-driver</code>{" "}
+        and, published since 0.6.12, the video pipeline <code>rtci-video</code>{" "}
+        (every codec of it an opt-in feature). All are version {RTCI.version}, MSRV{" "}
         {RTCI.rustVersion}, MIT OR Apache-2.0.
       </p>
       <div class="crate-installs">
@@ -220,7 +223,8 @@ rtci = { version = "0.6", default-features = false, features = ["crypto-aws-lc-r
             {i > 0 && ", "}
             <code>{n}</code>
           </span>
-        ))} (the video pipeline, in development, and example and test crates).
+        ))} (WHIP and WHEP over <code>http</code>{" "}
+        types, not on the release list yet, and example and interop crates).
       </p>
 
       <h2>rtci-host</h2>

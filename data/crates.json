@@ -4,7 +4,7 @@
       "name": "rtci",
       "repo": "rtci",
       "dir": "",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "A sans-I/O WebRTC implementation: peer connections with ICE, DTLS-SRTP, SCTP data channels, RTP/RTCP and JSEP negotiation",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -119,7 +119,7 @@
       "name": "rtci-crypto",
       "repo": "rtci",
       "dir": "rtci-crypto",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "Provider-neutral cryptography interface of a sans-I/O WebRTC stack, with ring and aws-lc-rs providers",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -207,7 +207,7 @@
       "name": "rtci-datachannel",
       "repo": "rtci",
       "dir": "rtci-datachannel",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "WebRTC data channels and the Data Channel Establishment Protocol (RFC 8831, RFC 8832), sans-I/O",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -225,7 +225,7 @@
       "name": "rtci-dtls",
       "repo": "rtci",
       "dir": "rtci-dtls",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "Sans-I/O DTLS 1.2 and 1.3 (RFC 6347, RFC 9147) with DTLS-SRTP key export, for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -273,7 +273,7 @@
       "name": "rtci-ice",
       "repo": "rtci",
       "dir": "rtci-ice",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "Sans-I/O ICE agent (RFC 8445) with trickle ICE, ICE-TCP and consent freshness, for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -311,7 +311,7 @@
       "name": "rtci-interceptor",
       "repo": "rtci",
       "dir": "rtci-interceptor",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "Sans-I/O RTP/RTCP interceptor pipeline for WebRTC: RTCP reports, NACK, TWCC, congestion control, pacing, FEC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -329,7 +329,7 @@
       "name": "rtci-interceptor-derive",
       "repo": "rtci",
       "dir": "rtci-interceptor-derive",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "Derive and attribute macros for the interceptor traits of a sans-I/O WebRTC stack",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -347,7 +347,7 @@
       "name": "rtci-media",
       "repo": "rtci",
       "dir": "rtci-media",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "Media samples and container readers and writers (IVF, Ogg Opus, H.264 / H.265 Annex B) for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -365,7 +365,7 @@
       "name": "rtci-mdns",
       "repo": "rtci",
       "dir": "rtci-mdns",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "Sans-I/O mDNS (RFC 6762) querier and responder, as used for WebRTC mDNS ICE candidates",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -383,7 +383,7 @@
       "name": "rtci-rtcp",
       "repo": "rtci",
       "dir": "rtci-rtcp",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "RTCP packet parsing and serialization (RFC 3550, RFC 4585, RFC 5104, RFC 3611, RFC 8888) for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -401,7 +401,7 @@
       "name": "rtci-rtp",
       "repo": "rtci",
       "dir": "rtci-rtp",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "RTP packets, header extensions (RFC 3550, RFC 8285) and codec payload formats for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -419,7 +419,7 @@
       "name": "rtci-sctp",
       "repo": "rtci",
       "dir": "rtci-sctp",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "Sans-I/O SCTP (RFC 9260) with partial reliability and stream reconfiguration, for WebRTC data channels",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -443,7 +443,7 @@
       "name": "rtci-sdp",
       "repo": "rtci",
       "dir": "rtci-sdp",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "SDP parsing and serialization (RFC 8866) with the attributes WebRTC negotiation uses",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -461,7 +461,7 @@
       "name": "rtci-sframe",
       "repo": "rtci",
       "dir": "rtci-sframe",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "Sans-I/O SFrame (RFC 9605) end-to-end media encryption",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -497,7 +497,7 @@
       "name": "rtci-shared",
       "repo": "rtci",
       "dir": "rtci-shared",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "Shared types of a sans-I/O WebRTC stack: marshalling traits, transport context, replay detection, the stream transport interface",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -537,7 +537,7 @@
       "name": "rtci-srtp",
       "repo": "rtci",
       "dir": "rtci-srtp",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "Sans-I/O SRTP and SRTCP (RFC 3711, RFC 7714 AES-GCM, RFC 9335 Cryptex) for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -586,7 +586,7 @@
       "name": "rtci-stun",
       "repo": "rtci",
       "dir": "rtci-stun",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "STUN messages, attributes, a sans-I/O client and a Binding server (RFC 8489), for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -626,15 +626,21 @@
       "name": "rtci-turn",
       "repo": "rtci",
       "dir": "rtci-turn",
-      "version": "0.6.11",
-      "description": "Sans-I/O TURN client (RFC 8656, RFC 6062 TCP allocations) for WebRTC",
+      "version": "0.6.12",
+      "description": "Sans-I/O TURN client (RFC 8656, RFC 6062 TCP allocations) and server for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
       "license": "MIT OR Apache-2.0",
       "defaultFeatures": [
-        "crypto-ring"
+        "crypto-ring",
+        "server"
       ],
       "features": [
+        {
+          "name": "server",
+          "enables": [],
+          "comment": "The sans-I/O TURN server (`rtci_turn::server`). On by default; a client-only build turns default features off."
+        },
         {
           "name": "crypto-ring",
           "enables": [
@@ -658,7 +664,8 @@
       "docsRs": {
         "features": [
           "crypto-ring",
-          "crypto-aws-lc-rs"
+          "crypto-aws-lc-rs",
+          "server"
         ]
       },
       "procMacro": false,
@@ -666,10 +673,90 @@
       "readme": "rtci-turn/README.md"
     },
     {
+      "name": "rtci-video",
+      "repo": "rtci",
+      "dir": "rtci-video",
+      "version": "0.6.12",
+      "description": "Sans-I/O video pipeline for RTC: frame assembly, frame reference finding, a jitter buffer with playout timing, key-frame requests and the W3C video statistics",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [
+        "engine"
+      ],
+      "features": [
+        {
+          "name": "engine",
+          "enables": [
+            "dep:rtci"
+          ],
+          "comment": "The glue that connects the receive pipeline to an `RTCRtpReceiver` of the `rtci` peer connection. Without it the crate has no dependency on the engine."
+        },
+        {
+          "name": "vp8",
+          "enables": [
+            "dep:vp8-decoder",
+            "dep:vp8-encoder"
+          ],
+          "comment": "VP8 decode and encode in pure Rust (`vp8-decoder` / `vp8-encoder`, pinned to an exact version). Opt-in until the owner decides on the supply chain of these crates (weeks old, one publisher): docs/video-pipeline.md 4.7 has the facts and the recommendation."
+        },
+        {
+          "name": "av1",
+          "enables": [
+            "dep:rav1d",
+            "dep:rav1e",
+            "dep:libc"
+          ],
+          "comment": "AV1 decode (`rav1d`) and encode (`rav1e`) in pure Rust, without their assembly (which needs NASM). WARNING: with rav1d 1.1.0 a malformed AV1 frame from the peer aborts the whole process (a panic inside rav1d's C API, which no caller can catch; memorysafety/rav1d issue 1497, fixed on its main branch, not released). Enable it only for senders you trust, or decode in a separate process. rav1d 1.1.0 also leaks about 50 to 100 bytes a frame (rav1d issue 1522). rav1e is not real time without assembly. docs/video-pipeline.md 4.6, 4.8."
+        },
+        {
+          "name": "isolation",
+          "enables": [],
+          "comment": "`codec::isolated`: runs a decoder in a child process, so that a decoder that crashes, aborts or hangs on a hostile frame costs that frame, not the application. No dependency; it is the one part of the crate that starts a process and a thread, and only when the application asks."
+        },
+        {
+          "name": "libvpx",
+          "enables": [
+            "dep:libloading"
+          ],
+          "comment": "The system-library backends: each LOADS its library at run time (dlopen), so building any of them needs no library, no headers and no C toolchain (the workspace's `cargo check --all-features` stays pure Rust); running needs the library installed. docs/video-pipeline.md 4.9. VP8 / VP9 decode and encode with libvpx (BSD-3-Clause)."
+        },
+        {
+          "name": "dav1d",
+          "enables": [
+            "dep:libloading",
+            "dep:libc"
+          ],
+          "comment": "AV1 decode with libdav1d (BSD-2-Clause), the browsers' decoder."
+        },
+        {
+          "name": "openh264",
+          "enables": [
+            "dep:openh264"
+          ],
+          "comment": "H.264 decode and encode with Cisco's OpenH264 BINARY only, loaded from a path the application gives, accepted only if its SHA-256 is one Cisco published. Never built from source here. The patent licence comes with Cisco's binary under Cisco's conditions, which the application must meet (codec::openh264 and docs/video-pipeline.md 4.1)."
+        }
+      ],
+      "docsRs": {
+        "features": [
+          "engine",
+          "vp8",
+          "av1",
+          "isolation",
+          "libvpx",
+          "dav1d",
+          "openh264"
+        ]
+      },
+      "procMacro": false,
+      "libRs": "rtci-video/src/lib.rs",
+      "readme": "rtci-video/README.md"
+    },
+    {
       "name": "rtci-stream-driver",
       "repo": "rtci",
       "dir": "examples/stream-driver",
-      "version": "0.6.11",
+      "version": "0.6.12",
       "description": "A socket driver for a sans-I/O WebRTC engine (ICE-TCP, TURN over TCP and TLS, whole peer connections) on an async runtime of your choice",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -726,9 +813,10 @@
     }
   ],
   "rtciUnpublished": [
-    "rtci-video",
     "rtci-video-interop",
-    "rtci-custom-runtime-example"
+    "rtci-whip",
+    "rtci-custom-runtime-example",
+    "rtci-sfu-example"
   ],
   "host": {
     "name": "rtci-host",

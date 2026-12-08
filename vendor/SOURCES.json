@@ -3,16 +3,20 @@
   "repos": {
     "rtci": {
       "repo": "https://github.com/Brainwires/rtci",
-      "tag": "v0.6.11",
-      "commit": "00dff9cd2f412d14d7171f2cc10adf0fec8d46b2",
+      "tag": "v0.6.12",
+      "commit": "4a2aeaceb8f31905d1963b185406a7d62cd209bd",
       "files": [
         "README.md",
         "CHANGELOG.md",
         "docs/behaviour-profiles.md",
         "docs/conformance.md",
         "docs/conformance-status.md",
+        "docs/congestion-control.md",
         "docs/interop.md",
+        "docs/media.md",
         "docs/observability.md",
+        "docs/sfu.md",
+        "docs/turn-server.md",
         "docs/conformance/audit/COUNTS.md",
         "docs/conformance/audit/OPEN-MUST.md",
         "docs/conformance/audit/RULES.md",
@@ -34,6 +38,7 @@
         "rtci-srtp/README.md",
         "rtci-stun/README.md",
         "rtci-turn/README.md",
+        "rtci-video/README.md",
         "examples/stream-driver/README.md"
       ]
     },
