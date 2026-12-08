@@ -85,7 +85,9 @@ const VENDOR: Record<RepoKey, string[]> = {
     "CHANGELOG.md",
     "docs/behaviour-profiles.md",
     "docs/conformance.md",
+    "docs/conformance-status.md",
     "docs/interop.md",
+    "docs/observability.md",
     "docs/conformance/audit/COUNTS.md",
     "docs/conformance/audit/OPEN-MUST.md",
     "docs/conformance/audit/RULES.md",
@@ -470,7 +472,7 @@ json("data/profiles.json", {
 });
 
 // ---------------------------------------------------------------------------------------------
-// Conformance: the audit's own counts, and the README's Status section verbatim.
+// Conformance: the audit's own counts, and the status page verbatim.
 
 const countsMd = await sources.rtci.read("docs/conformance/audit/COUNTS.md");
 const countSections = sections(countsMd, 2);
@@ -485,13 +487,16 @@ const auditFiles = [...await sources.rtci.files()].filter((p) =>
 );
 const NOT_SPECS = /\/(COUNTS|OPEN-MUST|RULES)\.md$|-summary\.md$/;
 const specFiles = auditFiles.filter((p) => !NOT_SPECS.test(p)).map((p) => p.split("/").pop()!);
-const readme = await readRevised("rtci", "README.md");
-const status = /\n## Status\n([\s\S]*?)\n## /.exec(readme)?.[1].trim();
-if (!status) throw new Error("README.md: no Status section");
+// The status page (docs/conformance-status.md since 0.6.11, the README's "Status" section
+// before), without its title.
+const STATUS_SOURCE = "docs/conformance-status.md";
+const status = (await readRevised("rtci", STATUS_SOURCE)).replace(/^\s*#[ \t]+.+\n+/, "").trim();
+if (!status) throw new Error(`${STATUS_SOURCE}: empty`);
 const statedSpecs = /against (\d+) specifications/.exec(status)?.[1];
-if (statedSpecs && Number(statedSpecs) !== specFiles.length) {
+if (!statedSpecs) throw new Error(`${STATUS_SOURCE}: no count of specifications`);
+if (Number(statedSpecs) !== specFiles.length) {
   throw new Error(
-    `README says ${statedSpecs} specifications, the audit has ${specFiles.length} files`,
+    `${STATUS_SOURCE} says ${statedSpecs} specifications, the audit has ${specFiles.length} files`,
   );
 }
 json("data/conformance.json", {
@@ -500,7 +505,8 @@ json("data/conformance.json", {
   rfcBehaviour: tableOf("RFC behaviour tested"),
   perFile: tableOf("Per file"),
   specFiles,
-  readmeStatus: status,
+  statusSource: STATUS_SOURCE,
+  status,
 });
 
 // ---------------------------------------------------------------------------------------------

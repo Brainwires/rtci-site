@@ -1,5 +1,5 @@
 // Conformance: the audit's counts as released (data/conformance.json, from
-// docs/conformance/audit/COUNTS.md at the tag), the README's Status section verbatim, and the
+// docs/conformance/audit/COUNTS.md at the tag), docs/conformance-status.md verbatim, and the
 // open MUST rows' arithmetic from OPEN-MUST.md (vendored).
 import { DocsShell, Html } from "../../../components/ui.tsx";
 import { readVendored, renderInline, renderVendored } from "../../../lib/markdown.ts";
@@ -85,12 +85,15 @@ export default async function Conformance() {
       title="Conformance"
       lead={`rtci ${RTCI.version} is audited clause by clause against ${conformance.specFiles.length} specifications. Every number on this page is copied from the audit's generated files at ${RTCI.tag}.`}
     >
-      <h2>Status, in the README&apos;s words</h2>
+      <h2>Status, in the project&apos;s words</h2>
       <blockquote class="quoted">
-        <Html html={renderVendored(conformance.readmeStatus, "rtci", "README.md")} />
+        <Html html={renderVendored(conformance.status, "rtci", conformance.statusSource)} />
       </blockquote>
       <p class="generated-note">
-        The README&apos;s "Status" section at {RTCI.tag}, verbatim.
+        <a href={blobAt("rtci", conformance.statusSource)} rel="noopener">
+          {conformance.statusSource}
+        </a>{" "}
+        at {RTCI.tag}, verbatim.
       </p>
 
       <h2>What the audit is</h2>

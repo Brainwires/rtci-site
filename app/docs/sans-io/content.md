@@ -92,7 +92,7 @@ listeners only of an application that has served the interface.
 The reference driver, [`rtci-stream-driver`](/docs/api/rtci-stream-driver), implements this half
 on an async runtime of your choice; its loop:
 
-@code rtci examples/stream-driver/README.md "Use"
+@code rtci examples/stream-driver/README.md "The stream half"
 
 ## Back-pressure
 
