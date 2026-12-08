@@ -57,6 +57,18 @@ Opt-in pieces have their own `configure_*` functions in `interceptor_registry`, 
 `configure_extended_reports`, `configure_pause_resume` (RFC 7728) and
 `configure_congestion_control_feedback` (RFC 8888 feedback without a controller).
 
+## The loss-based estimator
+
+GCC's loss-based half is draft-ietf-rmcat-gcc-02 section 6 by default (`LossBasedEstimator::Draft`).
+Since 0.6.12 `LossBasedBweV2`, a reimplementation of libwebrtc's loss-based estimator with
+libwebrtc's defaults (`LossBasedBweV2Config`), can take its place:
+`DefaultInterceptorOptions::gcc_loss_based_estimator`, or `Gcc::with_loss_based_estimator` /
+`with_loss_based_bwe_v2` on a chain assembled by hand. The target is then the lower of the
+delay-based estimate and `LossBasedBweV2`'s once it has three observations, as in libwebrtc. The
+`Chrome` profile selects it (governed row `gcc.loss-based-estimator`). How each piece maps to
+libwebrtc's GoogCC, and what is measured, is on
+[Congestion control vs GoogCC](/docs/goog-cc).
+
 ## The circuit breaker
 
 The default set installs the RTP circuit breaker (RFC 8083); `OnCircuitBreaker` events say what it

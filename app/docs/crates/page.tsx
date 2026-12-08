@@ -26,7 +26,10 @@ const LAYERS = `  your application (signalling, the loop)        a JavaScript ru
                  +-- rtci-shared  rtci-crypto (ring | aws-lc-rs | your provider)
 
   rtci-stream-driver ${RTCI.version}: an optional tokio (or other runtime) driver that owns the
-  engine's TCP sockets, or a whole peer connection's sockets (feature peer)`;
+  engine's TCP sockets, or a whole peer connection's sockets (feature peer)
+
+  rtci-video ${RTCI.version}: the video pipeline beside the engine (frame assembly, playout
+  timing, key-frame requests, a send pipeline; every codec an opt-in feature)`;
 
 function CrateRow({ c }: { c: { name: string; version: string; description: string } }) {
   return (
@@ -75,9 +78,11 @@ export default function Crates() {
       <p>
         The engine is the root crate,{" "}
         <code>rtci</code>; each protocol is a crate of its own, usable alone and re-exported by{" "}
-        <code>rtci</code> (<code>rtci::ice</code>,{" "}
-        <code>rtci::dtls</code>, ...). Each crate&apos;s README lists the specifications it
-        implements; its API page here renders that README.
+        <code>rtci</code> (<code>rtci::ice</code>, <code>rtci::dtls</code>, ...).{" "}
+        <code>rtci-video</code>, published since 0.6.12, builds on <code>rtci</code>{" "}
+        instead (feature{" "}
+        <code>engine</code>, on by default) and is not re-exported. Each crate&apos;s README lists
+        the specifications it implements; its API page here renders that README.
       </p>
       <div class="table-wrap">
         <table>
@@ -165,11 +170,10 @@ export default function Crates() {
             <code>{n}</code>
           </span>
         ))}
-        . The README names{" "}
-        <code>rtci-video</code>, the receive-side video pipeline, as in development and not part of
-        the {RTCI.version}{" "}
-        release; the others are example, interop and test crates (as are the examples&apos;
-        signalling helper, the fuzz crates and the benchmark).
+        . <code>rtci-whip</code> (WHIP and WHEP over <code>http</code>{" "}
+        types) is not on the release list yet, and <code>rtci-sfu-example</code> is the SFU of{" "}
+        <a href="/docs/sfu">Building an SFU</a>; the others are example and interop crates (as are
+        the examples&apos; signalling helper, the fuzz crates and the benchmark).
       </p>
       <Callout>
         Versions move together inside the rtci workspace (every crate is {RTCI.version}). rtci-host

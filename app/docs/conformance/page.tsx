@@ -247,7 +247,10 @@ export default async function Conformance() {
       </ul>
       <p>
         Not implemented, by design: media encoding, decoding, capture and playout (the engine is a
-        transport), a TURN server, and DTLS renegotiation (refused: RFC 8827 section 6.5).
+        transport), and DTLS renegotiation (refused: RFC 8827 section 6.5). Since 0.6.12{" "}
+        <code>rtci-turn</code>{" "}
+        has a sans-I/O TURN server (<a href="/docs/turn-server">TURN server</a>); the audit&apos;s
+        RFC 8656 rows cover the TURN client.
       </p>
     </DocsShell>
   );

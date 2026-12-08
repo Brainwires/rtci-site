@@ -36,7 +36,7 @@ const COVERS: { title: string; body: string }[] = [
   {
     title: "ICE, STUN, TURN, mDNS",
     body:
-      "NAT traversal with STUN and TURN, trickle ICE and ICE restart, ICE over TCP (active, passive, simultaneous-open) and mDNS candidates. TURN over UDP, TCP, TLS and DTLS is run by the engine.",
+      "NAT traversal with STUN and TURN, trickle ICE and ICE restart, ICE over TCP (active, passive, simultaneous-open) and mDNS candidates. TURN over UDP, TCP, TLS and DTLS is run by the engine; rtci-stun and rtci-turn also have sans-I/O STUN and TURN servers.",
   },
   {
     title: "DTLS and SRTP",
@@ -51,7 +51,7 @@ const COVERS: { title: string; body: string }[] = [
   {
     title: "RTP / RTCP media transport",
     body:
-      "Audio and video RTP transport, simulcast (RID-based, both ways), SVC signalling, RTX, FlexFEC and ULPFEC, and the RTCP session. Encoding, decoding, capture and playout are the application's.",
+      "Audio and video RTP transport, a frame-level API (encoded frames in and out), simulcast (RID-based, both ways), SVC, RTX, FlexFEC and ULPFEC, and the RTCP session. Encoding, decoding, capture and playout are the application's.",
   },
   {
     title: "JSEP and SDP",
@@ -83,8 +83,9 @@ const FAMILY = [
     role: "The engine",
     body: byName.rtci.description,
     extra: `and ${
-      crates.rtci.length - 2
-    } protocol crates (rtci-ice, rtci-dtls, rtci-sctp, ...), each usable alone and re-exported by rtci, and the reference driver rtci-stream-driver.`,
+      crates.rtci.filter((c) => !["rtci", "rtci-stream-driver", "rtci-video"].includes(c.name))
+        .length
+    } protocol crates (rtci-ice, rtci-dtls, rtci-sctp, ...), each usable alone and re-exported by rtci, the reference driver rtci-stream-driver and the video pipeline rtci-video.`,
     repo: RTCI.repo,
   },
   {

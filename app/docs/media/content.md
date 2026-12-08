@@ -13,9 +13,21 @@ receiver, and `get_senders()`, `get_receivers()` and `get_transceivers()` list t
 `add_transceiver_from_kind` and `add_transceiver_from_track` add a transceiver the W3C way, and
 `remove_track(sender_id)` removes one.
 
+## Encoded frames: the frame-level API
+
+Since 0.6.12 an application with an encoder of its own can hand the engine whole encoded frames
+instead of RTP packets. `rtci::frame::FrameSender` binds to a negotiated `RTCRtpSender` (codec,
+payload type, encodings, RIDs, the Dependency Descriptor id, `scalabilityMode`) and packetizes each
+`EncodedFrame` for Opus, VP8, VP9, AV1, H.264 or H.265; `rtci::frame::FrameReceiver` binds to an
+`RTCRtpReceiver` and gives the received frames back whole and in order, waiting for
+retransmissions, dropping what a loss broke and asking for a key frame (PLI, or FIR where only that
+was negotiated). The sans-I/O halves without the engine, `FramePacketizer` and `FrameAssembler`,
+are in `rtci_media::frame`. The design, what each codec gets on the wire, simulcast, SVC and the
+move from `write_rtp` are on [Frame-level media API](/docs/frame-api).
+
 ## Sending: you write RTP
 
-The engine does not encode: the application writes RTP with `RTCRtpSender::write_rtp(now,
+Without the frame API, the application writes RTP with `RTCRtpSender::write_rtp(now,
 packet)`. What it sends is the codec negotiated for the sender, the first media codec of
 `RTCRtpSender::get_parameters().rtp_parameters.codecs`, with that codec's payload type (the remote
 description's number, RFC 3264 section 5.1). A remote description changes it, so after applying an
@@ -51,7 +63,9 @@ application registers others with `MediaEngine::register_codec`. Payload types a
 
 ## Simulcast and SVC
 
-RID-based simulcast is implemented, sending and receiving. `rtci-rtp` has the SVC signalling: the
+RID-based simulcast is implemented, sending and receiving; through the frame API a frame goes to
+each RID encoding, and `set_scalability_mode` sends SVC (VP8 temporal layers, VP9 and AV1 spatial
+and temporal layers with the Dependency Descriptor; [Frame-level media API](/docs/frame-api)). `rtci-rtp` has the SVC signalling: the
 W3C scalability modes and their layer structures, VP8 / VP9 layer descriptors, the AV1 Dependency
 Descriptor and forwarder-side layer selectors (`scalabilityMode` on an encoding,
 `RTCRtpSender::set_configured_scalability_mode`). The repository's `simulcast` (three simulcast encodings received in one track) and
@@ -76,6 +90,9 @@ and `save-to-disk-*` examples use.
 
 ## Not in the engine
 
-Encoding, decoding, capture and playout. The receive-side video pipeline (`rtci-video`: frame
-assembly, a jitter buffer with playout timing, key-frame requests, decoders behind a trait) is in
-development in the repository and is not part of the {{rtci.version}} release.
+Encoding, decoding, capture and playout. Beside the engine, the video pipeline
+[`rtci-video`](/docs/api/rtci-video) (on crates.io since 0.6.12) has frame assembly, frame
+reference finding, a jitter buffer with playout timing, key-frame requests, the W3C video
+statistics and a send pipeline, with decoders and encoders behind traits and every codec an opt-in
+feature (pure-Rust VP8 and AV1; libvpx, libdav1d and OpenH264 loaded at run time; see
+[its features](/docs/install#rtci-video)).

@@ -33,7 +33,7 @@ import { applyOverrides, checkOverride, loadOverrides, type Override } from "../
 type RepoKey = keyof typeof RELEASES;
 
 /** The number of crates the rtci workspace publishes (README "Crates"); checked. */
-const RTCI_PUBLISHED = 19;
+const RTCI_PUBLISHED = 20;
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 const args = Object.fromEntries(
@@ -86,8 +86,12 @@ const VENDOR: Record<RepoKey, string[]> = {
     "docs/behaviour-profiles.md",
     "docs/conformance.md",
     "docs/conformance-status.md",
+    "docs/congestion-control.md",
     "docs/interop.md",
+    "docs/media.md",
     "docs/observability.md",
+    "docs/sfu.md",
+    "docs/turn-server.md",
     "docs/conformance/audit/COUNTS.md",
     "docs/conformance/audit/OPEN-MUST.md",
     "docs/conformance/audit/RULES.md",

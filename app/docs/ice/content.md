@@ -45,7 +45,7 @@ _From [README.md, "Event Loop Example"](https://github.com/Brainwires/rtci/blob/
 ## TURN
 
 The engine's TURN client (from [`rtci-turn`](/docs/api/rtci-turn): RFC 8656, RFC 6062 TCP
-allocations; there is no TURN server) gathers relayed candidates over UDP, TCP, TLS and DTLS:
+allocations; the crate's sans-I/O TURN server is on [TURN server](/docs/turn-server)) gathers relayed candidates over UDP, TCP, TLS and DTLS:
 
 - a plain `turn:` server over UDP is allocated on from each transport's UDP host candidate's base,
   through `poll_write` / `handle_read`;
