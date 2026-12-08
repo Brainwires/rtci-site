@@ -3,14 +3,16 @@
   "repos": {
     "rtci": {
       "repo": "https://github.com/Brainwires/rtci",
-      "tag": "v0.6.10",
-      "commit": "d380bb62e652aaeed7a5703a1324a3bc17cf1fa8",
+      "tag": "v0.6.11",
+      "commit": "00dff9cd2f412d14d7171f2cc10adf0fec8d46b2",
       "files": [
         "README.md",
         "CHANGELOG.md",
         "docs/behaviour-profiles.md",
         "docs/conformance.md",
+        "docs/conformance-status.md",
         "docs/interop.md",
+        "docs/observability.md",
         "docs/conformance/audit/COUNTS.md",
         "docs/conformance/audit/OPEN-MUST.md",
         "docs/conformance/audit/RULES.md",

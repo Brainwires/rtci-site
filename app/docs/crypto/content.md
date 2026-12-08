@@ -10,7 +10,7 @@ All cryptography goes through a pluggable `RTCCryptoProvider`. Two built-in prov
 the crate and the Cargo features are **additive**: enabling both builds, and `ring` is preferred
 when both are on.
 
-@code rtci README.md "Crypto Providers"
+@code rtci README.md "Crypto providers"
 
 There is **no process-global provider to install**. The provider is selected per peer connection
 through `SettingEngine::set_crypto_provider` (or `SettingEngineBuilder::with_crypto_provider`), so
@@ -81,10 +81,18 @@ Two settings change this, on `SettingEngineBuilder` for a peer connection and on
   the client offers TLS 1.3 alone with the two hybrids alone (no classical key share) and fails a
   handshake with a server that has neither, so such a TURN server is not used. For rustls used on
   its own, `dtls::rustls_provider::require_post_quantum_key_exchange(provider)` retains a
-  provider's key exchange groups to the hybrids (`is_post_quantum_hybrid` tells them apart). Browsers
-  speak DTLS 1.2, so it fails every call to one: it is for peers known to have the hybrids, where
-  it closes the classical fallback a configuration error or a downgrade would otherwise take
-  silently.
+  provider's key exchange groups to the hybrids (`is_post_quantum_hybrid` tells them apart). It is
+  for peers known to have the hybrids, where it closes the classical fallback a configuration
+  error or a downgrade would otherwise take silently. Among the browsers below that is Chromium
+  and Firefox; a call to WebKit, which offers no hybrid for WebRTC, fails with it on.
+
+With browsers, measured in the 0.6.11 release gate's interop run (Playwright 1.64.1 on Linux;
+the group is rtci's `tlsGroup`): Chromium 156 and Firefox 157 negotiate DTLS 1.3 with
+X25519MLKEM768 with rtci in both DTLS roles, so such a call is keyed by the hybrid. WebKit 27.2
+negotiates DTLS 1.3 with a classical group (secp256r1 when it offers, x25519 when rtci does): it
+offers no hybrid for WebRTC. The interop matrix records the group per browser build on every run
+([Interoperability](/docs/interop#browsers-dtls-version-and-key-exchange-group)). Authentication is
+classical (ECDSA certificates) in every case.
 
 What is not post-quantum: DTLS 1.2's key exchange (an ECDHE curve; since 0.6.9 a DTLS 1.2 client
 refuses a ServerKeyExchange over a curve it did not offer), and signatures and certificates in

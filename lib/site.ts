@@ -37,7 +37,9 @@ export const PAGE_FOR: Record<RepoKey, Record<string, string>> = {
     "CHANGELOG.md": "/docs/changelog",
     "docs/behaviour-profiles.md": "/docs/profiles",
     "docs/interop.md": "/docs/interop",
+    "docs/observability.md": "/docs/observability",
     "docs/conformance/audit/COUNTS.md": "/docs/conformance",
+    "docs/conformance-status.md": "/docs/conformance",
     "examples/stream-driver/README.md": "/docs/api/rtci-stream-driver",
     "examples/stream-driver": "/docs/api/rtci-stream-driver",
   },
@@ -222,30 +224,50 @@ const WHATS_NEW_0_6_9: WhatsNew = {
   ],
 };
 
+/** rtci 0.6.10, the tenth patch of the 0.6 line. */
+const WHATS_NEW_0_6_10: WhatsNew = {
+  version: "0.6.10",
+  slug: "rtci-0.6.10",
+  headline:
+    'a patch release of the 0.6 line with additions only and no API break: requiring a post-quantum key exchange now covers TURN over TLS too, and the opt-in pause/resume interceptor bounds the remote sources it tracks. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+  points: [
+    "**Requiring post-quantum, TURN over TLS.** `SettingEngineBuilder::with_require_post_quantum_key_exchange` now covers TURN over TLS and `stuns:` (rustls) as well: TLS 1.3 alone, X25519MLKEM768 and SecP384r1MLKEM1024 alone (in the order `with_prefer_post_quantum_1024` gives) and no classical key share. A server that selects anything else, or has neither hybrid, fails the handshake and is not used; in 0.6.9 such a server got X25519 with the setting on. See [Key exchange](/docs/crypto#key-exchange).",
+    "**rustls on its own.** `dtls::rustls_provider::require_post_quantum_key_exchange(provider)` returns a rustls provider whose key exchange groups are retained to the hybrids, and `dtls::rustls_provider::is_post_quantum_hybrid(group)` tells a hybrid group from the rest.",
+    "**Pause/resume interceptor.** The map of when each remote SSRC was last heard from took SSRCs from the peer's RTP and RTCP without a bound (an opt-in interceptor, fed by the authenticated peer). It now holds at most 1024 sources, the RTCP session's member bound; an overflow keeps the requesters of the local streams, the only entries the time-out of RFC 7728 section 6.3.2 reads, so no behaviour changes.",
+    "**Fuzzing.** The release gate builds all 167 fuzz targets and runs each of them, 122 of which no CI job ran before. `oss-fuzz/` holds the files an OSS-Fuzz enrolment submits (the project is not enrolled yet), described in the repository's `docs/oss-fuzz.md`.",
+    "**Audit.** 1 MUST row open (RFC10024-4.2-6 on the rustls path) and 0 SHOULD rows open (5,245 MUST and 1,074 SHOULD rows apply).",
+  ],
+};
+
 /**
  * "What's new" for the documented rtci release: shown in full on the changelog page, its
  * `headline` on the landing and install pages. Set by hand when the release moves; null for a
  * release without one.
  */
-export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.10"
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.11"
   ? {
-    version: "0.6.10",
-    slug: "rtci-0.6.10",
+    version: "0.6.11",
+    slug: "rtci-0.6.11",
     headline:
-      'a patch release of the 0.6 line with additions only and no API break: requiring a post-quantum key exchange now covers TURN over TLS too, and the opt-in pause/resume interceptor bounds the remote sources it tracks. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+      'a patch release of the 0.6 line with additions only and no API break: calls with Chromium and Firefox are measured to negotiate the post-quantum X25519MLKEM768, and it adds a STUN server, an event log and plaintext capture for observability, and memory-safety and platform checks in CI. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
     points: [
-      "**Requiring post-quantum, TURN over TLS.** `SettingEngineBuilder::with_require_post_quantum_key_exchange` now covers TURN over TLS and `stuns:` (rustls) as well: TLS 1.3 alone, X25519MLKEM768 and SecP384r1MLKEM1024 alone (in the order `with_prefer_post_quantum_1024` gives) and no classical key share. A server that selects anything else, or has neither hybrid, fails the handshake and is not used; in 0.6.9 such a server got X25519 with the setting on. See [Key exchange](/docs/crypto#key-exchange).",
-      "**rustls on its own.** `dtls::rustls_provider::require_post_quantum_key_exchange(provider)` returns a rustls provider whose key exchange groups are retained to the hybrids, and `dtls::rustls_provider::is_post_quantum_hybrid(group)` tells a hybrid group from the rest.",
-      "**Pause/resume interceptor.** The map of when each remote SSRC was last heard from took SSRCs from the peer's RTP and RTCP without a bound (an opt-in interceptor, fed by the authenticated peer). It now holds at most 1024 sources, the RTCP session's member bound; an overflow keeps the requesters of the local streams, the only entries the time-out of RFC 7728 section 6.3.2 reads, so no behaviour changes.",
-      "**Fuzzing.** The release gate builds all 167 fuzz targets and runs each of them, 122 of which no CI job ran before. `oss-fuzz/` holds the files an OSS-Fuzz enrolment submits (the project is not enrolled yet), described in the repository's `docs/oss-fuzz.md`.",
+      "**Post-quantum with browsers, measured.** In the 0.6.11 release gate's interop run Chromium 156 and Firefox 157 negotiate DTLS 1.3 with the hybrid X25519MLKEM768 with rtci in both DTLS roles, so such a call is keyed by the hybrid; WebKit 27.2 negotiates DTLS 1.3 with a classical group (secp256r1 or x25519). The browser cells now record the group (rtci's `RTCStatsReport::tls_group`) per browser build on every run and fail on a missing or unknown one. Earlier entries said browsers speak DTLS 1.2 to rtci; they do not. See [Key exchange](/docs/crypto#key-exchange) and [Interoperability](/docs/interop#browsers-dtls-version-and-key-exchange-group).",
+      "**STUN server.** `rtci_stun::server::BindingServer`, a sans-I/O Binding server (RFC 8489 section 6.3): a datagram and its source address in, the response or nothing out. It answers with XOR-MAPPED-ADDRESS, SOFTWARE and FINGERPRINT, requires USERNAME and MESSAGE-INTEGRITY (or -SHA256) with `with_short_term_credentials`, and drops everything else without an answer; `handle_limited` consults a `RateLimiter` first (`PerSourceRateLimiter`, a token bucket per IPv4 address or IPv6 /64), and `stream_message_len` frames STUN over TCP. `examples/stun-server` runs it on UDP and TCP (`cargo run --example stun-server`). A TURN server is still to come. See [rtci-stun](/docs/api/rtci-stun).",
+      "**Observability.** Within the sans-I/O rules (no clock read, no I/O): the `tracing` feature (off by default) adds a span per connection and per transport and a `DEBUG` event on target `rtci::event` for every state change, description, key frame request and congestion decision; `RTCPeerConnection::enable_event_log` / `poll_event_log` give a versioned binary event log in the spirit of libwebrtc's `RtcEventLog` (`rtci::observability`, no addresses or payloads; `examples/event-log-dump` prints one); and `enable_plaintext_capture` / `poll_plaintext_capture` hand out RTP, RTCP and SCTP in the clear, which `rtci_stream_driver::pcapng::PcapngWriter` writes as pcapng for Wireshark. Plaintext capture is off by default and no behaviour profile turns it on. See [Observability](/docs/observability).",
+      "**Memory safety.** Every `unsafe` block, `unsafe impl` and `unsafe extern` block has a `// SAFETY:` comment and every `unsafe fn` a `# Safety` section; the sixteen library crates without unsafe code are `#![forbid(unsafe_code)]`, the four with it `#![deny(unsafe_op_in_unsafe_fn)]`, checked by `scripts/check-unsafe.py`. A new release-gate workflow runs Miri over the pure-Rust crates' unit tests, AddressSanitizer over every library crate's and ThreadSanitizer over the stream driver (the repository's `docs/memory-safety.md`). Fixed alongside: the Windows interface enumeration's buffer is now 8-byte aligned, and `rtci-media`'s audio buffer conversions have no unsafe code (`from_bytes` returns an error for a partial frame where it panicked).",
+      "**Platforms.** Every pull request that touches Rust code checks `wasm32-unknown-unknown` (the sans-I/O protocol crates), FreeBSD and Android (rtci's own code); the release gate builds the whole workspace natively on aarch64 Linux and for iOS. No tests run on those targets yet (the repository's `docs/platforms.md` has the tiers).",
+      "**App template.** `cargo generate --git https://github.com/Brainwires/rtci templates/app` gives an axum signaling server (rooms, trickle ICE relay, STUN and coturn REST TURN credentials), a native peer on `rtci` and `rtci-stream-driver`, a plain browser page and a hardened coturn `docker-compose.yml`.",
+      "**Benchmarks.** `benchmarks/compare/` runs the same scenarios (data channel throughput and round trips, SRTP media, forwarding and fan-out, setup, idle cost) for rtci, str0m, webrtc-rs, rustrtc, Pion and libdatachannel on one machine. No results are published yet.",
+      "**Docs and security.** A new README first screen (what rtci does, its limitations, install, a quick start that opens a data channel with a browser), a Security section, `CONTRIBUTING.md` and a code of conduct; the README no longer says the default build needs no C toolchain (ring compiles C and assembly). The audit's status moved to `docs/conformance-status.md` ([Conformance](/docs/conformance)). Advisories GHSA-xrh4-9crw-x4p9 (0.4.1's fix) and GHSA-qj4c-qcw2-j445 (0.6.9's) are published and submitted to RustSec.",
       "**Audit.** 1 MUST row open (RFC10024-4.2-6 on the rustls path) and 0 SHOULD rows open (5,245 MUST and 1,074 SHOULD rows apply).",
     ],
   }
   : null;
 
 /** Earlier releases of the documented line, newest first, each with its own "What's new". */
-export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.6.10"
+export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.6.11"
   ? [
+    WHATS_NEW_0_6_10,
     WHATS_NEW_0_6_9,
     WHATS_NEW_0_6_8,
     WHATS_NEW_0_6_7,

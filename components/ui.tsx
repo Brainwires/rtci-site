@@ -38,6 +38,7 @@ export const NAV: { group: string; items: { slug: string; label: string }[] }[] 
       { slug: "api", label: "API reference" },
       { slug: "conformance", label: "Conformance" },
       { slug: "interop", label: "Interoperability" },
+      { slug: "observability", label: "Observability" },
       { slug: "changelog", label: "Changelog" },
     ],
   },

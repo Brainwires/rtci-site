@@ -12,12 +12,12 @@ export const metadata = {
     "cargo add lines for rtci and every rtci-* crate with their features, the MSRV, the platforms CI tests, the rtci-ffi prebuilt libraries with their SHA-256 checksums, and the licence.",
 };
 
-/** What each feature of the `rtci` crate does, in the README's words ("Crypto Providers"). */
+/** What each feature of the `rtci` crate does, in the README's words ("Crypto providers"). */
 const RTCI_FEATURES: Record<string, string> = {
   "crypto-ring":
-    "Default. The ring crypto provider, no C toolchain required. Additive with `crypto-aws-lc-rs`: with both on, ring is preferred.",
+    "Default. The ring crypto provider; like ring, it compiles C and assembly with the `cc` crate, so the build needs a C compiler (cc, clang or MSVC), no CMake and no system library. Additive with `crypto-aws-lc-rs`: with both on, ring is preferred.",
   "crypto-aws-lc-rs":
-    "The aws-lc-rs crypto provider (pulls in the aws-lc-sys C toolchain). Use it with `default-features = false` to leave ring out.",
+    "The aws-lc-rs crypto provider: aws-lc-sys builds AWS-LC (C), with a C compiler and, on some targets, CMake (and NASM on Windows). Use it with `default-features = false` to leave ring out.",
   pem:
     "Changes nothing: PEM certificate import and export is always built, and the feature is kept so that dependents that enable it still build.",
   "ecdsa-rfc6979":
@@ -110,14 +110,27 @@ export default function Install() {
           >
             cargo.yml
           </a>). The real-network test environment and the browser interop run on Linux only (they
-          need network namespaces). rtci-ffi is prebuilt for Linux x64 and arm64, macOS arm64 and
-          x64, and Windows x64.
+          need network namespaces). Since 0.6.11 CI also builds the whole workspace for aarch64
+          Linux and for iOS (<code>aarch64-apple-ios</code>,{" "}
+          <code>x86_64-apple-ios</code>), rtci&apos;s own code for Android (<code>
+            aarch64-linux-android
+          </code>) and FreeBSD, and the sans-I/O protocol crates for{" "}
+          <code>wasm32-unknown-unknown</code>, without running tests there (<a
+            href={blobAt("rtci", "docs/platforms.md")}
+            rel="noopener"
+          >
+            docs/platforms.md
+          </a>{" "}
+          has the tiers). rtci-ffi is prebuilt for Linux x64 and arm64, macOS arm64 and x64, and
+          Windows x64.
         </li>
         <li>
-          <strong>C toolchain:</strong> none for the default <code>crypto-ring</code> provider.{" "}
+          <strong>C compiler:</strong> needed by the default <code>crypto-ring</code>{" "}
+          provider, which, like ring, compiles C and assembly with the <code>cc</code>{" "}
+          crate (cc, clang or MSVC; no CMake, no OpenSSL, no other system library).{" "}
           <code>crypto-aws-lc-rs</code>{" "}
-          pulls in the aws-lc-sys C toolchain, and so do rtci-host and rtci-ffi, which build rtci
-          with it.
+          builds AWS-LC with a C compiler and, on some targets, CMake (and NASM on Windows), and so
+          do rtci-host and rtci-ffi, which build rtci with it.
         </li>
       </ul>
 
@@ -137,11 +150,13 @@ export default function Install() {
       <p>
         Or in <code>Cargo.toml</code>, with the provider chosen (from the README):
       </p>
-      <Code lang="toml" source="README.md, Crypto Providers" href={blobAt("rtci", "README.md")}>
-        {`# Default: the ring provider, no C toolchain required.
+      <Code lang="toml" source="README.md, Crypto providers" href={blobAt("rtci", "README.md")}>
+        {`# Default: the ring provider. Like ring, it compiles C and assembly with the \`cc\` crate, so the
+# build needs a C compiler (cc, clang or MSVC); no CMake and no system library.
 rtci = "0.6"
 
-# aws-lc-rs instead (pulls in the aws-lc-sys C toolchain).
+# aws-lc-rs instead: aws-lc-sys builds AWS-LC (C), with a C compiler and, on some targets,
+# CMake (and NASM on Windows); see aws-lc-rs's platform requirements.
 rtci = { version = "0.6", default-features = false, features = ["crypto-aws-lc-rs"] }`}
       </Code>
       <p>
