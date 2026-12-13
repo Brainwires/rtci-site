@@ -12,9 +12,9 @@ them against its `SHA256SUMS` ([Install & download](/docs/install#rtci-ffi-prebu
 every file and checksum). Put the library beside the bindings it came with: the generated
 `rtci_ffi.ts` opens `rtci_ffi.<target>.<so|dylib|dll>` from its own directory.
 
-rtci-ffi {{ffi.version}} is built on rtci-host 0.4 and rtci 0.6 (its manifest and crates.io): its
-`buildId()` is `rtci-ffi/{{ffi.version}}`, and its changelog says the prebuilt libraries of 0.2.x,
-which carry rtci 0.5, should be replaced with these.
+rtci-ffi {{ffi.version}} is built on `rtci-host` 0.6 and `rtci` 0.8.0 (`aws-lc-rs` crypto backend;
+its manifest and crates.io): its `buildId()` is `rtci-ffi/{{ffi.version}}`, with zero ABI changes
+from 0.3.x / 0.4.0.
 
 ## The surface
 

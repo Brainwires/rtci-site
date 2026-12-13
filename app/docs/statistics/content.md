@@ -37,9 +37,9 @@ reports in itself, so they never reach `poll_read`.
 before the handshake completes, for an id that is not a transport of this report, and when the
 handshake ran no (EC)DHE exchange (a pre-shared key without one, a resumed DTLS 1.2 session).
 
-It is an accessor, not a field of `RTCTransportStats` (a new field would break the 0.6 line's API),
-so serializing an `RTCTransportStats` gives no `tlsGroup`: add it from the accessor. Which groups
-are offered, and how to prefer or require the post-quantum ones, is on
+It is an accessor rather than a serialized field of `RTCTransportStats`, so serializing an
+`RTCTransportStats` gives no `tlsGroup`: add it from the accessor. Which groups are offered, and
+how to prefer or require the post-quantum ones, is on
 [DTLS, SRTP and crypto providers](/docs/crypto#key-exchange).
 
 ## FEC statistics

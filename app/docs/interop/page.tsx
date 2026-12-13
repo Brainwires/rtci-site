@@ -8,7 +8,7 @@ import { blobAt, RTCI } from "../../../lib/site.ts";
 export const metadata = {
   title: "Interoperability",
   description:
-    "What rtci has been run against (browsers, Pion, str0m, aiortc, webrtc-rs), how each cell runs, the matrix and the findings: the release's docs/interop.md.",
+    "What rtci has been run against (browsers, Pion, str0m, aiortc, libdatachannel, GStreamer, native libwebrtc, webrtc-rs, mediasoup, Janus, LiveKit), how each cell runs, the matrix and the findings: the release's docs/interop.md.",
 };
 
 const SRC = "docs/interop.md";

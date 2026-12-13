@@ -11,25 +11,26 @@ export const metadata = {
     "How rtci, its protocol crates, the reference driver, rtci-host and rtci-ffi fit together.",
 };
 
-const LAYERS = `  your application (signalling, the loop)        a JavaScript runtime (Deno.dlopen)
-                 |                                              |
-                 |                                         rtci-ffi ${FFI.version}
-                 |                                              |
-                 |                     rtci-host ${HOST.version}  (sockets, timers, STUN/TURN
-                 |                         |        clients, ICE-TCP, mDNS, media, events)
-                 v                         v
-  rtci ${RTCI.version}  the engine: JSEP, ICE, DTLS, SCTP, data channels, SRTP, RTP/RTCP
+const LAYERS =
+  `  your application (signalling, the loop)        a JavaScript runtime (Deno.dlopen)   C / C++
+                 |                                              |                        |
+                 |                                         rtci-ffi ${FFI.version}          rtci-c ${RTCI.version}
+                 |                                              |                        |
+                 |                     rtci-host ${HOST.version}  (sockets, timers, STUN/TURN    |
+                 |                         |        clients, ICE-TCP, mDNS, media, events)|
+                 v                         v                                             v
+  rtci ${RTCI.version}  the engine: JSEP, DirectApi, ICE, DTLS, SCTP, data channels, SRTP, RTP/RTCP
                  |      (never opens a socket, arms a timer or reads the clock)
                  +-- rtci-ice  rtci-stun  rtci-turn  rtci-mdns  rtci-dtls  rtci-srtp
                  +-- rtci-sctp  rtci-datachannel  rtci-rtp  rtci-rtcp  rtci-sdp
                  +-- rtci-interceptor (+ -derive)  rtci-media  rtci-sframe
-                 +-- rtci-shared  rtci-crypto (ring | aws-lc-rs | your provider)
+                 +-- rtci-shared  rtci-crypto (ring | aws-lc-rs | aws-lc-fips | custom)
 
-  rtci-stream-driver ${RTCI.version}: an optional tokio (or other runtime) driver that owns the
-  engine's TCP sockets, or a whole peer connection's sockets (feature peer)
-
-  rtci-video ${RTCI.version}: the video pipeline beside the engine (frame assembly, playout
-  timing, key-frame requests, a send pipeline; every codec an opt-in feature)`;
+  Companion crates (${RTCI.version}):
+    rtci-stream-driver   tokio / smol / mio ShardPool / custom-runtime socket driver
+    rtci-sfu  rtci-whip  sans-I/O multi-room SFU & RFC 9725 WHIP/WHEP HTTP signalling
+    rtci-video  rtci-audio  rtci-capture   video/audio pipelines (NetEQ, codecs, capture)
+    rtci-simnet          deterministic virtual-time network simulator`;
 
 function CrateRow({ c }: { c: { name: string; version: string; description: string } }) {
   return (
@@ -77,12 +78,17 @@ export default function Crates() {
       <h2>The rtci workspace</h2>
       <p>
         The engine is the root crate,{" "}
-        <code>rtci</code>; each protocol is a crate of its own, usable alone and re-exported by{" "}
-        <code>rtci</code> (<code>rtci::ice</code>, <code>rtci::dtls</code>, ...).{" "}
-        <code>rtci-video</code>, published since 0.6.12, builds on <code>rtci</code>{" "}
-        instead (feature{" "}
-        <code>engine</code>, on by default) and is not re-exported. Each crate&apos;s README lists
-        the specifications it implements; its API page here renders that README.
+        <code>rtci</code>; each Tier-1 protocol is a crate of its own, usable alone and re-exported
+        by <code>rtci</code> (<code>rtci::ice</code>,{" "}
+        <code>rtci::dtls</code>, ...). Companion Tier-2 crates build on or alongside{" "}
+        <code>rtci</code> and are not re-exported: <code>rtci-video</code>, <code>rtci-audio</code>,
+        {" "}
+        <code>rtci-capture</code>, <code>rtci-sfu</code>, <code>rtci-whip</code>,{" "}
+        <code>rtci-simnet</code>, <code>rtci-c</code> and the reference driver{" "}
+        <code>rtci-stream-driver</code> (see{" "}
+        <a href="/docs/stability">Stability &amp; path to 1.0</a>{" "}
+        for crate tiers). Each crate&apos;s README lists the specifications it implements; its API
+        page here renders that README.
       </p>
       <div class="table-wrap">
         <table>
@@ -170,20 +176,16 @@ export default function Crates() {
             <code>{n}</code>
           </span>
         ))}
-        . <code>rtci-whip</code> (WHIP and WHEP over <code>http</code>{" "}
-        types) is not on the release list yet, and <code>rtci-sfu-example</code> is the SFU of{" "}
-        <a href="/docs/sfu">Building an SFU</a>; the others are example and interop crates (as are
-        the examples&apos; signalling helper, the fuzz crates and the benchmark).
+        . These are example and interop crates (such as <code>rtci-sfu-example</code> from{" "}
+        <a href="/docs/sfu">Building an SFU</a>, the examples&apos; signalling helper, the fuzz
+        crates and the benchmarks).
       </p>
       <Callout>
-        Versions move together inside the rtci workspace (every crate is {RTCI.version}). rtci-host
-        {" "}
-        {HOST.version} is built against rtci {crates.pins["rtci-host"].rtci.version}, and rtci-ffi
-        {" "}
-        {FFI.version} against rtci-host {crates.pins["rtci-ffi"]["rtci-host"]} and rtci{" "}
-        {crates.pins["rtci-ffi"].rtci.version} (their manifests and crates.io), so both pick up rtci
-        {" "}
-        {RTCI.version}.
+        Versions move together inside the rtci workspace (every published crate is{" "}
+        {RTCI.version}). rtci-host {HOST.version} is currently built against rtci{" "}
+        {crates.pins["rtci-host"].rtci.version}, and rtci-ffi {FFI.version} against rtci-host{" "}
+        {crates.pins["rtci-ffi"]["rtci-host"]} and rtci {crates.pins["rtci-ffi"].rtci.version}{" "}
+        (their manifests and crates.io).
       </Callout>
     </DocsShell>
   );

@@ -84,7 +84,7 @@ connects to `turn:...?transport=tcp` and `turns:` servers (names resolved throug
 `StreamCommand::Resolve`, Happy Eyeballs across the addresses) and closes the connections ICE no
 longer needs. `StreamEvent::Written` is the back-pressure signal. An application that never polls
 the stream interface gets no TCP candidate and nothing changes;
-`SettingEngineBuilder::with_tcp_candidate_gathering(false)` keeps the engine's TCP off.
+`IceSettings::with_tcp_candidate_gathering(false)` keeps the engine's TCP off.
 
 Poll the stream interface before adding the end of candidates: the end of gathering waits for the
 listeners only of an application that has served the interface.

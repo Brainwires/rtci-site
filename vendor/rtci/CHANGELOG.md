@@ -11,7 +11,11 @@ the released sections below stay byte for byte what their tags have
 definitions at the end of the file belong to the upstream entries under "Upstream changes
 merged"; the first definition of a label is the one that counts. -->
 
-[Unreleased]: https://github.com/Brainwires/rtci/compare/v0.6.13...HEAD
+[Unreleased]: https://github.com/Brainwires/rtci/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/Brainwires/rtci/compare/v0.8.3...v0.9.0
+[0.8.3]: https://github.com/Brainwires/rtci/compare/v0.8.0...v0.8.3
+[0.8.0]: https://github.com/Brainwires/rtci/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/Brainwires/rtci/compare/v0.6.13...v0.7.0
 [0.6.13]: https://github.com/Brainwires/rtci/compare/v0.6.12...v0.6.13
 [0.6.12]: https://github.com/Brainwires/rtci/compare/v0.6.11...v0.6.12
 [0.6.11]: https://github.com/Brainwires/rtci/compare/v0.6.10...v0.6.11
@@ -47,6 +51,302 @@ merged"; the first definition of a label is the one that counts. -->
 [0.21.1+brainwires.1]: https://github.com/Brainwires/rtci/releases/tag/v0.21.1+brainwires.1
 
 ## [Unreleased]
+
+## [0.9.0] - 2026-12-13
+
+Pre-1.0 API stabilisation release (`#110`, [docs/stability.md](docs/stability.md)), NSA CNSA 2.0 /
+FIPS 140-3 / FIPS 204 `ML-DSA-87` DTLS 1.3 authentication, and external SFU & native libwebrtc
+field interop (`#108`). See the full before/after upgrade guide in
+[docs/migration-0.9.md](docs/migration-0.9.md).
+
+### Breaking changes
+
+- **Workspace version bump (`0.9.0`):** Bumped all 26 published workspace crates to `0.9.0` for the
+  coordinated pre-1.0 breaking release (`#110`).
+- **Typed per-crate `#[non_exhaustive]` errors & removal of `Error::Other*` (`#110`):**
+  - Replaced `rtci_shared::error::Error` across `rtci`'s public API with top-level `rtci::Error`
+    and `rtci::Result<T>` (`src/error.rs`, re-exported at crate root), wrapping every subcrate
+    error via `#[from]` alongside typed PeerConnection / JSEP / W3C DOM-error variants.
+  - Added focused `#[non_exhaustive]` `pub enum Error` + `pub type Result<T>` with `thiserror` and
+    `#[source]` / `#[from]` chains in all 14 Tier-1 protocol crates (`rtci-sframe`, `rtci-rtp`,
+    `rtci-rtcp`, `rtci-sdp`, `rtci-mdns`, `rtci-stun`, `rtci-sctp`, `rtci-dtls`, `rtci-turn`,
+    `rtci-ice`, `rtci-datachannel`, `rtci-media`, `rtci-srtp`, `rtci-interceptor`), slimmed
+    `rtci-shared::Error` from 750 variants to 12 core wire/buffer/framing/time/I/O variants,
+    added `rtci-shared::stream::StreamError`, added `type Error` to `Marshal` / `Unmarshal`, and
+    updated `rtci-interceptor-derive` to emit `type Error = rtci_interceptor::Error`.
+  - Unified Tier-2 companion crate error enums (`rtci-stream-driver::SessionError` + new
+    `ShardError`, `rtci-sfu::Error`, `rtci-video`, `rtci-audio`, `rtci-capture`, `rtci-whip`) on
+    `#[non_exhaustive]` and `#[from] rtci::Error`.
+  - Eliminated all `Error::Other*` catch-all variants and call sites across the entire workspace
+    and added CI guard `scripts/check-no-other-errors.py`.
+- **`SettingEngineBuilder` grouped typed sub-configurations (`#110`):**
+  - Deleted the 3 previously `#[deprecated]` no-op methods (`with_include_loopback_candidate`,
+    `with_disable_media_engine_copy`, `with_receive_mtu`) and encapsulated the 6 legacy
+    raw-pub-field structs (`Timeout`, `DataChannel`, `MulticastDNS`, `Candidates`, `IceBehaviour`,
+    `ReplayProtection`).
+  - Grouped all 159 active settings into 9 `#[derive(Clone)]` sub-configuration structs
+    (`IceSettings`, `MdnsSettings`, `TurnSettings`, `DtlsSettings`, `SrtpSettings`,
+    `SctpSettings`, `SdpSettings`, `MediaSettings`, `CongestionSettings`), configured via
+    profile-preserving closure overlays (`.ice(|ice| ...)`, etc.) or wholesale `.with_<group>(...)`
+    setters, alongside 4 top-level `SettingEngineBuilder` methods (`with_behaviour_profile`,
+    `with_crypto_provider`, `with_wall_clock`, `with_document_origin`) and
+    `SettingEngine::builder()`.
+- **`#[non_exhaustive]` enum & struct sweep (`#110`):**
+  - Completed the workspace `#[non_exhaustive]` audit across all 26 published crates (**320**
+    `#[non_exhaustive]` `pub enum`s, **51** documented exhaustive exceptions in
+    [docs/semver.md](docs/semver.md)) and marked **95** evolving `pub struct`s `#[non_exhaustive]`
+    (all 19 W3C `RTCStats` structs, all 9 `RTCPeerConnectionEvent` payload structs, and extensible
+    options/config structs such as `RTCDataChannelInit`, `RTCRtpTransceiverInit`,
+    `RTCOfferOptions`, `RTCAnswerOptions`, `TurnTlsConfig`, and Tier-2 `*Config`/`*Stats` structs)
+    with ergonomic `Default` + `new()` / `with_*` constructors.
+- **Eliminated 0.x third-party leaks & sealed internal traits (`#110`):**
+  - Replaced re-exported `rcgen::CertificateParams` and `RTCCertificate::from_key_pair` with
+    crate-owned `RTCCertificateParams`.
+  - Added DER/PEM root-certificate builders (`with_root_cert_der`, `with_root_certs_pem`,
+    `with_webpki_roots`) as the primary `TurnTlsConfig` API (keeping `with_rustls_roots` /
+    `with_rustls_verifier` escape hatches and preserving `rtci_dtls::rustls_provider` as the
+    supported `rustls` interop surface).
+  - Replaced `socket2::SockRef<'_>` in `rtci-stream-driver::sockets` with `&impl AsFd` /
+    `&impl AsSocket`.
+  - Demoted `rtci_rtp::BytesMutExt` and `rtci_sctp::BytesSource` to `pub(crate)`, sealed
+    workspace-only traits (`CipherSuite`, `ReplayDetector`, `TypedAttribute`, `FromBytes`,
+    `ToByteBufferRef`), and marked `rtci_crypto` internal test hooks `#[doc(hidden)]`.
+- **`rtci-c` C ABI v1 hardening (`#110`):**
+  - Added `RTCI_ABI_VERSION` (`1`), `rtci_abi_version()`, `RTCI_ERR_PANIC = 8` (`catch_unwind`
+    panic safety on every `extern "C"` entry point), and forward-compatible `struct_size` +
+    `reserved[4]` fields on `RtciEvent`; regenerated `rtci-c/include/rtci.h`.
+
+### Added
+
+- **FIPS 140-3 mode (`crypto-aws-lc-fips`) & closed AWS-LC FIPS cipher boundary:**
+  - Added additive `crypto-aws-lc-fips` feature chain across `rtci-crypto`, `rtci-dtls` (`rustls/fips`,
+    `rcgen/fips`), `rtci-srtp`, `rtci-sframe`, `rtci-stun`, `rtci-ice`, `rtci-turn`, root `rtci`,
+    and `rtci-c`, with workspace floors bumped to `aws-lc-rs 1.20.0` and `rcgen 0.14.12`.
+  - Closed the FIPS module boundary in `rtci-crypto`: when `aws_lc_rs::try_fips_mode().is_ok()` is
+    active, `block_encrypt`, `new_stream_cipher`, `new_cbc`, `new_hmac`, and `AwsLcRsRandom::fill`
+    route through AWS-LC's FIPS 140-3 module instead of RustCrypto / `rand`.
+  - Exposed `rtci_crypto::providers::is_fips_mode()`, `AwsLcRsCrypto::is_fips_mode()`, and
+    `AwsLcRsCrypto::fips_self_test_passed()`.
+  - Added Linux `fips_aws_lc` CI job in `.github/workflows/cargo.yml` and scoped `aws-lc-fips-sys`
+    `OpenSSL` license exception in `deny.toml`.
+- **FIPS 204 `ML-DSA-87` (`0x0906`) DTLS 1.3 authentication & certificate generation:**
+  - Added `SignatureScheme::MlDsa87` and `PublicKeyEncoding::MlDsa87Raw` in `rtci-crypto` backed by
+    `aws-lc-rs 1.20.0`'s stabilized `PqdsaKeyPair` / `ML_DSA_87_SIGNING` / `ML_DSA_87` (zero new
+    runtime dependencies), plus `EcdsaP384Sha384` key generation on both built-in providers.
+  - Wired `0x0906` (`HashAlgorithm::MlDsa = 9`, non-colliding `SignatureAlgorithm::MlDsa87 = 0xfe`)
+    through all `rtci-dtls` handshake/extension codecs with RFC 9881 SPKI OID
+    `2.16.840.1.101.3.4.3.19` (`parameters.is_none()`) and DTLS 1.3-only enforcement.
+  - Added `RTCCertificate::generate(..., SignatureScheme::MlDsa87, ...)` (`rcgen::PKCS_ML_DSA_87`),
+    `sha-384` SDP fingerprint emission, PEM round-trip support, MTU-1200 fragmented PQ handshake
+    tests, and end-to-end `RTCPeerConnection` loopback (`tests/dtls_mldsa87_certificate_rtc2rtc.rs`).
+- **Strict NSA CNSA 2.0 compliance profile (`Cnsa20Policy`, `SettingEngineBuilder::with_cnsa_2_0`):**
+  - Locks DTLS 1.3 only, `SecP384r1MLKEM1024` (`0x11ED`) only, `TLS_AES_256_GCM_SHA384` only,
+    `SRTP_AEAD_AES_256_GCM` only, `ML-DSA-87` (strict) or `[ML-DSA-87, ECDSA-P384-SHA384]`
+    (transitional), `sha-384`-only SDP fingerprints, auto-generated `ML-DSA-87` certificates, and
+    TURN-over-TLS (`rtci_dtls::rustls_provider::cnsa_2_0_crypto_provider`), with strict downgrade
+    refusal verified in `tests/cnsa_2_0_compliance_rtc2rtc.rs`.
+- **Release CycloneDX SBOM & SLSA v1 provenance attestations:**
+  - Updated `.github/workflows/release.yml` with SHA-pinned `cargo-cyclonedx` (`rtci-sbom.cdx.json`),
+    deterministic source archive + `SHA256SUMS`, `actions/attest-build-provenance`, and
+    `actions/attest-sbom`.
+- **Native libwebrtc & External SFU Field Interop (`#108`):**
+  - Added native `libwebrtc` peer and external SFU interop suites (`mediasoup`, `Janus`, `LiveKit`)
+    under `scripts/test-env/peers/` and `scripts/test-env/interop/sfu-servers.spec.mjs`.
+
+### Documentation
+
+- Added [docs/cnsa-2.0.md](docs/cnsa-2.0.md) (CNSA 2.0 algorithm matrix, FIPS 140-3 boundary,
+  `ML-DSA-87` wire/fragmentation details, and downgrade-refusal guarantees).
+- Added [docs/security-audit-scope.md](docs/security-audit-scope.md) (ready-to-hand-off external
+  security audit scope for `#114`).
+- Added [docs/migration-0.9.md](docs/migration-0.9.md) covering every `0.8` → `0.9` breaking
+  change with before/after Rust and C examples.
+- Synced [docs/semver.md](docs/semver.md), [docs/stability.md](docs/stability.md),
+  [docs/key-erasure.md](docs/key-erasure.md), and [docs/behaviour-profiles.md](docs/behaviour-profiles.md)
+  to the `0.9.0` API surface.
+
+## [0.8.3] - 2026-12-12
+
+Non-breaking additive & bug-fix workspace release unifying all 26 published crates at `0.8.3` (following the targeted `rtci`/`rtci-dtls` `0.8.1` and `rtci-video` `0.8.1`–`0.8.2` point releases on crates.io).
+
+### Added
+
+- **NetEQ-class Audio Jitter Buffer (`rtci-audio::neteq`, `#104`):**
+  - Pure-Rust `#![forbid(unsafe_code)]`, sans-I/O, WASM-safe adaptive audio jitter buffer (`NetEq`, `PacketBuffer`, `DelayManager`, WSOLA `time_stretch`, RFC 3389 `ComfortNoiseGenerator`, `AudioDecoder` + `OpusNetEqDecoder` with in-band Opus FEC/PLC/DTX recovery, and all 16 W3C `AudioReceiverStatsUpdate` counters).
+  - Verified in real browser interop (Chromium, Firefox, WebKit) over 5% packet loss + 100 ms jitter (`docs/audio-neteq.md`).
+- **C11 / C++17 Sans-I/O FFI Bindings (`rtci-c`, `#112`):**
+  - Added publishable `rtci-c` crate (`cdylib`, `staticlib`, `rlib`) with opaque-handle C11 API (`rtci-c/include/rtci.h`), `cbindgen` drift gate (`scripts/check-c-header.sh`), CMake `rtci::rtci` package & `pkg-config` (`rtci.pc.in`), C11 & C++17 loopback examples, and real Chromium/Firefox/WebKit DataChannel interop (`c_browser_peer.c`).
+- **VP9 L3T3 SVC Encoder, `stream-file` & SFU/WHIP Interop (`rtci-video 0.8.3`, `rtci-whip`, `examples/sfu`, `#103`, `#107`):**
+  - Added `VpxSvcEncoder` L3T3 spatial/temporal SVC encoding in `rtci-video/src/codec/libvpx.rs`.
+  - Added `examples/stream-file`, `rtci-whip/examples/whip-client` (single + 3-layer simulcast), `POST /svc/{id}` in `examples/sfu`, and Chromium/Firefox/WebKit SFU/WHIP/SVC/video-pipeline interop cells.
+- **RFC 8867 Congestion Control Evaluation (`rtci-interceptor`, `#102`):**
+  - Added deterministic RFC 8867 §5.1–§5.8 virtual-time test suite (`rtci-interceptor/tests/rfc8867_scenarios.rs`) and real-network Chromium (libwebrtc GoogCC) vs `rtci` harness (`scripts/test-env/cc-eval/`, `.github/workflows/cc-eval.yml`), with measured head-to-head results published in `docs/congestion-control.md`.
+- **External Interop Peers (`libdatachannel v0.25.0`, GStreamer `1.24.2` `webrtcbin`, `#108`):**
+  - Added both peers under `scripts/test-env/peers/` (198 pass, 0 fail across all 5 non-browser peers in CI) and documented findings in `docs/interop.md`.
+- **Platform CI, Benchmarks & Stability Policy (`#100`, `#109`, `#110`):**
+  - Added `aarch64-unknown-linux-gnu` workspace test execution and `wasm32-wasip1` (`wasmtime`, 2,098 unit tests) to `.github/workflows/platforms.yml`.
+  - Published full 6-stack (`rtci`, `str0m`, `webrtc-rs`, `rustrtc`, `pion`, `libdatachannel`, 5 runs/cell) comparative benchmarks in `BENCHMARK.md` and `docs/performance.md`.
+  - Added `docs/stability.md` (SemVer, Tier 1/2/3 stability tiers, MSRV `1.89` policy, pre-1.0 checklist) and synced `docs/semver.md`.
+
+### Fixed
+
+- **`rtci-dtls` (`rustls 0.23.49` PQ compatibility):** Added `HybridKeyShareSelector` (`ClientConfig::kx_selector`) so TURN-over-TLS (`rustls_provider`) negotiates hybrid post-quantum key shares cleanly on `rustls 0.23.49`.
+- **TURN server Phase 3 (`examples/turn-server`, `rtci-turn`, `#117`):** Fixed TLS multi-record read loop, RFC 6062 `ConnectionBind` over TLS, per-direction `max-bps` TCP/TLS relay pacing, client backpressure abort + `client_closed`, outbound TCP relay-IP bind, and `DONT-FRAGMENT`; added soak tests (`rtci-turn/tests/server_soak.rs`) and browser TURN-UDP/TCP/TLS interop.
+- **Key erasure evidence (`aws-lc-rs 1.20.0` / `aws-lc-sys 0.48.0`):** Updated `scripts/check-provider-versions.py`, `docs/key-erasure.md`, and `rtci-srtp/tests/key_residue.rs` (`RTCI_EXPECT_PORTABLE_CRYPTO` guard for upstream `aws-lc-rs 1.20.0`'s HMAC-SHA1 heap-wipe improvement).
+
+### Fixed (`rtci-video` 0.8.2)
+
+- **Apple VideoToolbox (`videotoolbox`):**
+  - Removed `kVTVideoEncoderSpecification_EnableLowLatencyRateControl` (which forced Apple Silicon off
+    hardware encoding with `OSStatus -12900` onto a software path that dropped frames including
+    forced keyframes during bitrate changes) and removed the tight 1.25×
+    `kVTCompressionPropertyKey_DataRateLimits` cap.
+  - Added `VideoToolboxEncoder::encode_bgra_with_pts` so callers can pass explicit capture
+    timestamps (preserving Sans-I/O determinism while accurately pacing VideoToolbox's rate
+    controller across idle screen-capture intervals).
+  - Added non-contiguous `CMBlockBuffer` handling (`length_at_offset < total_len` fallback to
+    `CMBlockBufferCopyDataBytes`).
+
+### Added (`rtci-video` 0.8.1)
+
+- **Cross-Platform Hardware Video Codecs (`rtci-video`, zero C/SDK build via runtime `libloading`):**
+  - **Apple VideoToolbox (`videotoolbox`):** `VideoToolboxEncoder` & `VideoToolboxDecoder` for H.264
+    and HEVC on macOS (Apple Silicon & Intel Quick Sync), with native NV12 (`420v`) IOSurface pool,
+    direct zero-conversion `BGRA` input (`VideoToolboxInputFormat::Bgra`, `encode_bgra`), and live
+    `set_bitrate` / `set_rates`.
+  - **Windows Media Foundation (`mediafoundation`):** `MediaFoundationEncoder` &
+    `MediaFoundationDecoder` for H.264 and HEVC (`mfplat.dll` + `ole32.dll`), supporting async
+    hardware MFTs (Intel Quick Sync, AMD AMF, NVIDIA, Qualcomm) with automatic sync software MFT
+    fallback, `MF_MT_MINIMUM_DISPLAY_APERTURE` 1080p cropping, and live `set_bitrate`.
+  - **Linux VA-API (`vaapi`):** `VaApiEncoder` for H.264 Constrained Baseline on Intel (`iHD`/`i965`)
+    and AMD (`radeonsi`) via `libva.so.2` + `libva-drm.so.2` (`/dev/dri/renderD*`), preferring
+    low-power fixed-function `VAEntrypointEncSliceLP` with clean error fallback on headless hosts.
+  - **NVIDIA NVENC (`nvcodec`):** `NvEncEncoder` for H.264 and HEVC ultra-low-latency (`P1`, CBR,
+    zero B-frames) on 64-bit Linux and Windows via `libcuda.so.1`/`nvcuda.dll` and
+    `libnvidia-encode.so.1`/`nvEncodeAPI64.dll` with live `nvEncReconfigureEncoder` bitrate control.
+  - **Unified Hardware-First Factory (`codec::hw`):** Added `HwCodec`, `open_hardware_encoder`, and
+    `open_hardware_decoder` selecting the platform's hardware backends in priority order
+    (`VideoToolbox` on macOS, `MediaFoundation → NvCodec` on Windows, `NvCodec → VaApi` on Linux)
+    and returning a clean error when no GPU is present for seamless software fallback.
+
+## [0.8.0] - 2026-12-10
+
+Zero breaking changes relative to `0.7.0` (100% additive public API, verified by `cargo-semver-checks`).
+
+### Added
+
+- **SDP-less `DirectApi` (`rtci`):** `RTCPeerConnection::direct_api()` enables direct server-to-server
+  and SFU-to-SFU encrypted SRTP media and SCTP DataChannel links without SDP offer/answer
+  exchange (`declare_send_stream`, `declare_receive_stream`, `create_data_channel`,
+  `set_remote_ice_credentials`, `set_remote_dtls_fingerprint`, `start_direct`), while preserving
+  full ICE/DTLS/SRTP/SCTP security and zero overhead on the standard JSEP path.
+- **GCC Trendline Filter, L4S Prague ECN-CE & Chrome RTP Header Extensions (`rtci-interceptor`,
+  `rtci-rtp`, `rtci-sdp`, `rtci`):**
+  - Added libwebrtc-compatible OLS `TrendlineEstimator` (`DelayEstimator::Trendline`) and
+    `PragueEcnController` (`EcnReaction::L4sPrague`, RFC 9330/9331/9332) wired into `Gcc` and
+    enabled automatically in the `Chrome` behaviour profile without double-counting `Ecn::Ce` as
+    packet loss.
+  - Added RFC/Chrome RTP header extensions: `VideoContentTypeExtension`, `VideoTimingExtension`,
+    and `ColorSpaceExtension` (SDR + HDR two-byte RFC 8285), plus `rtci-sdp` `extmap` URI
+    constants.
+- **Publishable `rtci-whip` crate with RFC 9725 ICE restart & DataChannel support:** Promoted
+  `rtci-whip` to a published crates.io crate with RFC 9725 §4.3.3 ICE restart (`PatchKind::Restart`,
+  `ETag` rotation, `412` stale-trickle rejection) and DataChannel WHIP/WHEP examples/tests.
+- **`ShardPool` shared-port `UfragMux` & publishable `rtci-sfu` crate:**
+  - Added `ShardHandle::bind_shared_socket` and `add_peer_on_shared_socket` (optional
+    `SO_REUSEPORT` + `UfragMux`) to `rtci-stream-driver` for single-port multi-core `mio` reactors.
+  - Published `rtci-sfu` (`#![forbid(unsafe_code)]`): sans-I/O multi-room/multi-publisher
+    `RoomManager`, unified simulcast RID + SVC `SvcLayerRouter`, RTP + VP8/VP9 PictureID/TL0PICIDX
+    + AOM Dependency Descriptor `DdRewriter`, RFC 6464 `ActiveSpeakerDetector`, priority-weighted
+    multi-track GCC `BweAllocator`, `DirectApi` cross-node SFU cascading, and optional `whip`,
+    `driver`, and `shard` adapters.
+- **`PeerSession` façade & publishable `rtci-simnet` crate:**
+  - Added `rtci_stream_driver::session::{PeerSession, PeerSessionHandle, SessionEvent}` composing
+    `PeerDriver` + `PerfectNegotiation` with zero new dependencies.
+  - Published `rtci-simnet` (`#![forbid(unsafe_code)]`): deterministic virtual-time network
+    simulator modeling NATs (EIM/ADM/Symmetric), firewalls, Gilbert-Elliott burst loss,
+    time-varying bandwidth schedules, AQM with L4S ECN-CE marking, interface roaming, and optional
+    `mock-runtime` `rtci-stream-driver::runtime::Runtime` integration.
+- **Publishable `rtci-audio` & `rtci-capture` crates:**
+  - Published `rtci-audio` (`#![forbid(unsafe_code)]`): pure-Rust sans-I/O PCM frames, sample-rate
+    resampling, full-duplex `AudioDuplex`/`PlayoutBuffer`, adaptive `AudioJitterBuffer`, G.711
+    PCMU/PCMA, RFC 4733 DTMF, RFC 6464 audio-level/VAD, echo self-test, plus opt-in `opus`
+    (`opus-rs`), `aec3` (`sonora` WebRTC AEC3/NS/AGC2), `audio-io` (`cpal`/`rtrb`), and `engine`
+    features.
+  - Published `rtci-capture`: pure-Rust `VideoFrame`/`I420Frame`/`PatternSource`/`SyntheticScreen`
+    defaults plus opt-in `convert` (`yuv`/`zune-jpeg`), `scale` (`fast_image_resize` SIMD
+    `CropRect`/`Scaler`), `camera` (`nokhwa`), and `screen` (macOS ScreenCaptureKit video +
+    desktop audio, Linux X11 + Wayland PipeWire/GNOME Mutter, Windows WGC/DXGI) features.
+- **`rtci-video` Phases 3–5 completions:** Added `SimulcastRateAllocator`, `SvcRateAllocator`,
+  `DependencyDescriptorWriter`, `VideoLayersAllocation` emission, `EncoderBitrateAdjuster`,
+  `CadenceAdapter`, `QualityScaler`, `OveruseFrameDetector`, `FramePool`, `I420Buffer::resize`,
+  `StreamSynchronization` A/V lip-sync, opt-in `av1-encode` (`rav1e`-only) feature, `H264Encoder`
+  / `H264Decoder::with_api` constructors, and opt-in runtime-probed hardware codec backends
+  (`videotoolbox`, `vaapi`, `nvcodec`, `mediafoundation`).
+- **Production-hardened `rtci-turn` server & `examples/turn-server`:** Added RFC 8656 dual-stack
+  IPv4/IPv6 allocations (`AdditionalAddressFamily`, `AddressErrorCode`, per-family refresh),
+  opt-in RFC 6062 TCP relay (`CONNECT`, `ConnectionAttempt`, `CONNECTION_BIND`), strict `REALM`
+  enforcement, pending allocation expiry, RFC 8489 SHA-256 `PASSWORD-ALGORITHMS` + `USERHASH` +
+  nonce security feature cookies, `DONT-FRAGMENT` + ICMP relaying, and TLS (`:5349`, BCP 195 +
+  post-quantum hybrid) + TCP relay splicing in `examples/turn-server`.
+- **Showcase examples:** Added `examples/sframe-e2ee`, `examples/file-transfer`,
+  `examples/direct-cascade`, `examples/shard-pool-server`, `examples/svc-av1-sfu`, and
+  `examples/video-frame-browser`.
+
+## [0.7.0] - 2026-12-09
+
+### Breaking changes
+
+- `rtci`: `MediaStreamTrackId` (`rtci::media_stream::MediaStreamTrackId`) is now an `Arc<str>`
+  newtype struct instead of a `String` type alias, avoiding per-packet track-ID heap allocations
+  on RTP/RTCP hot paths. It implements `Deref<Target = str>`, `AsRef<str>`, `Borrow<str>`,
+  `Display`, `From<String>`, `From<&str>`, `From<Arc<str>>`, `From<MediaStreamTrackId> for String`,
+  `PartialEq<str>`, `PartialEq<&str>`, `PartialEq<String>`, `Serialize`, and `Deserialize`.
+- `rtci`: `REMOTE_BITRATE_LIMIT_SLOT`, `RemoteBitrateLimit`, and `RemoteBitrateLimitInterceptor`
+  moved into `rtci-interceptor` (`rtci_interceptor::remote_bitrate_limit`) so the concrete
+  default interceptor chain and `RTCPeerConnection` share one type; they remain re-exported at
+  `rtci::peer_connection::configuration::remote_bitrate_limit`.
+- `rtci-rtp`: `Header::extensions` changed from `Vec<Extension>` to an inline 24-byte TLV
+  `Extensions` container (`len`, `is_empty`, `iter`, `clear`, `push`, `retain`, `From<Vec<Extension>>`,
+  `IntoIterator`) for zero-allocation RTP header unmarshaling and marshaling.
+- `rtci-sctp`: `Packet::chunks` changed from `Vec<Box<dyn Chunk>>` to `PacketChunks` (inline
+  0–2 concrete `PacketChunk` storage).
+
+### Added
+
+- `rtci-interceptor`: concrete 18-stage `DefaultMediaChain` (`MediaSession`, `LazyDefaultChain`),
+  wire-level RTCP/CCFB fast paths (`rtcp_wire`), plus `PerRtpSession::lazy`,
+  `PerRtpSession::lazy_for_sessions`, `PerRtpSession::with_idle_until_called`,
+  `Registry::with_lazy`, `Registry::with_per_rtp_session_lazy`,
+  `CongestionControlHandle::with_initial`, `CongestionControlBuilder::build_with_existing_handle`,
+  and `RtcpSessionBuilder::build_per_rtp_session_lazy`.
+- `rtci-ice`: `IceAddressPolicy::with_blocked_peer_reflexive_ports` for zero-dispatch port
+  filtering on inbound datagrams.
+- `rtci-stream-driver`: single-threaded `mio` reactor (`shard::{ShardPool, ShardHandle, ShardContext, ShardHandler, PreboundSocket}`, behind opt-in feature `shard`) with inline small-shard timer scanning and bounded heap compaction, SACK piggybacking, parallel peer startup, and batched UDP I/O (`udp_batch::{RecvSlab, BatchIoState, recv_batch, send_batch, enable_udp_gro}` with Linux `recvmmsg` / `sendmmsg`, zero-cmsg `recvfrom`, `IP_TOS` cmsg, and optional UDP GRO / GSO). `PeerDriver::read_loop` also adopts `RecvSlab` to eliminate per-datagram receive copies and heap allocations.
+- Same-job interleaved A/B benchmark harness (`benchmarks/compare/ab.sh`, `benchmarks/compare/ab.py`,
+  `.github/workflows/ab.yml`) comparing a base git revision (default `v0.6.13`) against `HEAD`
+  alongside pinned reference stacks (`str0m`, `webrtc-rs`), benchmark tracker (`BENCHMARK.md`),
+  tightened per-packet allocation budget tests (`tests/alloc_budget.rs`), and demangled
+  heap-site attribution (`benchmarks/compare/profile.sh --heap`, `benchmarks/compare/heap_sites.py`).
+
+### Changed
+
+- Idle peer-connection footprint (~76% reduction: `~299 KiB` → `~71.5 KiB/peer` at 100 pairs) and setup latency (~73% faster: `4.16 ms` → `1.13 ms` p50, `2.09 ms` p99 with DTLS 1.3 + hybrid post-quantum `X25519MLKEM768`, 5-run A/B run `48407346509`):
+  - `rtci-dtls`: boxed `DTLSConn` state behind `Box<DTLSConnInner>`, moved `application_protocol` out of `Conn13Cold` into 16-byte inline `Alpn`, released the DTLS 1.3 handshake transcript/config/buffers upon establishment and server `Conn13::hs` when `handshake_keys_deadline` expires, added `verified_hybrid_key_exchange` fast path, geometric idle-shrunk `send_slab`, cached `Endpoint::next_timeout()`, and `idle_shrunk_level` guarding.
+  - `rtci-sctp`: lazily boxed `ReassemblyQueueCore`, `HeldResetData`, `StreamTableInner`, `ReconfigState`, `AssociationCold`, `RecoveryIndices`, and `PendingQueueCold` (skipping allocation on default weight `256`); inline-1 `SmallStreamSet` / `SmallHashStreamSet` / `HeadSet` / `Runs`; compact sequential `RecentTsns`; and geometric idle-shrunk `send_slab`.
+  - `rtci-interceptor` & `rtci`: deferred constructing the 18 default media interceptors until first media activity, cached default `MediaEngine` codecs/extensions via CoW `Arc<Vec<_>>`, evicted cached parsed SDP ASTs on stable idle connections, boxed `EngineStreamsInner` / `DtlsTransportCold` / `pending_{local,remote}_description`, stored `DtlsAlpn` inline, avoided allocating `Box<SrtpActiveState>` on DataChannel-only peers, boxed `Agent::mdns` lazily, and shrank empty pipeline queues when idle.
+- Media, DataChannel, ICE, and RTCP hot paths (`rtci`, `rtci-dtls`, `rtci-srtp`, `rtci-sctp`, `rtci-ice`, `rtci-rtp`, `rtci-interceptor`):
+  - `rtci`: direct single-transport Demuxer→ICE→SRTP/DTLS→SCTP→DC read path, fused single-transport SRTP→ICE→Demuxer media write path, direct STUN-only ICE write tail, direct `poll_timeout` / `poll_event` / `read_pass_due` / `event_pass_due` / `write_pass_due` fast paths, `MediaHotCache`, O(1) `selected_pair_version`, and sorted-`Vec` `DataChannelRegistry`.
+  - `rtci-dtls`: in-place DTLS 1.3 record sealing into a coalesced `BytesMut` slab and in-place record opening without per-record `Vec` allocations.
+  - `rtci-srtp`: zero-alloc wire RTP header parsing, in-place RTP/RTCP and Cryptex protection/unprotection, and single-lookup SSRC state access.
+  - `rtci-sctp`: `PacketChunk`/`PacketChunks`, zero-copy `Chunks::into_payload`, inline-1 `Packetized::One`/`Runs`/`HeadSet`/`SmallStreamSet`/`SmallHashStreamSet`, sequential `RecentTsns`, single-lookup `reindex_stream_with`, `TimerTable::active_mask`, and fixed `ReassemblyQueue::max_held_tsn` `.skip(1)` fast path.
+  - `rtci-ice`: zero-`Box`/zero-`Vec`/zero-`String` STUN consent check & response builders, cached `cached_selected_media_path`, and zero-dispatch `without_bad_port_sources` policy.
+  - `rtci-interceptor`: concrete `DefaultMediaChain` with direct TWCC/CCFB/TargetBitrate delivery, lock-free `CircuitBreaker` & `CongestionControl` atomics, `RtcpSession` `IntervalContext` & O(1) `next_member_timeout`, inline primary SSRC slot in `FirstTransmissions`, and ring buffers in TWCC/RFC 8888/RTPFB.
+- Removed the stale `SCTP/part-candidate-messages/idata-*` entry from `benches/accepted-regressions.toml` (0 accepted regressions remain).
+- The key-erasure evidence (`docs/key-erasure.md`, "Inside the providers") cites `ml-kem`
+  0.3.7 and `module-lattice` 0.2.6, re-read from 0.3.4 / 0.2.4: the decapsulation key's
+  erasure is unchanged and the new NTT code allocates no secret on the heap
+  (`scripts/check-provider-versions.py` now expects those versions).
 
 ## [0.6.13] - 2026-12-08
 

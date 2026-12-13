@@ -53,14 +53,19 @@ example implements glare-free renegotiation with rollback at the application lev
 **Answers list the offered formats only** (since 0.3.0): without codec preferences, an answer lists
 the offered formats this endpoint supports, in the offer's order, as libwebrtc (Chrome, WebKit)
 answers (RFC 9429 section 5.3.1 says both "MUST be added" and "MAY include" for the other formats).
-`SettingEngineBuilder::with_answer_offered_formats_only(false)`, or the `StrictRfc` profile, also
-lists the other registered formats after them.
+`SettingEngine::builder().sdp(|s| s.with_answer_offered_formats_only(false))`, or the `StrictRfc`
+profile, also lists the other registered formats after them.
 
 **Bundle-only sections and browsers.** With the default profile, an initial offer's bundle-only
 m= sections are written in the RFC 9143 / RFC 9429 form, which Chromium, WebKit and Firefox refuse:
 no browser accepts an rtci offer under `max-bundle` with more than one m= section. Use the `Chrome`
-profile, or `SettingEngineBuilder::with_bundle_only_sections_in_browser_form(true)` alone, or
-`balanced` with one section of each type. Offers from browsers, and answers, are not affected.
+profile, or `SettingEngine::builder().sdp(|s| s.with_bundle_only_sections_in_browser_form(true))`
+alone, or `balanced` with one section of each type. Offers from browsers, and answers, are not
+affected.
+
+**SDP-less `DirectApi`.** For server-to-server or SFU-to-SFU links where both sides exchange ICE
+credentials, DTLS fingerprints, and stream declarations out of band,
+`RTCPeerConnection::direct_api()` establishes full ICE/DTLS/SRTP/SCTP links with no SDP exchange.
 
 ## Watch the states
 
@@ -82,8 +87,8 @@ documents each.
 
 Two ways, which stage the same restart:
 
-- `RTCOfferOptions { ice_restart: true, .. }` restarts ICE in the one offer `create_offer` is
-  called with;
+- `RTCOfferOptions::default().with_ice_restart(true)` restarts ICE in the one offer `create_offer`
+  is called with;
 - `restart_ice()` (W3C `restartIce`) marks the restart until an offer carries it and fires
   negotiation-needed.
 

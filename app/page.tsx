@@ -39,9 +39,9 @@ const COVERS: { title: string; body: string }[] = [
       "NAT traversal with STUN and TURN, trickle ICE and ICE restart, ICE over TCP (active, passive, simultaneous-open) and mDNS candidates. TURN over UDP, TCP, TLS and DTLS is run by the engine; rtci-stun and rtci-turn also have sans-I/O STUN and TURN servers.",
   },
   {
-    title: "DTLS and SRTP",
+    title: "DTLS, SRTP and SFrame",
     body:
-      "DTLS 1.2 and 1.3 with DTLS-SRTP key export; SRTP and SRTCP with AES-GCM and Cryptex. Cryptography goes through a pluggable provider: ring or aws-lc-rs built in, or your own.",
+      "DTLS 1.2 and 1.3 with hybrid post-quantum key exchange (X25519MLKEM768, SecP384r1MLKEM1024), FIPS 204 ML-DSA-87 authentication, CNSA 2.0 / FIPS 140-3 mode, SRTP/SRTCP with AES-GCM and Cryptex, and RFC 9605 SFrame E2EE. Cryptography goes through a pluggable provider: ring or aws-lc-rs built in, or your own.",
   },
   {
     title: "SCTP data channels",
@@ -54,13 +54,14 @@ const COVERS: { title: string; body: string }[] = [
       "Audio and video RTP transport, a frame-level API (encoded frames in and out), simulcast (RID-based, both ways), SVC, RTX, FlexFEC and ULPFEC, and the RTCP session. Encoding, decoding, capture and playout are the application's.",
   },
   {
-    title: "JSEP and SDP",
-    body: "Offer/answer negotiation with Unified Plan SDP, BUNDLE, renegotiation and rollback.",
+    title: "JSEP, SDP and DirectApi",
+    body:
+      "Offer/answer negotiation with Unified Plan SDP, BUNDLE, renegotiation and rollback, plus SDP-less DirectApi for encrypted server-to-server and SFU-to-SFU links.",
   },
   {
     title: "Interceptors",
     body:
-      "A composable RTP/RTCP pipeline: NACK, TWCC and RFC 8888 feedback, GCC bandwidth estimation with a pacer, the RTP circuit breaker and key-frame requests by default.",
+      "A composable RTP/RTCP pipeline: NACK, TWCC and RFC 8888 feedback, GCC bandwidth estimation (with OLS Trendline, LossBasedBweV2 and L4S Prague ECN-CE) with a pacer, the RTP circuit breaker and key-frame requests by default.",
   },
   {
     title: "Statistics",
@@ -76,6 +77,18 @@ const COVERS: { title: string; body: string }[] = [
 
 const byName = Object.fromEntries(crates.rtci.map((c) => [c.name, c]));
 
+const COMPANION_CRATES = new Set([
+  "rtci",
+  "rtci-stream-driver",
+  "rtci-video",
+  "rtci-audio",
+  "rtci-capture",
+  "rtci-sfu",
+  "rtci-whip",
+  "rtci-simnet",
+  "rtci-c",
+]);
+
 const FAMILY = [
   {
     name: "rtci",
@@ -83,9 +96,8 @@ const FAMILY = [
     role: "The engine",
     body: byName.rtci.description,
     extra: `and ${
-      crates.rtci.filter((c) => !["rtci", "rtci-stream-driver", "rtci-video"].includes(c.name))
-        .length
-    } protocol crates (rtci-ice, rtci-dtls, rtci-sctp, ...), each usable alone and re-exported by rtci, the reference driver rtci-stream-driver and the video pipeline rtci-video.`,
+      crates.rtci.filter((c) => !COMPANION_CRATES.has(c.name)).length
+    } protocol crates (rtci-ice, rtci-dtls, rtci-sctp, rtci-sframe, ...), each usable alone, plus 8 companion crates (rtci-stream-driver, rtci-sfu, rtci-whip, rtci-video, rtci-audio, rtci-capture, rtci-simnet, rtci-c) — ${crates.rtci.length} published crates total.`,
     repo: RTCI.repo,
   },
   {
@@ -248,9 +260,10 @@ export default function Landing() {
           <div class="feature">
             <h3>Interop gate</h3>
             <p>
-              Browser and independent-peer cells (Chromium, Firefox, WebKit, Pion, str0m, aiortc)
-              run in the test environment; the gate fails the run unless every cell is a pass or a
-              cited n/a (a known engine gap may stand as a marked expected failure).
+              Browser, independent-peer and external SFU cells (Chromium, Firefox, WebKit, Pion,
+              str0m, aiortc, libdatachannel, GStreamer webrtcbin, native libwebrtc, mediasoup,
+              Janus, LiveKit) run in the test environment; the gate fails the run unless every cell
+              is a pass or a cited n/a.
             </p>
           </div>
         </div>

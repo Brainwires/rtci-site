@@ -1,6 +1,6 @@
 // The changelogs, split into one page per release. rtci's CHANGELOG.md has a `## [version] -
-// date` heading per release; rtci-host's and rtci-ffi's keep their released versions as `###`
-// headings under `## [Unreleased]`, so only those (and not their unreleased notes) are taken.
+// date` heading per release; rtci-host's and rtci-ffi's use the same Keep a Changelog format
+// (ignoring `## [Unreleased]`), with a fallback for older `### <version>` entries.
 
 import { readVendored } from "./markdown.ts";
 import type { RepoKey } from "./site.ts";
@@ -31,9 +31,20 @@ export async function rtciReleases(): Promise<Release[]> {
   return out;
 }
 
-/** The `### <version>` sections of a sibling's changelog (its released versions). */
+/** The released sections (`## [<version>] - <date>` or legacy `### <version>`) of a sibling's changelog. */
 async function siblingReleases(repo: RepoKey, name: string): Promise<Release> {
   const src = await readVendored(repo, "CHANGELOG.md");
+  const h2 = src.split(/^## /m).slice(1).filter((s) => {
+    const head = s.slice(0, s.indexOf("\n")).trim();
+    return /^\[?\d+\.\d+\.\d+\]?/.test(head);
+  });
+  if (h2.length) {
+    const versions = h2.map((s) =>
+      /^\[?(\d+\.\d+\.\d+)\]?/.exec(s.slice(0, s.indexOf("\n")).trim())![1]
+    );
+    const body = h2.map((s) => "## " + s.trim()).join("\n\n");
+    return { slug: name, repo, title: `${name} ${versions.join(", ")}`, body };
+  }
   const sections = src.split(/^### /m).slice(1);
   const isVersion = (s: string) => /^\d+\.\d+\.\d+$/.test(s.slice(0, s.indexOf("\n")).trim());
   const versions = sections.filter(isVersion).map((s) => s.slice(0, s.indexOf("\n")).trim());

@@ -46,7 +46,8 @@ setting. Between two instances of this engine the limit is the peer's `a=max-mes
 send larger messages to browsers, as browsers themselves do:
 
 ```rust
-SettingEngineBuilder::new().with_sctp_message_size_limit_without_interleaving(false)
+SettingEngine::builder()
+    .sctp(|s| s.with_message_size_limit_without_interleaving(false))
 ```
 
 _From [FORK.md, "Read this first"](https://github.com/Brainwires/rtci/blob/{{rtci.tag}}/FORK.md) at {{rtci.tag}}._

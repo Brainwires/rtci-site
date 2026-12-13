@@ -4,7 +4,7 @@
       "name": "rtci",
       "repo": "rtci",
       "dir": "",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "A sans-I/O WebRTC implementation: peer connections with ICE, DTLS-SRTP, SCTP data channels, RTP/RTCP and JSEP negotiation",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -94,6 +94,22 @@
           ]
         },
         {
+          "name": "crypto-aws-lc-fips",
+          "enables": [
+            "crypto-aws-lc-rs",
+            "crypto/crypto-aws-lc-fips",
+            "dtls/crypto-aws-lc-fips",
+            "rustls/fips",
+            "rcgen/fips",
+            "ice/crypto-aws-lc-fips",
+            "stun/crypto-aws-lc-fips",
+            "srtp/crypto-aws-lc-fips",
+            "turn/crypto-aws-lc-fips",
+            "sframe/crypto-aws-lc-fips"
+          ],
+          "comment": "FIPS 140-3 mode backed by AWS-LC's validated FIPS module (`aws-lc-fips-sys`). Additive on top of `crypto-aws-lc-rs`: routes all DTLS, SRTP, SFrame, ICE, STUN, and TURN cryptographic primitives through the FIPS 140-3 module boundary (docs/cnsa-2.0.md). Requires cmake, go, and perl on Linux/macOS to build `aws-lc-fips-sys`."
+        },
+        {
           "name": "tracing",
           "enables": [
             "dep:tracing"
@@ -116,10 +132,178 @@
       "readme": "README.md"
     },
     {
+      "name": "rtci-audio",
+      "repo": "rtci",
+      "dir": "rtci-audio",
+      "version": "0.9.0",
+      "description": "Sans-I/O WebRTC audio pipeline on rtci: PCM frames, resampling, full-duplex AEC3/NS/AGC, jitter buffer, G.711, RFC 4733 DTMF, RFC 6464 VAD, pure-Rust Opus, and opt-in OS audio I/O",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [],
+      "features": [
+        {
+          "name": "engine",
+          "enables": [
+            "dep:rtci",
+            "dep:bytes"
+          ],
+          "comment": "Glue connecting `AudioFrame` / `AudioJitterBuffer` directly to `rtci` senders/receivers."
+        },
+        {
+          "name": "opus",
+          "enables": [
+            "dep:opus-rs"
+          ],
+          "comment": "Pure-Rust Opus encode and decode (`opus-rs`)."
+        },
+        {
+          "name": "aec3",
+          "enables": [
+            "dep:sonora",
+            "dep:log"
+          ],
+          "comment": "Pure-Rust WebRTC Audio Processing Module (AEC3, NS, AGC2 via `sonora`)."
+        },
+        {
+          "name": "audio-io",
+          "enables": [
+            "dep:cpal",
+            "dep:rtrb"
+          ],
+          "comment": "Microphone capture and speaker playback via `cpal` + lock-free `rtrb` ring buffer."
+        }
+      ],
+      "docsRs": {
+        "features": [
+          "engine",
+          "opus",
+          "aec3"
+        ]
+      },
+      "procMacro": false,
+      "libRs": "rtci-audio/src/lib.rs",
+      "readme": "rtci-audio/README.md"
+    },
+    {
+      "name": "rtci-c",
+      "repo": "rtci",
+      "dir": "rtci-c",
+      "version": "0.9.0",
+      "description": "C11 and C++ FFI bindings for the rtci sans-I/O WebRTC engine",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [
+        "crypto-ring"
+      ],
+      "features": [
+        {
+          "name": "crypto-ring",
+          "enables": [
+            "rtci/crypto-ring"
+          ]
+        },
+        {
+          "name": "crypto-aws-lc-rs",
+          "enables": [
+            "rtci/crypto-aws-lc-rs"
+          ]
+        },
+        {
+          "name": "crypto-aws-lc-fips",
+          "enables": [
+            "crypto-aws-lc-rs",
+            "rtci/crypto-aws-lc-fips"
+          ]
+        }
+      ],
+      "docsRs": {},
+      "procMacro": false,
+      "libRs": "rtci-c/src/lib.rs",
+      "readme": "rtci-c/README.md"
+    },
+    {
+      "name": "rtci-capture",
+      "repo": "rtci",
+      "dir": "rtci-capture",
+      "version": "0.9.0",
+      "description": "Device-independent video and screen capture for rtci: synthetic test patterns, I420/BGRA/NV12/YUYV/MJPEG pixel conversion, SIMD crop/zoom scaling, camera capture, and cross-platform screen capture",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [
+        "synthetic"
+      ],
+      "features": [
+        {
+          "name": "synthetic",
+          "enables": [],
+          "comment": "Synthetic moving test-pattern video source and deterministic test screen."
+        },
+        {
+          "name": "convert",
+          "enables": [
+            "dep:yuv",
+            "dep:zune-jpeg"
+          ],
+          "comment": "Pure-Rust pixel-format conversion (NV12 / YUYV / RGB / BGRA / RGBA / MJPEG <-> I420)."
+        },
+        {
+          "name": "scale",
+          "enables": [
+            "dep:fast_image_resize"
+          ],
+          "comment": "Pure-Rust SIMD BGRA crop and resize scaling (`fast_image_resize`)."
+        },
+        {
+          "name": "camera",
+          "enables": [
+            "dep:nokhwa",
+            "dep:log",
+            "convert"
+          ],
+          "comment": "Camera capture (`nokhwa`: AVFoundation, Media Foundation, V4L2)."
+        },
+        {
+          "name": "screen",
+          "enables": [
+            "dep:log",
+            "dep:objc2",
+            "dep:objc2-foundation",
+            "dep:objc2-screen-capture-kit",
+            "dep:objc2-core-media",
+            "dep:objc2-core-audio-types",
+            "dep:objc2-core-video",
+            "dep:dispatch2",
+            "dep:block2",
+            "dep:x11rb",
+            "dep:ashpd",
+            "dep:pipewire",
+            "dep:libspa",
+            "dep:tokio",
+            "dep:zbus",
+            "dep:futures-util"
+          ],
+          "comment": "OS screen capture: macOS ScreenCaptureKit (video + desktop audio), Linux X11 + GNOME Mutter + Wayland Portal/PipeWire."
+        }
+      ],
+      "docsRs": {
+        "features": [
+          "synthetic",
+          "convert",
+          "scale"
+        ]
+      },
+      "procMacro": false,
+      "libRs": "rtci-capture/src/lib.rs",
+      "readme": "rtci-capture/README.md"
+    },
+    {
       "name": "rtci-crypto",
       "repo": "rtci",
       "dir": "rtci-crypto",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "Provider-neutral cryptography interface of a sans-I/O WebRTC stack, with ring and aws-lc-rs providers",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -151,6 +335,14 @@
             "dep:md-5",
             "dep:sha1"
           ]
+        },
+        {
+          "name": "crypto-aws-lc-fips",
+          "enables": [
+            "crypto-aws-lc-rs",
+            "aws-lc-rs/fips"
+          ],
+          "comment": "FIPS 140-3 mode backed by AWS-LC's validated FIPS module (`aws-lc-fips-sys`). Additive on top of `crypto-aws-lc-rs`: routes AES block/CTR/CBC, HMAC-SHA1, and CSPRNG calls through AWS-LC instead of RustCrypto fallbacks."
         },
         {
           "name": "test-support",
@@ -207,7 +399,7 @@
       "name": "rtci-datachannel",
       "repo": "rtci",
       "dir": "rtci-datachannel",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "WebRTC data channels and the Data Channel Establishment Protocol (RFC 8831, RFC 8832), sans-I/O",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -225,7 +417,7 @@
       "name": "rtci-dtls",
       "repo": "rtci",
       "dir": "rtci-dtls",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "Sans-I/O DTLS 1.2 and 1.3 (RFC 6347, RFC 9147) with DTLS-SRTP key export, for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -253,6 +445,15 @@
           ]
         },
         {
+          "name": "crypto-aws-lc-fips",
+          "enables": [
+            "crypto-aws-lc-rs",
+            "crypto/crypto-aws-lc-fips",
+            "rustls/fips",
+            "rcgen/fips"
+          ]
+        },
+        {
           "name": "pem",
           "enables": [],
           "comment": "Kept by the Brainwires fork as a no-op: PEM support is now always built (upstream removed the feature name, which would break dependents that still enable it)."
@@ -273,7 +474,7 @@
       "name": "rtci-ice",
       "repo": "rtci",
       "dir": "rtci-ice",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "Sans-I/O ICE agent (RFC 8445) with trickle ICE, ICE-TCP and consent freshness, for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -295,6 +496,14 @@
             "crypto/crypto-aws-lc-rs",
             "stun/crypto-aws-lc-rs"
           ]
+        },
+        {
+          "name": "crypto-aws-lc-fips",
+          "enables": [
+            "crypto-aws-lc-rs",
+            "crypto/crypto-aws-lc-fips",
+            "stun/crypto-aws-lc-fips"
+          ]
         }
       ],
       "docsRs": {
@@ -311,7 +520,7 @@
       "name": "rtci-interceptor",
       "repo": "rtci",
       "dir": "rtci-interceptor",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "Sans-I/O RTP/RTCP interceptor pipeline for WebRTC: RTCP reports, NACK, TWCC, congestion control, pacing, FEC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -329,7 +538,7 @@
       "name": "rtci-interceptor-derive",
       "repo": "rtci",
       "dir": "rtci-interceptor-derive",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "Derive and attribute macros for the interceptor traits of a sans-I/O WebRTC stack",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -347,7 +556,7 @@
       "name": "rtci-media",
       "repo": "rtci",
       "dir": "rtci-media",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "Media samples and container readers and writers (IVF, Ogg Opus, H.264 / H.265 Annex B) for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -365,7 +574,7 @@
       "name": "rtci-mdns",
       "repo": "rtci",
       "dir": "rtci-mdns",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "Sans-I/O mDNS (RFC 6762) querier and responder, as used for WebRTC mDNS ICE candidates",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -383,7 +592,7 @@
       "name": "rtci-rtcp",
       "repo": "rtci",
       "dir": "rtci-rtcp",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "RTCP packet parsing and serialization (RFC 3550, RFC 4585, RFC 5104, RFC 3611, RFC 8888) for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -401,7 +610,7 @@
       "name": "rtci-rtp",
       "repo": "rtci",
       "dir": "rtci-rtp",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "RTP packets, header extensions (RFC 3550, RFC 8285) and codec payload formats for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -419,7 +628,7 @@
       "name": "rtci-sctp",
       "repo": "rtci",
       "dir": "rtci-sctp",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "Sans-I/O SCTP (RFC 9260) with partial reliability and stream reconfiguration, for WebRTC data channels",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -443,7 +652,7 @@
       "name": "rtci-sdp",
       "repo": "rtci",
       "dir": "rtci-sdp",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "SDP parsing and serialization (RFC 8866) with the attributes WebRTC negotiation uses",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -461,7 +670,7 @@
       "name": "rtci-sframe",
       "repo": "rtci",
       "dir": "rtci-sframe",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "Sans-I/O SFrame (RFC 9605) end-to-end media encryption",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -481,6 +690,13 @@
           "enables": [
             "crypto/crypto-aws-lc-rs"
           ]
+        },
+        {
+          "name": "crypto-aws-lc-fips",
+          "enables": [
+            "crypto-aws-lc-rs",
+            "crypto/crypto-aws-lc-fips"
+          ]
         }
       ],
       "docsRs": {
@@ -494,10 +710,65 @@
       "readme": "rtci-sframe/README.md"
     },
     {
+      "name": "rtci-sfu",
+      "repo": "rtci",
+      "dir": "rtci-sfu",
+      "version": "0.9.0",
+      "description": "Sans-I/O Selective Forwarding Unit (SFU) on rtci: multi-room/multi-publisher routing, simulcast/SVC layer switching, VP8/VP9/AV1-DD rewriting, active speaker, BWE allocation, and DirectApi cross-node cascading",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [
+        "whip"
+      ],
+      "features": [
+        {
+          "name": "whip",
+          "enables": [
+            "dep:rtci-whip",
+            "dep:http",
+            "dep:rtci-stream-driver"
+          ],
+          "comment": "Framework-free WHIP/WHEP HTTP adapter (`http::SfuHttp`) and SDP-fragment trickle helpers."
+        },
+        {
+          "name": "driver",
+          "enables": [
+            "dep:rtci-stream-driver",
+            "rtci-stream-driver/peer"
+          ],
+          "comment": "Runtime-agnostic UDP driver (`driver::SfuDriver`) over `rtci-stream-driver::runtime::Runtime`."
+        },
+        {
+          "name": "shard",
+          "enables": [
+            "dep:rtci-stream-driver",
+            "rtci-stream-driver/shard"
+          ],
+          "comment": "Multi-core `ShardPool` shared-socket (`UfragMux`) SFU host (`shard::ShardSfuHost`)."
+        },
+        {
+          "name": "virtual-time",
+          "enables": [
+            "whip",
+            "driver",
+            "rtci-stream-driver/runtime-mock"
+          ],
+          "comment": "Virtual-time test support (`MockRuntime`): off by default so `rtci/deterministic` does not unify."
+        }
+      ],
+      "docsRs": {
+        "allFeatures": true
+      },
+      "procMacro": false,
+      "libRs": "rtci-sfu/src/lib.rs",
+      "readme": "rtci-sfu/README.md"
+    },
+    {
       "name": "rtci-shared",
       "repo": "rtci",
       "dir": "rtci-shared",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "Shared types of a sans-I/O WebRTC stack: marshalling traits, transport context, replay detection, the stream transport interface",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -534,10 +805,38 @@
       "readme": "rtci-shared/README.md"
     },
     {
+      "name": "rtci-simnet",
+      "repo": "rtci",
+      "dir": "rtci-simnet",
+      "version": "0.9.0",
+      "description": "Deterministic virtual-time network simulator for WebRTC: NATs, firewalls, Gilbert-Elliott burst loss, L4S ECN-CE AQM, bandwidth schedules, and mid-call interface roaming",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [],
+      "features": [
+        {
+          "name": "mock-runtime",
+          "enables": [
+            "dep:rtci-stream-driver"
+          ],
+          "comment": "Wires the simulator onto `rtci-stream-driver`'s virtual-time `MockRuntime` (`SimNet`, `SimHost`, `run`, `run_seeded`). Opt-in so default workspace builds never unify `rtci/deterministic`."
+        }
+      ],
+      "docsRs": {
+        "features": [
+          "mock-runtime"
+        ]
+      },
+      "procMacro": false,
+      "libRs": "rtci-simnet/src/lib.rs",
+      "readme": "rtci-simnet/README.md"
+    },
+    {
       "name": "rtci-srtp",
       "repo": "rtci",
       "dir": "rtci-srtp",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "Sans-I/O SRTP and SRTCP (RFC 3711, RFC 7714 AES-GCM, RFC 9335 Cryptex) for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -556,6 +855,13 @@
           "name": "crypto-aws-lc-rs",
           "enables": [
             "crypto/crypto-aws-lc-rs"
+          ]
+        },
+        {
+          "name": "crypto-aws-lc-fips",
+          "enables": [
+            "crypto-aws-lc-rs",
+            "crypto/crypto-aws-lc-fips"
           ]
         },
         {
@@ -586,7 +892,7 @@
       "name": "rtci-stun",
       "repo": "rtci",
       "dir": "rtci-stun",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "STUN messages, attributes, a sans-I/O client and a Binding server (RFC 8489), for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -608,6 +914,13 @@
           ]
         },
         {
+          "name": "crypto-aws-lc-fips",
+          "enables": [
+            "crypto-aws-lc-rs",
+            "crypto/crypto-aws-lc-fips"
+          ]
+        },
+        {
           "name": "bench",
           "enables": []
         }
@@ -626,7 +939,7 @@
       "name": "rtci-turn",
       "repo": "rtci",
       "dir": "rtci-turn",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "Sans-I/O TURN client (RFC 8656, RFC 6062 TCP allocations) and server for WebRTC",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -656,6 +969,14 @@
           ]
         },
         {
+          "name": "crypto-aws-lc-fips",
+          "enables": [
+            "crypto-aws-lc-rs",
+            "crypto/crypto-aws-lc-fips",
+            "stun/crypto-aws-lc-fips"
+          ]
+        },
+        {
           "name": "metrics",
           "enables": [],
           "comment": "A no-op kept for compatibility: no code is gated by it (removing the name would break dependents that enable it)."
@@ -676,7 +997,7 @@
       "name": "rtci-video",
       "repo": "rtci",
       "dir": "rtci-video",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "Sans-I/O video pipeline for RTC: frame assembly, frame reference finding, a jitter buffer with playout timing, key-frame requests and the W3C video statistics",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -701,10 +1022,17 @@
           "comment": "VP8 decode and encode in pure Rust (`vp8-decoder` / `vp8-encoder`, pinned to an exact version). Opt-in until the owner decides on the supply chain of these crates (weeks old, one publisher): docs/video-pipeline.md 4.7 has the facts and the recommendation."
         },
         {
+          "name": "av1-encode",
+          "enables": [
+            "dep:rav1e"
+          ],
+          "comment": "Pure-Rust AV1 encode only (`rav1e`, no `rav1d` decoder)."
+        },
+        {
           "name": "av1",
           "enables": [
+            "av1-encode",
             "dep:rav1d",
-            "dep:rav1e",
             "dep:libc"
           ],
           "comment": "AV1 decode (`rav1d`) and encode (`rav1e`) in pure Rust, without their assembly (which needs NASM). WARNING: with rav1d 1.1.0 a malformed AV1 frame from the peer aborts the whole process (a panic inside rav1d's C API, which no caller can catch; memorysafety/rav1d issue 1497, fixed on its main branch, not released). Enable it only for senders you trust, or decode in a separate process. rav1d 1.1.0 also leaks about 50 to 100 bytes a frame (rav1d issue 1522). rav1e is not real time without assembly. docs/video-pipeline.md 4.6, 4.8."
@@ -735,6 +1063,31 @@
             "dep:openh264"
           ],
           "comment": "H.264 decode and encode with Cisco's OpenH264 BINARY only, loaded from a path the application gives, accepted only if its SHA-256 is one Cisco published. Never built from source here. The patent licence comes with Cisco's binary under Cisco's conditions, which the application must meet (codec::openh264 and docs/video-pipeline.md 4.1)."
+        },
+        {
+          "name": "videotoolbox",
+          "enables": [
+            "dep:libloading"
+          ],
+          "comment": "Opt-in hardware acceleration backends loaded dynamically at runtime via `libloading` (zero proprietary SDK headers or C toolchain required at build time)."
+        },
+        {
+          "name": "vaapi",
+          "enables": [
+            "dep:libloading"
+          ]
+        },
+        {
+          "name": "nvcodec",
+          "enables": [
+            "dep:libloading"
+          ]
+        },
+        {
+          "name": "mediafoundation",
+          "enables": [
+            "dep:libloading"
+          ]
         }
       ],
       "docsRs": {
@@ -745,7 +1098,11 @@
           "isolation",
           "libvpx",
           "dav1d",
-          "openh264"
+          "openh264",
+          "videotoolbox",
+          "vaapi",
+          "nvcodec",
+          "mediafoundation"
         ]
       },
       "procMacro": false,
@@ -753,10 +1110,28 @@
       "readme": "rtci-video/README.md"
     },
     {
+      "name": "rtci-whip",
+      "repo": "rtci",
+      "dir": "rtci-whip",
+      "version": "0.9.0",
+      "description": "WHIP (RFC 9725) and WHEP (draft-ietf-wish-whep) for any HTTP stack: offer/answer over HTTP, trickle ICE and ICE restarts in application/trickle-ice-sdpfrag (RFC 8840), entity-tags, ICE server Link headers and bearer tokens, as pure functions over http::Request / http::Response",
+      "rustVersion": "1.89",
+      "edition": "2024",
+      "license": "MIT OR Apache-2.0",
+      "defaultFeatures": [],
+      "features": [],
+      "docsRs": {
+        "allFeatures": true
+      },
+      "procMacro": false,
+      "libRs": "rtci-whip/src/lib.rs",
+      "readme": "rtci-whip/README.md"
+    },
+    {
       "name": "rtci-stream-driver",
       "repo": "rtci",
       "dir": "examples/stream-driver",
-      "version": "0.6.13",
+      "version": "0.9.0",
       "description": "A socket driver for a sans-I/O WebRTC engine (ICE-TCP, TURN over TCP and TLS, whole peer connections) on an async runtime of your choice",
       "rustVersion": "1.89",
       "edition": "2024",
@@ -796,6 +1171,14 @@
           ]
         },
         {
+          "name": "shard",
+          "enables": [
+            "peer",
+            "dep:mio"
+          ],
+          "comment": "`shard`: single-threaded mio reactor (`Shard` / `ShardPool`) with `recvmmsg` / `sendmmsg`, optional Linux UDP GRO/GSO, and reusable `BytesMut` receive slabs. Opt-in so `--no-default-features --features peer` keeps zero async/reactor dependencies."
+        },
+        {
           "name": "runtime-mock",
           "enables": [
             "dep:async-task",
@@ -815,15 +1198,17 @@
   ],
   "rtciUnpublished": [
     "rtci-video-interop",
-    "rtci-whip",
     "rtci-custom-runtime-example",
-    "rtci-sfu-example"
+    "rtci-sfu-example",
+    "rtci-shard-pool-server-example",
+    "rtci-svc-av1-sfu-example",
+    "rtci-video-frame-browser-example"
   ],
   "host": {
     "name": "rtci-host",
     "repo": "rtci-host",
     "dir": "crates/rtci-host",
-    "version": "0.4.0",
+    "version": "0.6.0",
     "description": "The host I/O around the sans-I/O rtci WebRTC engine: sockets, timers, STUN/TURN clients, ICE-TCP, mDNS and media, behind a permission gate and a socket factory",
     "edition": "2024",
     "license": "MIT OR Apache-2.0",
@@ -838,7 +1223,7 @@
     "name": "rtci-ffi",
     "repo": "rtci-ffi",
     "dir": "",
-    "version": "0.3.2",
+    "version": "0.5.0",
     "description": "rtci-host as a dynamic library for JavaScript runtimes that load WebRTC through FFI (dodo-bindgen)",
     "edition": "2024",
     "license": "MIT OR Apache-2.0",
@@ -852,7 +1237,7 @@
   "pins": {
     "rtci-host": {
       "rtci": {
-        "version": "0.6",
+        "version": "0.8",
         "default-features": false,
         "features": [
           "crypto-aws-lc-rs"
@@ -861,13 +1246,13 @@
     },
     "rtci-ffi": {
       "rtci": {
-        "version": "0.6",
+        "version": "0.8",
         "default-features": false,
         "features": [
           "crypto-aws-lc-rs"
         ]
       },
-      "rtci-host": "0.4"
+      "rtci-host": "0.6"
     }
   }
 }

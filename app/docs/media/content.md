@@ -90,9 +90,17 @@ and `save-to-disk-*` examples use.
 
 ## Not in the engine
 
-Encoding, decoding, capture and playout. Beside the engine, the video pipeline
-[`rtci-video`](/docs/api/rtci-video) (on crates.io since 0.6.12) has frame assembly, frame
-reference finding, a jitter buffer with playout timing, key-frame requests, the W3C video
-statistics and a send pipeline, with decoders and encoders behind traits and every codec an opt-in
-feature (pure-Rust VP8 and AV1; libvpx, libdav1d and OpenH264 loaded at run time; see
-[its features](/docs/install#rtci-video)).
+Encoding, decoding, capture and playout stay outside the core `rtci` transport crate. Beside the
+engine, three opt-in companion crates cover native media pipelines:
+
+- [`rtci-video`](/docs/api/rtci-video) has frame assembly, frame reference finding, a jitter buffer
+  with playout timing, key-frame requests, W3C video statistics, simulcast/SVC rate allocation, and
+  a send pipeline, with decoders and encoders behind traits and every codec an opt-in feature
+  (pure-Rust VP8 and AV1; libvpx, libdav1d, OpenH264, and hardware codecs VideoToolbox, VA-API,
+  NVCodec and MediaFoundation loaded dynamically at run time; see
+  [its features](/docs/install#rtci-video)).
+- [`rtci-audio`](/docs/api/rtci-audio) provides a pure-Rust sans-I/O audio pipeline: PCM frames,
+  resampling, full-duplex AEC3/NS/AGC, NetEQ-class adaptive jitter buffer (`rtci_audio::neteq`),
+  G.711, DTMF, RFC 6464 VAD, opt-in pure-Rust Opus and OS audio I/O.
+- [`rtci-capture`](/docs/api/rtci-capture) provides synthetic test patterns, pure-Rust pixel
+  conversion, SIMD crop/zoom scaling, camera capture and cross-platform screen capture.
