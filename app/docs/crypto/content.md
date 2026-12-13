@@ -60,25 +60,26 @@ default MTU. A server takes the first of the client's groups that it has a share
 hybrids, X25519MLKEM768 first, are offered by TURN over DTLS and by TURN over TLS (the engine's
 rustls providers).
 
-Two settings change this, on `SettingEngineBuilder` for a peer connection and on
-`dtls::config::ConfigBuilder` for `rtci-dtls` used on its own:
+Two settings change this, on `DtlsSettings` (via `SettingEngine::builder().dtls(|d| ...)`) for a
+peer connection and on `dtls::config::ConfigBuilder` for `rtci-dtls` used on its own:
 
-- `with_prefer_post_quantum_1024(true)` puts SecP384r1MLKEM1024 first with its key share (1665
-  bytes) and keeps X25519MLKEM768's share second, so a peer with either hybrid answers without a
-  HelloRetryRequest. The ClientHello becomes three datagrams instead of two. It changes what this
-  side offers as the client, not what it picks as the server. It also covers TURN over DTLS and
-  TURN over TLS; for rustls used on its own, `dtls::rustls_provider::ring_crypto_provider_prefer_post_quantum_1024`
-  and `aws_lc_rs_crypto_provider_prefer_post_quantum_1024` are the same setting.
-- `with_require_post_quantum_key_exchange(true)` (since 0.6.9, off by default) makes a hybrid the
+- `DtlsSettings::with_prefer_post_quantum_1024(true)` puts SecP384r1MLKEM1024 first with its key
+  share (1665 bytes) and keeps X25519MLKEM768's share second, so a peer with either hybrid answers
+  without a HelloRetryRequest. The ClientHello becomes three datagrams instead of two. It changes
+  what this side offers as the client, not what it picks as the server. It also covers TURN over
+  DTLS and TURN over TLS; for rustls used on its own,
+  `dtls::rustls_provider::ring_crypto_provider_prefer_post_quantum_1024` and
+  `aws_lc_rs_crypto_provider_prefer_post_quantum_1024` are the same setting.
+- `DtlsSettings::with_require_post_quantum_key_exchange(true)` (off by default) makes a hybrid the
   only key exchange accepted. This side then speaks DTLS 1.3 only and offers X25519MLKEM768 and
   SecP384r1MLKEM1024 alone, with a key share for each, in the order `with_prefer_post_quantum_1024`
   gives them. As the server it refuses a client that offers neither with `insufficient_security`
   (RFC 8446 section 6.2); as the client it refuses a ServerHello that selects anything else
   (`illegal_parameter`) or DTLS 1.2 (`protocol_version`), and the transport goes to `Failed`. A
   configuration that cannot offer the hybrids (a provider without ML-KEM, `rtci-dtls`'s
-  `with_post_quantum_key_share(false)`, versions that do not reach DTLS 1.3) does not build. It covers the
-  peer connection's DTLS and TURN over DTLS, and since 0.6.10 TURN over TLS and `stuns:` (rustls):
-  the client offers TLS 1.3 alone with the two hybrids alone (no classical key share) and fails a
+  `with_post_quantum_key_share(false)`, versions that do not reach DTLS 1.3) does not build. It
+  covers the peer connection's DTLS, TURN over DTLS, and TURN over TLS / `stuns:` (rustls): the
+  client offers TLS 1.3 alone with the two hybrids alone (no classical key share) and fails a
   handshake with a server that has neither, so such a TURN server is not used. For rustls used on
   its own, `dtls::rustls_provider::require_post_quantum_key_exchange(provider)` retains a
   provider's key exchange groups to the hybrids (`is_post_quantum_hybrid` tells them apart). It is
@@ -86,17 +87,28 @@ Two settings change this, on `SettingEngineBuilder` for a peer connection and on
   error or a downgrade would otherwise take silently. Among the browsers below that is Chromium
   and Firefox; a call to WebKit, which offers no hybrid for WebRTC, fails with it on.
 
-With browsers, measured in the 0.6.11 release gate's interop run (Playwright 1.64.1 on Linux;
-the group is rtci's `tlsGroup`): Chromium 156 and Firefox 157 negotiate DTLS 1.3 with
-X25519MLKEM768 with rtci in both DTLS roles, so such a call is keyed by the hybrid. WebKit 27.2
-negotiates DTLS 1.3 with a classical group (secp256r1 when it offers, x25519 when rtci does): it
-offers no hybrid for WebRTC. The interop matrix records the group per browser build on every run
-([Interoperability](/docs/interop#browsers-dtls-version-and-key-exchange-group)). Authentication is
-classical (ECDSA certificates) in every case.
+With browsers, measured in the release gate's interop run (Playwright 1.64.1 on Linux; the group is
+rtci's `tlsGroup`): Chromium 156 and Firefox 157 negotiate DTLS 1.3 with X25519MLKEM768 with rtci
+in both DTLS roles, so such a call is keyed by the hybrid. WebKit 27.2 negotiates DTLS 1.3 with a
+classical group (secp256r1 when it offers, x25519 when rtci does): it offers no hybrid for WebRTC.
+The interop matrix records the group per browser build on every run
+([Interoperability](/docs/interop#browsers-dtls-version-and-key-exchange-group)). Browser
+authentication is classical (ECDSA certificates) in every case.
 
-What is not post-quantum: DTLS 1.2's key exchange (an ECDHE curve; since 0.6.9 a DTLS 1.2 client
-refuses a ServerKeyExchange over a curve it did not offer), and signatures and certificates in
-either version (self-signed certificates are ECDSA P-256, as WebRTC requires).
+## Post-quantum authentication, CNSA 2.0 and FIPS 140-3
+
+Between `rtci` peers built with `crypto-aws-lc-rs` or `crypto-aws-lc-fips` (FIPS 140-3 mode,
+routing all cryptographic primitives through AWS-LC's validated FIPS module), `rtci` {{rtci.version}}
+adds FIPS 204 **`ML-DSA-87`** (`0x0906`) DTLS 1.3 authentication and certificate generation
+(`RTCCertificate::generate(..., SignatureScheme::MlDsa87, ...)`), and the strict NSA CNSA 2.0
+policy via `SettingEngineBuilder::with_cnsa_2_0(Cnsa20Policy::strict())` (or
+`Cnsa20Policy::transitional()`), locking DTLS 1.3, `SecP384r1MLKEM1024`,
+`TLS_AES_256_GCM_SHA384`, `SRTP_AEAD_AES_256_GCM`, `sha-384` SDP fingerprints, and TURN-over-TLS.
+See [CNSA 2.0, FIPS 140-3 & ML-DSA-87](/docs/cnsa-2-0).
+
+What stays classical by default: DTLS 1.2's key exchange (an ECDHE curve; a DTLS 1.2 client refuses
+a ServerKeyExchange over a curve it did not offer), and default self-signed certificates (ECDSA
+P-256, for WebRTC browser compatibility).
 
 The group a transport negotiated is in the statistics as `tlsGroup`, read with
 `RTCStatsReport::tls_group(transport_id)` ([Statistics](/docs/statistics#key-exchange-group)).

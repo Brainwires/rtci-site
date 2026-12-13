@@ -6,6 +6,28 @@ All notable changes to `rtci-ffi` are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10
+
+Built on `rtci-host` 0.6 / `rtci` 0.8.0 (`aws-lc-rs` crypto backend). Picks up
+`rtci` 0.8.0's additive capabilities (SDP-less `DirectApi`, GCC Trendline
+estimator, L4S Prague ECN controller, Chrome RTP header extensions, hardened
+TURN/WHIP support) with zero breaking changes and zero performance regressions
+vs `rtci` 0.7.0 (20/20 A/B benchmark PASS, `capacity-compare` `RULE HOLDS`).
+No call or event of the ABI changed; `buildId()` is now `rtci-ffi/0.5.0`.
+
+## [0.4.0] - 2026-12-10
+
+Built on `rtci-host` 0.5 / `rtci` 0.7.0 (`aws-lc-rs` crypto backend). Picks up
+`rtci` 0.6.10 through 0.7.0: `with_require_post_quantum_key_exchange` on TURN
+over TLS and `stuns:`, 5 MiB default SCTP receive window, in-place DTLS 1.3 /
+SRTP / SRTCP / Cryptex hot paths, inline RTP extensions and SCTP chunks,
+concrete 18-stage default media chain, direct single-transport routing,
+~76% lower idle memory per peer connection (~71.5 KiB vs ~299 KiB), ~73% faster
+connection setup (1.13 ms p50 with DTLS 1.3 + X25519MLKEM768), and 2.7x–3.6x
+higher data-channel throughput (20/20 A/B metrics improved vs v0.6.13, 0
+regressions). No call or event of the ABI changed; `buildId()` is now
+`rtci-ffi/0.4.0`.
+
 ## [0.3.2] - 2026-12-07
 
 Built on `rtci` 0.6.9 (`rtci-host` stays 0.4). Security: DTLS handshake

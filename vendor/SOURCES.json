@@ -3,24 +3,31 @@
   "repos": {
     "rtci": {
       "repo": "https://github.com/Brainwires/rtci",
-      "tag": "v0.6.13",
-      "commit": "32c6bfb27c7c8d165b44a9e4a57722f9946e4e51",
+      "tag": "v0.9.0",
+      "commit": "a28972d0053a0e4c2d3834aac021a45fbb14d483",
       "files": [
         "README.md",
         "CHANGELOG.md",
         "docs/behaviour-profiles.md",
+        "docs/cnsa-2.0.md",
         "docs/conformance.md",
         "docs/conformance-status.md",
         "docs/congestion-control.md",
         "docs/interop.md",
         "docs/media.md",
+        "docs/migration-0.9.md",
         "docs/observability.md",
+        "docs/performance.md",
         "docs/sfu.md",
+        "docs/stability.md",
         "docs/turn-server.md",
         "docs/conformance/audit/COUNTS.md",
         "docs/conformance/audit/OPEN-MUST.md",
         "docs/conformance/audit/RULES.md",
         "examples/stream-driver-loopback/stream-driver-loopback.rs",
+        "rtci-audio/README.md",
+        "rtci-c/README.md",
+        "rtci-capture/README.md",
         "rtci-crypto/README.md",
         "rtci-datachannel/README.md",
         "rtci-dtls/README.md",
@@ -34,18 +41,21 @@
         "rtci-sctp/README.md",
         "rtci-sdp/README.md",
         "rtci-sframe/README.md",
+        "rtci-sfu/README.md",
         "rtci-shared/README.md",
+        "rtci-simnet/README.md",
         "rtci-srtp/README.md",
         "rtci-stun/README.md",
         "rtci-turn/README.md",
         "rtci-video/README.md",
+        "rtci-whip/README.md",
         "examples/stream-driver/README.md"
       ]
     },
     "rtci-host": {
       "repo": "https://github.com/Brainwires/rtci-host",
-      "tag": "v0.4.0",
-      "commit": "f5316687aae39ed96cb5ad1fd3e2d6cddca1769d",
+      "tag": "v0.6.0",
+      "commit": "c0f57bdfc656515048f74f5887590e697580aeda",
       "files": [
         "crates/rtci-host/README.md",
         "CHANGELOG.md"
@@ -53,8 +63,8 @@
     },
     "rtci-ffi": {
       "repo": "https://github.com/Brainwires/rtci-ffi",
-      "tag": "v0.3.2",
-      "commit": "e192b78bb0f7190288de6d0d84c95d178a786762",
+      "tag": "v0.5.0",
+      "commit": "9431f04d0322fba1019c86b77f2d559ba6fbae81",
       "files": [
         "README.md",
         "CHANGELOG.md"

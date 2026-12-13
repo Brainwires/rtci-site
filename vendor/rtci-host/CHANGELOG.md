@@ -7,12 +7,44 @@ may break).
 
 ## [Unreleased]
 
-### 0.4.0
+## [0.6.0] - 2026-12-10
 
 A 0.x minor bump because rtci's types are in this crate's API
 (`Peer::create_data_channel` takes rtci's `RTCDataChannelInit`).
 
-#### Security
+### Changed
+
+- Built on `rtci` 0.8 (`rtci = "0.8"`). Zero breaking changes from `rtci` 0.7 —
+  no `rtci-host` code or public API changed.
+- Picks up `rtci` 0.8's additive capabilities: SDP-less `DirectApi`, GCC
+  Trendline estimator, L4S Prague ECN controller, Chrome RTP header extensions
+  (`playout-delay`, `video-content-type`, `color-space`, `video-timing`),
+  and RFC 9725 WHIP/WHEP / production-hardened TURN support.
+
+## [0.5.0] - 2026-12-10
+
+A 0.x minor bump because rtci's types are in this crate's API
+(`Peer::create_data_channel` takes rtci's `RTCDataChannelInit`).
+
+### Changed
+
+- Built on `rtci` 0.7 (`rtci = "0.7"`). Updated for `rtci` 0.7's two breaking
+  type changes that touch this crate: `MediaStreamTrackId` is now an `Arc<str>`
+  newtype rather than a `String` alias, and `rtci_rtp::Header::extensions` is
+  now the inline `Extensions` container rather than `Vec<Extension>`. No public
+  API of `rtci-host` changed.
+- Inherits `rtci` 0.7's idle-memory and packet-path work directly (~76% lower
+  idle per-peer memory footprint, ~73% faster DTLS 1.3 + hybrid post-quantum
+  `X25519MLKEM768` setup, deferred default media interceptor chain construction
+  until first media activity, and in-place / zero-allocation DTLS, SRTP, SCTP,
+  ICE, and RTCP hot paths).
+
+## [0.4.0] - 2026-12-01
+
+A 0.x minor bump because rtci's types are in this crate's API
+(`Peer::create_data_channel` takes rtci's `RTCDataChannelInit`).
+
+### Security
 
 - `rtci` 0.6 carries security fixes that 0.5 does not: SCTP paths whose cost a
   peer could make grow with the association's state (out-of-order fragments,
@@ -22,7 +54,7 @@ A 0.x minor bump because rtci's types are in this crate's API
   success response no longer keeps a path alive. rtci-host 0.3 requires
   `rtci` ^0.5 and cannot receive them; upgrade to 0.4.
 
-#### Changed
+### Changed
 
 - Built on `rtci` 0.6 (`rtci = "0.6"`). No rtci-host code changed: rtci 0.6's
   breaking changes are all in `rtci-stream-driver`, which this crate doesn't
@@ -37,9 +69,9 @@ A 0.x minor bump because rtci's types are in this crate's API
   configuration. The rtci 0.6.0 release notes list each default with the
   setting that restores the 0.5 form.
 
-### 0.3.0
+## [0.3.0] - 2026-11-30
 
-#### Security
+### Security
 
 - `rtci` 0.5 carries security fixes that 0.4.1 does not: SCTP FORWARD TSN
   hardening; an ICE restart into the "relay" policy no longer keeps using a host
@@ -47,7 +79,7 @@ A 0.x minor bump because rtci's types are in this crate's API
   a DTLS 1.3 0-RTT to DTLS 1.2 downgrade is refused. rtci-host 0.2 pins
   `rtci` ^0.4 and cannot receive them; upgrade to 0.3.
 
-#### Changed
+### Changed
 
 - Built on `rtci` 0.5 (`rtci = "0.5"`). No rtci-host code changed: rtci 0.5's
   two breaking API changes (the `RTCCertificate` struct's new `origin` field,
@@ -61,14 +93,14 @@ A 0.x minor bump because rtci's types are in this crate's API
 - `rtci-ffi` (the foreign-function library over rtci-host) now lives in its own
   repository, https://github.com/Brainwires/rtci-ffi, with its own changelog.
 
-### 0.2.0
+## [0.2.0] - 2026-11-29
 
 Tested with `rtci` 0.4 (was 0.3). A 0.x minor bump because rtci's types are
 in this crate's API (`Peer::create_data_channel` takes rtci's
 `RTCDataChannelInit`); no API of this crate is removed or changed, and
 `JsEvent` has no new variant.
 
-#### Changed (rtci 0.4)
+### Changed (rtci 0.4)
 
 - Built on `rtci` 0.4. Of its behaviour changes, these reach a connection
   of this crate, and are kept (each is what browsers do, or what W3C and the
@@ -116,7 +148,7 @@ in this crate's API (`Peer::create_data_channel` takes rtci's
 - `with_ice_failed_without_end_of_candidates(true)` stays (see "End of
   candidates" in the README).
 
-#### Added
+### Added
 
 - A send the socket refuses for its size (`EMSGSIZE`, Windows's
   `WSAEMSGSIZE`) is reported to the engine with rtci 0.4's
@@ -138,7 +170,7 @@ in this crate's API (`Peer::create_data_channel` takes rtci's
   expansion or the path changes, the packetizer is made again on the same
   sequence numbers and timestamps.
 
-#### Fixed
+### Fixed
 
 - A gathering phase under the relay-only ICE transport policy (the first
   one, or the ICE restart a `setConfiguration({ iceTransportPolicy:
@@ -152,11 +184,11 @@ in this crate's API (`Peer::create_data_channel` takes rtci's
   consent: the side that restarted, with no candidate, fails at once, and
   the peer as its RFC 8863 PAC timer runs out.
 
-### 0.1.0
+## [0.1.0] - 2026-11-29
 
 First release, tested with `rtci` 0.3.
 
-#### Added
+### Added
 
 - The engine host extracted from the Denext-Deno fork's `ext/webrtc`
   (branch `train/denext34`): `Peer`, `Network`, `IceTransport`, the media
@@ -220,7 +252,7 @@ First release, tested with `rtci` 0.3.
   after opening the library. Data channels only; media, encoded transforms
   and transfer throw `NotSupportedError`.
 
-#### Changed (breaking for code written against the first extraction)
+### Changed (breaking for code written against the first extraction)
 
 - `Peer::set_remote_description` and `Peer::add_ice_candidate` return
   `Result<u32>`, an operation id, in place of `Result<()>`. They are
@@ -244,7 +276,7 @@ First release, tested with `rtci` 0.3.
 - `JsEvent` has a new variant (`OpDone`), so an exhaustive `match` on it needs
   an arm.
 
-#### Changed (rtci 0.3)
+### Changed (rtci 0.3)
 
 - Built on `rtci` 0.3 (was 0.2). No API of this crate changes for it.
 - ICE is `failed` only once no candidate is to come (rtci 0.3, W3C

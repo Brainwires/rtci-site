@@ -13,6 +13,7 @@ export const NAV: { group: string; items: { slug: string; label: string }[] }[] 
       { slug: "install", label: "Install & download" },
       { slug: "getting-started", label: "Getting started" },
       { slug: "crates", label: "The crate family" },
+      { slug: "migration-0-9", label: "Migrating to 0.9" },
     ],
   },
   {
@@ -43,6 +44,9 @@ export const NAV: { group: string; items: { slug: string; label: string }[] }[] 
       { slug: "turn-server", label: "TURN server" },
       { slug: "sfu", label: "Building an SFU" },
       { slug: "goog-cc", label: "Congestion control vs GoogCC" },
+      { slug: "cnsa-2-0", label: "CNSA 2.0 & FIPS 140-3" },
+      { slug: "performance", label: "Performance & benchmarks" },
+      { slug: "stability", label: "Stability & path to 1.0" },
       { slug: "changelog", label: "Changelog" },
     ],
   },

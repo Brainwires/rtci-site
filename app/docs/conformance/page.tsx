@@ -214,8 +214,10 @@ export default async function Conformance() {
 
       <h2>The interop gate</h2>
       <p>
-        The browser cells (Chromium, Firefox, WebKit) and the independent-peer cells (Pion, str0m,
-        aiortc) run in the test environment; <code>interop/gate.mjs</code>{" "}
+        The browser cells (Chromium, Firefox, WebKit), independent-peer cells (Pion, str0m, aiortc,
+        libdatachannel, GStreamer <code>webrtcbin</code>, native{" "}
+        <code>libwebrtc</code>) and external SFU cells (mediasoup, Janus, LiveKit) run in the test
+        environment; <code>interop/gate.mjs</code>{" "}
         fails the run unless every cell is a pass or a cited n/a. A known engine gap stands as a
         marked expected failure until the cell starts passing, and a scenario a peer&apos;s stack
         cannot express is <code>na-peer</code>{" "}

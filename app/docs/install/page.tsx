@@ -18,12 +18,14 @@ const RTCI_FEATURES: Record<string, string> = {
     "Default. The ring crypto provider; like ring, it compiles C and assembly with the `cc` crate, so the build needs a C compiler (cc, clang or MSVC), no CMake and no system library. Additive with `crypto-aws-lc-rs`: with both on, ring is preferred.",
   "crypto-aws-lc-rs":
     "The aws-lc-rs crypto provider: aws-lc-sys builds AWS-LC (C), with a C compiler and, on some targets, CMake (and NASM on Windows). Use it with `default-features = false` to leave ring out.",
+  "crypto-aws-lc-fips":
+    "FIPS 140-3 mode backed by AWS-LC's validated FIPS module (`aws-lc-fips-sys`). Additive on top of `crypto-aws-lc-rs`: routes all DTLS, SRTP, SFrame, ICE, STUN and TURN primitives through the FIPS 140-3 boundary ([CNSA 2.0 & FIPS 140-3](/docs/cnsa-2-0)). Requires CMake, Go and Perl to build.",
   pem:
     "Changes nothing: PEM certificate import and export is always built, and the feature is kept so that dependents that enable it still build.",
   "ecdsa-rfc6979":
-    "RFC 6979 deterministic ECDSA for the certificate key (RFC 8446 appendix C.3): RustCrypto's `p256` / `p384`, selected by `SettingEngineBuilder::with_deterministic_ecdsa` and the `StrictRfc` profile, which needs it.",
+    "RFC 6979 deterministic ECDSA for the certificate key (RFC 8446 appendix C.3): RustCrypto's `p256` / `p384`, selected by `DtlsSettings::with_deterministic_ecdsa` and the `StrictRfc` profile, which needs it.",
   "turn-tls-webpki-roots":
-    "The Mozilla root certificates (webpki-roots, CDLA-Permissive-2.0) for the engine's TURN-over-TLS connections; without it the application gives roots or a verifier (`with_turn_tls`).",
+    "The Mozilla root certificates (webpki-roots, CDLA-Permissive-2.0) for the engine's TURN-over-TLS connections (`TurnTlsConfig::with_webpki_roots`); without it the application supplies DER/PEM roots or a verifier via `.turn(|t| t.with_tls(...))`.",
   openssl: "An OpenSSL AES-CTR cipher for SRTP.",
   "vendored-openssl": "As `openssl`, with OpenSSL built from source.",
 };
@@ -110,12 +112,12 @@ export default function Install() {
           >
             cargo.yml
           </a>). The real-network test environment and the browser interop run on Linux only (they
-          need network namespaces). Since 0.6.11 CI also builds the whole workspace for aarch64
-          Linux and for iOS (<code>aarch64-apple-ios</code>,{" "}
-          <code>x86_64-apple-ios</code>), rtci&apos;s own code for Android (<code>
+          need network namespaces). CI also builds and tests the workspace on aarch64 Linux and runs
+          2,098 unit tests on <code>wasm32-wasip1</code>{" "}
+          (<code>wasmtime</code>), plus builds for iOS (<code>aarch64-apple-ios</code>,{" "}
+          <code>x86_64-apple-ios</code>), Android (<code>
             aarch64-linux-android
-          </code>) and FreeBSD, and the sans-I/O protocol crates for{" "}
-          <code>wasm32-unknown-unknown</code>, without running tests there (<a
+          </code>), FreeBSD, and <code>wasm32-unknown-unknown</code> (<a
             href={blobAt("rtci", "docs/platforms.md")}
             rel="noopener"
           >
@@ -153,11 +155,14 @@ export default function Install() {
       <Code lang="toml" source="README.md, Crypto providers" href={blobAt("rtci", "README.md")}>
         {`# Default: the ring provider. Like ring, it compiles C and assembly with the \`cc\` crate, so the
 # build needs a C compiler (cc, clang or MSVC); no CMake and no system library.
-rtci = "0.6"
+rtci = "0.9"
 
 # aws-lc-rs instead: aws-lc-sys builds AWS-LC (C), with a C compiler and, on some targets,
 # CMake (and NASM on Windows); see aws-lc-rs's platform requirements.
-rtci = { version = "0.6", default-features = false, features = ["crypto-aws-lc-rs"] }`}
+rtci = { version = "0.9", default-features = false, features = ["crypto-aws-lc-rs"] }
+
+# FIPS 140-3 mode via aws-lc-fips-sys (requires CMake, Go, Perl, and Ninja/Make; see docs/cnsa-2.0.md).
+rtci = { version = "0.9", default-features = false, features = ["crypto-aws-lc-fips"] }`}
       </Code>
       <p>
         There is no process-global provider to install: the provider is selected per peer connection
@@ -187,16 +192,20 @@ rtci = { version = "0.6", default-features = false, features = ["crypto-aws-lc-r
         .
       </p>
 
-      <h2>The protocol crates</h2>
+      <h2>The protocol and companion crates</h2>
       <p>
-        Each protocol is a crate of its own, usable alone and re-exported by <code>rtci</code>{" "}
-        (<code>rtci::ice</code>,{" "}
+        Each Tier-1 protocol is a crate of its own, usable alone and re-exported by{" "}
+        <code>rtci</code> (<code>rtci::ice</code>,{" "}
         <code>rtci::dtls</code>, ...): an application of the peer connection needs only{" "}
-        <code>rtci</code>. Two build on <code>rtci</code>{" "}
-        instead and are not re-exported: the reference driver <code>rtci-stream-driver</code>{" "}
-        and, published since 0.6.12, the video pipeline <code>rtci-video</code>{" "}
-        (every codec of it an opt-in feature). All are version {RTCI.version}, MSRV{" "}
-        {RTCI.rustVersion}, MIT OR Apache-2.0.
+        <code>rtci</code>. Eight companion crates build on or alongside <code>rtci</code>{" "}
+        and are not re-exported: the reference driver <code>rtci-stream-driver</code>, the SFU{" "}
+        <code>rtci-sfu</code>, WHIP/WHEP <code>rtci-whip</code>, the media/capture crates{" "}
+        <code>rtci-video</code>, <code>rtci-audio</code>,{" "}
+        <code>rtci-capture</code>, the network simulator <code>rtci-simnet</code>{" "}
+        and the C11/C++17 bindings{" "}
+        <code>rtci-c</code>. All 26 published workspace crates are version {RTCI.version}, MSRV{" "}
+        {RTCI.rustVersion}, MIT OR Apache-2.0 (see{" "}
+        <a href="/docs/stability">Stability &amp; path to 1.0</a>).
       </p>
       <div class="crate-installs">
         {others.map((c) => (
@@ -223,8 +232,7 @@ rtci = { version = "0.6", default-features = false, features = ["crypto-aws-lc-r
             {i > 0 && ", "}
             <code>{n}</code>
           </span>
-        ))} (WHIP and WHEP over <code>http</code>{" "}
-        types, not on the release list yet, and example and interop crates).
+        ))} (example and interop crates).
       </p>
 
       <h2>rtci-host</h2>
@@ -232,13 +240,9 @@ rtci = { version = "0.6", default-features = false, features = ["crypto-aws-lc-r
       <p>
         {crates.host.description}. It depends on <code>rtci = "{pinRtci.version}"</code>{" "}
         with default features off and <code>{pinRtci.features.join(", ")}</code>{" "}
-        on (its manifest): rtci-host {HOST.version} and rtci-ffi {FFI.version} build against rtci
-        {" "}
-        {pinRtci.version}{" "}
-        (their manifests and crates.io), so an application that uses rtci-host and depends on rtci
-        {" "}
-        {RTCI.version}{" "}
-        directly builds the engine once. The engine is single-threaded: run it on a current-thread
+        on (its manifest): rtci-host {HOST.version} and rtci-ffi {FFI.version}{" "}
+        currently build against rtci {pinRtci.version}{" "}
+        (their manifests and crates.io). The engine is single-threaded: run it on a current-thread
         tokio runtime or inside a <code>tokio::task::LocalSet</code>. See{" "}
         <a href="/docs/rtci-host">Using rtci-host</a>.
       </p>

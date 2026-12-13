@@ -37,9 +37,13 @@ export const PAGE_FOR: Record<RepoKey, Record<string, string>> = {
   rtci: {
     "CHANGELOG.md": "/docs/changelog",
     "docs/behaviour-profiles.md": "/docs/profiles",
+    "docs/cnsa-2.0.md": "/docs/cnsa-2-0",
     "docs/interop.md": "/docs/interop",
+    "docs/migration-0.9.md": "/docs/migration-0-9",
     "docs/observability.md": "/docs/observability",
+    "docs/performance.md": "/docs/performance",
     "docs/media.md": "/docs/frame-api",
+    "docs/stability.md": "/docs/stability",
     "docs/turn-server.md": "/docs/turn-server",
     "docs/sfu.md": "/docs/sfu",
     "docs/congestion-control.md": "/docs/goog-cc",
@@ -263,33 +267,83 @@ const WHATS_NEW_0_6_12: WhatsNew = {
   ],
 };
 
+const WHATS_NEW_0_6_13: WhatsNew = {
+  version: "0.6.13",
+  slug: "rtci-0.6.13",
+  headline:
+    'a patch release of the 0.6 line with no API break, mostly performance: pipeline passes run only when some handler has work, the stream driver runs a due deadline at once and keeps its timer, allocations per media packet are cut by about two thirds and an idle connection takes less memory, with two fixes. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+  points: [
+    "**Pipeline passes only when there is work.** A poll that finds its queue empty runs the write, read or event pipeline only when some stage has something queued or would make something, where it went over every stage of every transport. Interceptors say so through three provided methods of `Interceptor`, `false` by default: `read_quiescent` / `write_quiescent` (a poll now would find nothing) and `idle_until_called` (it queues output only from the calls its chain makes; every built-in interceptor says so, and a chain made only of such interceptors skips its pass while nothing was handed to it).",
+    "**Less CPU and memory per connection.** On the project's comparison harness: allocations per media packet 159 → 56, SRTP CPU per packet −21%, idle memory per connection 456 → 292 KB.",
+    "**Audit.** 1 MUST row open (RFC10024-4.2-6 on the rustls path) and 0 SHOULD rows open (5,245 MUST and 1,074 SHOULD rows apply).",
+  ],
+};
+
+const WHATS_NEW_0_7_0: WhatsNew = {
+  version: "0.7.0",
+  slug: "rtci-0.7.0",
+  headline:
+    "a performance-focused minor release: ~76% lower idle per-peer memory footprint (~299 KiB → ~71.5 KiB/peer), ~73% faster DTLS 1.3 + hybrid post-quantum setup (4.16 ms → 1.13 ms p50), zero-allocation RTP/SRTP/DTLS/SCTP hot paths, a concrete 18-stage default media chain, and `rtci-stream-driver`'s single-threaded `mio` `ShardPool` reactor with batched UDP I/O.",
+  points: [
+    "**Breaking changes.** `MediaStreamTrackId` became an `Arc<str>` newtype; `rtci_rtp::Header::extensions` moved to an inline 24-byte TLV `Extensions` container; `rtci_sctp::Packet::chunks` became inline `PacketChunks`; `RemoteBitrateLimit*` moved into `rtci-interceptor` (re-exported by `rtci`).",
+    "**Memory and setup speed.** Deferred default media interceptors until first media activity, released DTLS 1.3 handshake state after establishment, boxed cold state across DTLS/SCTP/ICE, and fused single-transport media/data paths.",
+    "**Multi-core `ShardPool` & batched UDP I/O.** Added `rtci-stream-driver`'s opt-in `shard` feature (`ShardPool`, `RecvSlab`, Linux `recvmmsg` / `sendmmsg`, optional UDP GRO/GSO).",
+  ],
+};
+
+const WHATS_NEW_0_8_0: WhatsNew = {
+  version: "0.8.0",
+  slug: "rtci-0.8.0",
+  headline:
+    "an additive-only minor release (zero breaking changes vs 0.7.0): SDP-less `DirectApi`, GCC OLS Trendline delay estimation and L4S Prague ECN-CE, five newly published companion crates (`rtci-sfu`, `rtci-whip`, `rtci-simnet`, `rtci-audio`, `rtci-capture`), `ShardPool` shared-port `UfragMux`, and production-hardened dual-stack/RFC 6062 TURN.",
+  points: [
+    "**SDP-less `DirectApi`.** `RTCPeerConnection::direct_api()` establishes encrypted SRTP media and SCTP data-channel links between servers or SFU nodes with no SDP exchange.",
+    "**Modern congestion control.** Added libwebrtc-compatible OLS `TrendlineEstimator` and L4S `PragueEcnController` (RFC 9330/9331/9332) wired into `Gcc` and enabled in the `Chrome` profile, plus Chrome RTP header extensions (`video-content-type`, `video-timing`, `color-space`).",
+    "**Five new published crates.** Promoted `rtci-whip` (RFC 9725 WHIP/WHEP with ICE restart and DataChannels), `rtci-sfu` (multi-room simulcast/SVC SFU with `DirectApi` cascading), `rtci-simnet` (deterministic virtual-time network simulator), `rtci-audio` (sans-I/O audio pipeline with opt-in pure-Rust Opus and WebRTC AEC3), and `rtci-capture` (pixel conversion, SIMD scaling, camera and cross-platform screen capture).",
+  ],
+};
+
+const WHATS_NEW_0_8_3: WhatsNew = {
+  version: "0.8.3",
+  slug: "rtci-0.8.3",
+  headline:
+    "a non-breaking workspace release unifying all 26 published crates: NetEQ-class adaptive audio jitter buffer (`rtci-audio::neteq`), C11/C++17 sans-I/O bindings (`rtci-c`), cross-platform hardware video codecs in `rtci-video`, VP9 L3T3 SVC encoding, RFC 8867 congestion control evaluation, and full 6-stack comparative benchmarks.",
+  points: [
+    "**`rtci-c` C11/C++17 bindings.** Added the 26th published crate: opaque-handle C11 API (`rtci.h`), CMake/pkg-config packaging, and real Chromium/Firefox/WebKit DataChannel interop.",
+    "**NetEQ audio & hardware video.** Added pure-Rust `#![forbid(unsafe_code)]` `rtci-audio::neteq` (WSOLA time-stretch, RFC 3389 comfort noise, Opus FEC/PLC/DTX), runtime-loaded hardware codecs in `rtci-video` (`videotoolbox`, `vaapi`, `nvcodec`, `mediafoundation`), and `VpxSvcEncoder` L3T3 SVC.",
+    "**Interop, platforms & benchmarks.** Added `libdatachannel` and GStreamer `webrtcbin` interop peers, `aarch64-unknown-linux-gnu` and `wasm32-wasip1` test execution in CI, full 6-stack comparative benchmarks ([Performance & benchmarks](/docs/performance)), and the stability policy ([Stability & path to 1.0](/docs/stability)).",
+  ],
+};
+
 /**
  * "What's new" for the documented rtci release: shown in full on the changelog page, its
  * `headline` on the landing and install pages. Set by hand when the release moves; null for a
  * release without one.
  */
-export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.6.13"
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.9.0"
   ? {
-    version: "0.6.13",
-    slug: "rtci-0.6.13",
+    version: "0.9.0",
+    slug: "rtci-0.9.0",
     headline:
-      'a patch release of the 0.6 line with no API break, mostly performance: pipeline passes run only when some handler has work, the stream driver runs a due deadline at once and keeps its timer, allocations per media packet are cut by about two thirds and an idle connection takes less memory, with two fixes. `rtci = "0.6"` already picks it up (`cargo update -p rtci`).',
+      "the coordinated pre-1.0 API stabilisation release across all 26 published crates: typed per-crate `#[non_exhaustive]` errors with zero `Error::Other*`, `SettingEngineBuilder` grouped into 9 typed sub-configurations, a full `#[non_exhaustive]` sweep, NSA CNSA 2.0 / FIPS 140-3 (`crypto-aws-lc-fips`) and FIPS 204 `ML-DSA-87` DTLS 1.3 authentication, CycloneDX SBOM & SLSA v1 attestations, and native libwebrtc / external SFU interop. See the [0.8 → 0.9 migration guide](/docs/migration-0-9).",
     points: [
-      "**Pipeline passes only when there is work.** A poll that finds its queue empty runs the write, read or event pipeline only when some stage has something queued or would make something, where it went over every stage of every transport. Interceptors say so through three provided methods of `Interceptor`, `false` by default: `read_quiescent` / `write_quiescent` (a poll now would find nothing) and `idle_until_called` (it queues output only from the calls its chain makes; every built-in interceptor says so, and a chain made only of such interceptors skips its pass while nothing was handed to it). An application's own interceptor is walked as before unless it says so. `Agent::may_have_write` and `Agent::has_event` (`rtci-ice`), `Context::has_event` (`rtci-srtp`), `DataChannel::has_pending_write` (`rtci-datachannel`), `Mdns::has_pending_write` (`rtci-mdns`) and `Candidate::shows_as` (`rtci-ice`) answer the same for theirs. The packets, datagrams, messages and events are the same, in the same order.",
-      "**Less CPU per media packet.** On the send, receive and forwarding paths: the congestion controller keeps the rate it is sending as a running sum, the circuit breaker keeps the largest frame interval of the last ten seconds as a sliding maximum, the per-transport interceptor wrapper reads a packet's attributes once and allocates no transport tag per packet, and a received RTP packet no longer copies its codec's parameters or allocates a string for each header extension it looks up. The selected candidate pair is compared by its candidates instead of being rebuilt at every poll.",
-      "**Stream driver.** `rtci-stream-driver`'s `PeerDriver::step` runs a deadline that is already due at once, without a runtime timer (tokio's timers fire on the next millisecond tick, so each such moment of a connection's start waited up to a millisecond for nothing, on both sides); after 32 such steps in a row with nothing read or written it waits for the timer again, so a deadline that never clears cannot keep the loop busy. A step keeps its timer and the waits on its queues between rounds, and the mDNS receive queue is made when the first mDNS socket is bound.",
-      "**Less memory per connection.** The SCTP and DTLS associations, the per-session interceptor state, the data channels and the TCP connections sit behind pointers in their maps (a map's first node holds room for eleven entries whatever the count), the interceptors' queues start with one place instead of four, `PeerTask` holds its driver once behind a pointer instead of three times in its future, and a TCP connection's read buffer starts at 4 KiB.",
-      "**Figures.** On the project's comparison harness, same job against the other stacks (issue #121): allocations per media packet 159 → 56, SRTP CPU per packet −21%, idle memory per connection 456 → 292 KB.",
-      "**Fixed.** A stream moving to another RTP session (`move_local_stream_out`) now reaches an interceptor held in a `Box`, behind a `&mut` or inside a `Chain` as a move, not a plain unbind: RTCP-sending interceptors no longer say goodbye (RTCP BYE) for a stream that has not ended.",
-      "**Docs.** The conformance list names what the TURN server does not do yet: TCP relaying (RFC 6062), TLS and DTLS listeners, dual-stack allocations, EVEN-PORT / RESERVATION-TOKEN, USERHASH and the SHA-256 password algorithm, and an audit of the server's MUSTs ([Conformance](/docs/conformance)).",
-      "**Audit.** 1 MUST row open (RFC10024-4.2-6 on the rustls path) and 0 SHOULD rows open (5,245 MUST and 1,074 SHOULD rows apply).",
+      "**Typed per-crate errors & zero `Error::Other*`.** Replaced monolithic `rtci_shared::error::Error` with `rtci::Error` / `rtci::Result<T>` and focused `#[non_exhaustive]` `Error` enums with `#[source]` / `#[from]` chains across all 14 Tier-1 protocol crates and all Tier-2 companion crates; slimmed `rtci-shared::Error` from 750 variants to 12 and removed all `Error::Other*` catch-alls.",
+      "**Grouped `SettingEngineBuilder` sub-configurations.** Grouped all 159 active settings into 9 `#[derive(Clone)]` structs (`IceSettings`, `MdnsSettings`, `TurnSettings`, `DtlsSettings`, `SrtpSettings`, `SctpSettings`, `SdpSettings`, `MediaSettings`, `CongestionSettings`) configured via profile-preserving closures (`.ice(|ice| ...)`) or wholesale setters, alongside 4 top-level setters and `SettingEngine::builder()`.",
+      "**`#[non_exhaustive]` sweep, clean dependency surface & `rtci-c` ABI v1.** Completed the audit across all 26 crates (320 `#[non_exhaustive]` enums, 95 `#[non_exhaustive]` structs with `Default` / `new()` / `with_*` constructors), replaced third-party `rcgen` / `socket2` API leaks with crate-owned types, sealed workspace-only traits, and hardened `rtci-c` with `RTCI_ABI_VERSION`, `RTCI_ERR_PANIC` (`catch_unwind`), and forward-compatible `RtciEvent` sizing.",
+      "**CNSA 2.0, FIPS 140-3 & FIPS 204 `ML-DSA-87`.** Added additive `crypto-aws-lc-fips` routing all primitives through AWS-LC's FIPS 140-3 module boundary, FIPS 204 `ML-DSA-87` (`0x0906`) DTLS 1.3 authentication and certificate generation, and `SettingEngineBuilder::with_cnsa_2_0(Cnsa20Policy::strict() | transitional())` locking DTLS 1.3, `SecP384r1MLKEM1024`, `TLS_AES_256_GCM_SHA384`, `SRTP_AEAD_AES_256_GCM`, and `sha-384` fingerprints. See [CNSA 2.0, FIPS 140-3 & ML-DSA-87](/docs/cnsa-2-0).",
+      "**Release supply-chain & field interop.** Added CycloneDX SBOM (`rtci-sbom.cdx.json`), deterministic source archives, and GitHub SLSA v1 build-provenance / SBOM attestations to releases, plus native Google `libwebrtc` M150 and external SFU (`mediasoup`, `Janus`, `LiveKit`) interop suites ([Interoperability](/docs/interop)).",
+      "**Audit.** 1 MUST row open (RFC10024-4.2-6 on the rustls path) and 0 SHOULD rows open (5,245 MUST and 1,074 SHOULD rows apply across 114 audited specifications).",
     ],
   }
   : null;
 
 /** Earlier releases of the documented line, newest first, each with its own "What's new". */
-export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.6.13"
+export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.9.0"
   ? [
+    WHATS_NEW_0_8_3,
+    WHATS_NEW_0_8_0,
+    WHATS_NEW_0_7_0,
+    WHATS_NEW_0_6_13,
     WHATS_NEW_0_6_12,
     WHATS_NEW_0_6_11,
     WHATS_NEW_0_6_10,
@@ -310,7 +364,7 @@ export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.6.13"
  * What the audit's open MUST and SHOULD rows cover in the documented release (Markdown),
  * shown on the landing, conformance and changelog pages; null when it covers every crate.
  */
-export const AUDIT_SCOPE: string | null = RTCI.version.startsWith("0.6.")
+export const AUDIT_SCOPE: string | null = /^(0\.[6-9]\.|[1-9]\.)/.test(RTCI.version)
   ? "The audit's open MUST and open SHOULD rows cover the engine crates and, since 0.6.0, the socket duties of the reference driver `rtci-stream-driver` (the I/O the engine leaves to its driver); 0.5.0's counts covered the engine crates only."
   : null;
 
@@ -320,13 +374,13 @@ export const SECURITY_HISTORY: { version: string; slug: string; line: string }[]
     version: "0.5.0",
     slug: "rtci-0.5.0",
     line:
-      'fixed an ICE restart into the "relay" policy that kept using a host or server-reflexive pair, and made a FORWARD TSN that repeats one stream cost one pass over its queue. The 0.6 line carries both fixes.',
+      'fixed an ICE restart into the "relay" policy that kept using a host or server-reflexive pair, and made a FORWARD TSN that repeats one stream cost one pass over its queue. The 0.6 line and later carry both fixes.',
   },
   {
     version: "0.4.1",
     slug: "rtci-0.4.1",
     line:
-      "fixed a forged DTLS 1.2 ChangeCipherSpec record that, sent from the peer's address without any key, could end an established association (0.4.0 and every earlier release affected; DTLS 1.3 not). 0.5.0 and the 0.6 line carry the same fix.",
+      "fixed a forged DTLS 1.2 ChangeCipherSpec record that, sent from the peer's address without any key, could end an established association (0.4.0 and every earlier release affected; DTLS 1.3 not). 0.5.0 and all later releases carry the same fix.",
   },
 ];
 
