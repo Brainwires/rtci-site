@@ -23,9 +23,9 @@ export default async function Performance() {
       toc={tocFromHtml(html).filter((t) => t.level === 2)}
     >
       <p class="generated-note">
-        Looking for the full <code>v0.9.0</code> comparative, security, hardware video, browser{" "}
-        <code>getStats()</code>, DoS resilience, and soak tables? See{" "}
-        <a href="/docs/benchmarks">Benchmarks (v0.9.0)</a> (from{" "}
+        Looking for the full <code>v1.0.0</code> comparative, security, hardware video, browser{" "}
+        <code>getStats()</code>, live SFU, TURN, DoS resilience, and soak tables? See{" "}
+        <a href="/docs/benchmarks">Benchmarks (v1.0.0)</a> (from{" "}
         <a href="https://github.com/Brainwires/rtci/blob/master/BENCHMARK.md" rel="noopener">
           BENCHMARK.md
         </a>

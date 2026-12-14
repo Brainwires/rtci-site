@@ -41,6 +41,7 @@ export const PAGE_FOR: Record<RepoKey, Record<string, string>> = {
     "docs/cnsa-2.0.md": "/docs/cnsa-2-0",
     "docs/interop.md": "/docs/interop",
     "docs/migration-0.9.md": "/docs/migration-0-9",
+    "docs/migration-0.9-to-1.0.md": "/docs/migration-0-9-to-1-0",
     "docs/observability.md": "/docs/observability",
     "docs/performance.md": "/docs/performance",
     "docs/media.md": "/docs/frame-api",
@@ -316,31 +317,48 @@ const WHATS_NEW_0_8_3: WhatsNew = {
   ],
 };
 
+/** rtci 0.9.0: pre-1.0 API stabilisation, CNSA 2.0 / FIPS 140-3 / ML-DSA-87, and field interop. */
+const WHATS_NEW_0_9_0: WhatsNew = {
+  version: "0.9.0",
+  slug: "rtci-0.9.0",
+  headline:
+    "the coordinated pre-1.0 API stabilisation release across all 26 published crates: typed per-crate `#[non_exhaustive]` errors with zero `Error::Other*`, `SettingEngineBuilder` grouped into 9 typed sub-configurations, a full `#[non_exhaustive]` sweep, NSA CNSA 2.0 / FIPS 140-3 (`crypto-aws-lc-fips`) and FIPS 204 `ML-DSA-87` DTLS 1.3 authentication, CycloneDX SBOM & SLSA v1 attestations, and native libwebrtc / external SFU interop. See the [0.8 → 0.9 migration guide](/docs/migration-0-9).",
+  points: [
+    "**Typed per-crate errors & zero `Error::Other*`.** Replaced monolithic `rtci_shared::error::Error` with `rtci::Error` / `rtci::Result<T>` and focused `#[non_exhaustive]` `Error` enums with `#[source]` / `#[from]` chains across all 14 Tier-1 protocol crates and all Tier-2 companion crates; slimmed `rtci-shared::Error` from 750 variants to 12 and removed all `Error::Other*` catch-alls.",
+    "**Grouped `SettingEngineBuilder` sub-configurations.** Grouped all 159 active settings into 9 `#[derive(Clone)]` structs (`IceSettings`, `MdnsSettings`, `TurnSettings`, `DtlsSettings`, `SrtpSettings`, `SctpSettings`, `SdpSettings`, `MediaSettings`, `CongestionSettings`) configured via profile-preserving closures (`.ice(|ice| ...)`) or wholesale setters, alongside 4 top-level setters and `SettingEngine::builder()`.",
+    "**`#[non_exhaustive]` sweep, clean dependency surface & `rtci-c` ABI v1.** Completed the audit across all 26 crates (320 `#[non_exhaustive]` enums, 95 `#[non_exhaustive]` structs with `Default` / `new()` / `with_*` constructors), replaced third-party `rcgen` / `socket2` API leaks with crate-owned types, sealed workspace-only traits, and hardened `rtci-c` with `RTCI_ABI_VERSION`, `RTCI_ERR_PANIC` (`catch_unwind`), and forward-compatible `RtciEvent` sizing.",
+    "**CNSA 2.0, FIPS 140-3 & FIPS 204 `ML-DSA-87`.** Added additive `crypto-aws-lc-fips` routing all primitives through AWS-LC's FIPS 140-3 module boundary, FIPS 204 `ML-DSA-87` (`0x0906`) DTLS 1.3 authentication and certificate generation, and `SettingEngineBuilder::with_cnsa_2_0(Cnsa20Policy::strict() | transitional())` locking DTLS 1.3, `SecP384r1MLKEM1024`, `TLS_AES_256_GCM_SHA384`, `SRTP_AEAD_AES_256_GCM`, and `sha-384` fingerprints. See [CNSA 2.0, FIPS 140-3 & ML-DSA-87](/docs/cnsa-2-0).",
+    "**Release supply-chain & field interop.** Added CycloneDX SBOM (`rtci-sbom.cdx.json`), deterministic source archives, and GitHub SLSA v1 build-provenance / SBOM attestations to releases, plus native Google `libwebrtc` M150 and external SFU (`mediasoup`, `Janus`, `LiveKit`) interop suites ([Interoperability](/docs/interop)).",
+    "**Audit.** 1 MUST row open (RFC10024-4.2-6 on the rustls path) and 0 SHOULD rows open (5,245 MUST and 1,074 SHOULD rows apply across 114 audited specifications).",
+  ],
+};
+
 /**
  * "What's new" for the documented rtci release: shown in full on the changelog page, its
  * `headline` on the landing and install pages. Set by hand when the release moves; null for a
  * release without one.
  */
-export const WHATS_NEW: WhatsNew | null = RTCI.version === "0.9.0"
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "1.0.0"
   ? {
-    version: "0.9.0",
-    slug: "rtci-0.9.0",
+    version: "1.0.0",
+    slug: "rtci-1.0.0",
     headline:
-      "the coordinated pre-1.0 API stabilisation release across all 26 published crates: typed per-crate `#[non_exhaustive]` errors with zero `Error::Other*`, `SettingEngineBuilder` grouped into 9 typed sub-configurations, a full `#[non_exhaustive]` sweep, NSA CNSA 2.0 / FIPS 140-3 (`crypto-aws-lc-fips`) and FIPS 204 `ML-DSA-87` DTLS 1.3 authentication, CycloneDX SBOM & SLSA v1 attestations, and native libwebrtc / external SFU interop. See the [0.8 → 0.9 migration guide](/docs/migration-0-9).",
+      "first stable `1.0.0` release across all **26** published workspace crates — **100% SemVer-compatible with `0.9.0`** (zero breaking API changes), #1 across all 7 WebRTC stacks on loopback, scale, WAN, TURN, and live 3-way SFU benchmarks ([Benchmarks (v1.0.0)](/docs/benchmarks)), with 6-browser cross-platform CI interop and VideoToolbox H.264 quality-floor controls. See the [0.9 → 1.0 upgrade guide](/docs/migration-0-9-to-1-0).",
     points: [
-      "**Typed per-crate errors & zero `Error::Other*`.** Replaced monolithic `rtci_shared::error::Error` with `rtci::Error` / `rtci::Result<T>` and focused `#[non_exhaustive]` `Error` enums with `#[source]` / `#[from]` chains across all 14 Tier-1 protocol crates and all Tier-2 companion crates; slimmed `rtci-shared::Error` from 750 variants to 12 and removed all `Error::Other*` catch-alls.",
-      "**Grouped `SettingEngineBuilder` sub-configurations.** Grouped all 159 active settings into 9 `#[derive(Clone)]` structs (`IceSettings`, `MdnsSettings`, `TurnSettings`, `DtlsSettings`, `SrtpSettings`, `SctpSettings`, `SdpSettings`, `MediaSettings`, `CongestionSettings`) configured via profile-preserving closures (`.ice(|ice| ...)`) or wholesale setters, alongside 4 top-level setters and `SettingEngine::builder()`.",
-      "**`#[non_exhaustive]` sweep, clean dependency surface & `rtci-c` ABI v1.** Completed the audit across all 26 crates (320 `#[non_exhaustive]` enums, 95 `#[non_exhaustive]` structs with `Default` / `new()` / `with_*` constructors), replaced third-party `rcgen` / `socket2` API leaks with crate-owned types, sealed workspace-only traits, and hardened `rtci-c` with `RTCI_ABI_VERSION`, `RTCI_ERR_PANIC` (`catch_unwind`), and forward-compatible `RtciEvent` sizing.",
-      "**CNSA 2.0, FIPS 140-3 & FIPS 204 `ML-DSA-87`.** Added additive `crypto-aws-lc-fips` routing all primitives through AWS-LC's FIPS 140-3 module boundary, FIPS 204 `ML-DSA-87` (`0x0906`) DTLS 1.3 authentication and certificate generation, and `SettingEngineBuilder::with_cnsa_2_0(Cnsa20Policy::strict() | transitional())` locking DTLS 1.3, `SecP384r1MLKEM1024`, `TLS_AES_256_GCM_SHA384`, `SRTP_AEAD_AES_256_GCM`, and `sha-384` fingerprints. See [CNSA 2.0, FIPS 140-3 & ML-DSA-87](/docs/cnsa-2-0).",
-      "**Release supply-chain & field interop.** Added CycloneDX SBOM (`rtci-sbom.cdx.json`), deterministic source archives, and GitHub SLSA v1 build-provenance / SBOM attestations to releases, plus native Google `libwebrtc` M150 and external SFU (`mediasoup`, `Janus`, `LiveKit`) interop suites ([Interoperability](/docs/interop)).",
-      "**Audit.** 1 MUST row open (RFC10024-4.2-6 on the rustls path) and 0 SHOULD rows open (5,245 MUST and 1,074 SHOULD rows apply across 114 audited specifications).",
+      "**Unified `1.0.0` stability across all 26 crates.** Full Semantic Versioning 2.0.0 guarantees across `rtci`, all 16 re-exported Tier-1 protocol crates, `rtci-interceptor-derive`, and all 8 Tier-2 companion crates (`rtci-stream-driver`, `rtci-sfu`, `rtci-whip`, `rtci-video`, `rtci-audio`, `rtci-capture`, `rtci-simnet`, `rtci-c`) with zero breaking changes relative to `0.9.0` ([0.9 → 1.0 guide](/docs/migration-0-9-to-1-0)).",
+      "**Clean-sweep #1 performance across every WebRTC workload.** ICE restart failover `51.2 ms → 1.05 ms` p50, 50 ms WAN SCTP `25.7 → 102.7 Mbit/s` (100% delivery on 100 ms / 2% loss WAN media), SFU `1→100` fanout `60.0 ms → 2.49 ms` p99 (163× lower than `str0m`, 228× lower than `Pion` on EPYC), Room 10p/20p RSS `-55%` (`6.39 / 8.52 MiB`), 4-shard `ShardPool` `1,938 Mbit/s` at `2.01 ms` p99, and `27.1 KiB/peer` idle RSS at 5,000 concurrent pairs ([Benchmarks (v1.0.0)](/docs/benchmarks)).",
+      "**Live SFU & TURN head-to-head leadership.** `rtci-sfu` beats both C++ `mediasoup` (1.4–1.6× lower p99, 3.3–3.4× less RAM) and Go `LiveKit` (2.2× lower p99, 7.5–9.4× less RAM) at 100.0% packet delivery across all 12 cells; `rtci-turn` beats C `coturn` by +37% on saturated TURN-UDP (`1,622 Mbit/s`), +12% on TURN-TLS, and brings up 1,000 allocations in `79.4 ms` at `2.17 KiB/alloc` (10.1× less RAM).",
+      "**VideoToolbox H.264 profile & quality-floor controls (`rtci-video`).** Added `VideoToolboxH264Profile` (`ConstrainedBaseline`, `Main`, `High`), `VideoToolboxEncoderConfig` (`with_max_frame_qp`, `with_quality`, `with_prioritize_encoding_speed_over_quality`), `VideoToolboxEncoder::with_config`, and live `set_max_frame_qp` with zero session restart.",
+      "**6-browser cross-platform real browser interop.** Continuous CI verification across Linux (Chromium, Firefox, WebKit), macOS (Safari, Chromium), Windows (Chromium, Edge), and iOS Simulator Safari ([Interoperability](/docs/interop)).",
+      "**RFC 3550 §6.6 teardown fix & supply chain.** `PacerInterceptor` and `NackResponderInterceptor` immediately purge queued RTX packets on `unbind_local_stream`; release ships CycloneDX 1.5 SBOM, deterministic source tarball, and GitHub SLSA v1 attestations.",
     ],
   }
   : null;
 
 /** Earlier releases of the documented line, newest first, each with its own "What's new". */
-export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "0.9.0"
+export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "1.0.0"
   ? [
+    WHATS_NEW_0_9_0,
     WHATS_NEW_0_8_3,
     WHATS_NEW_0_8_0,
     WHATS_NEW_0_7_0,
