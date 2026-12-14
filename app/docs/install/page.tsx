@@ -155,14 +155,14 @@ export default function Install() {
       <Code lang="toml" source="README.md, Crypto providers" href={blobAt("rtci", "README.md")}>
         {`# Default: the ring provider. Like ring, it compiles C and assembly with the \`cc\` crate, so the
 # build needs a C compiler (cc, clang or MSVC); no CMake and no system library.
-rtci = "0.9"
+rtci = "1.0"
 
 # aws-lc-rs instead: aws-lc-sys builds AWS-LC (C), with a C compiler and, on some targets,
 # CMake (and NASM on Windows); see aws-lc-rs's platform requirements.
-rtci = { version = "0.9", default-features = false, features = ["crypto-aws-lc-rs"] }
+rtci = { version = "1.0", default-features = false, features = ["crypto-aws-lc-rs"] }
 
 # FIPS 140-3 mode via aws-lc-fips-sys (requires CMake, Go, Perl, and Ninja/Make; see docs/cnsa-2.0.md).
-rtci = { version = "0.9", default-features = false, features = ["crypto-aws-lc-fips"] }`}
+rtci = { version = "1.0", default-features = false, features = ["crypto-aws-lc-fips"] }`}
       </Code>
       <p>
         There is no process-global provider to install: the provider is selected per peer connection

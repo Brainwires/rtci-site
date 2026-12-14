@@ -221,8 +221,8 @@ export default function Landing() {
         <div class="pillar-head">
           <h2>Status, as released</h2>
           <p>
-            Pre-1.0: while the version is 0.x, a minor version may break the API. From the audit's
-            generated counts at {RTCI.tag} (
+            Stable 1.0.0 across all 26 published crates under Semantic Versioning 2.0.0 (external
+            security audit tracked post-1.0). From the audit's generated counts at {RTCI.tag} (
             <a href={blobAt("rtci", "docs/conformance/audit/COUNTS.md")} rel="noopener">
               COUNTS.md
             </a>

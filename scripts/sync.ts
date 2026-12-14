@@ -91,6 +91,7 @@ const VENDOR: Record<RepoKey, string[]> = {
     "docs/interop.md",
     "docs/media.md",
     "docs/migration-0.9.md",
+    "docs/migration-0.9-to-1.0.md",
     "docs/observability.md",
     "docs/performance.md",
     "docs/sfu.md",
