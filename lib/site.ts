@@ -35,6 +35,7 @@ export const docsRs = (name: string, version: string) =>
  */
 export const PAGE_FOR: Record<RepoKey, Record<string, string>> = {
   rtci: {
+    "BENCHMARK.md": "/docs/benchmarks",
     "CHANGELOG.md": "/docs/changelog",
     "docs/behaviour-profiles.md": "/docs/profiles",
     "docs/cnsa-2.0.md": "/docs/cnsa-2-0",

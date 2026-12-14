@@ -23,7 +23,13 @@ export default async function Performance() {
       toc={tocFromHtml(html).filter((t) => t.level === 2)}
     >
       <p class="generated-note">
-        Rendered from <a href={blobAt("rtci", SRC)} rel="noopener">{SRC}</a> at {RTCI.tag}.
+        Looking for the full <code>v0.9.0</code> comparative, security, hardware video, browser{" "}
+        <code>getStats()</code>, DoS resilience, and soak tables? See{" "}
+        <a href="/docs/benchmarks">Benchmarks (v0.9.0)</a> (from{" "}
+        <a href="https://github.com/Brainwires/rtci/blob/master/BENCHMARK.md" rel="noopener">
+          BENCHMARK.md
+        </a>
+        ). This page renders <a href={blobAt("rtci", SRC)} rel="noopener">{SRC}</a> at {RTCI.tag}.
       </p>
       <Html html={html} />
     </DocsShell>
