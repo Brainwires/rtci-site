@@ -267,7 +267,9 @@ export default function Landing() {
             </p>
           </div>
         </div>
-        {AUDIT_SCOPE && <p dangerouslySetInnerHTML={{ __html: renderInline(AUDIT_SCOPE) }} />}
+        {AUDIT_SCOPE && (
+          <p class="pillar-note" dangerouslySetInnerHTML={{ __html: renderInline(AUDIT_SCOPE) }} />
+        )}
         <p class="pillar-link">
           <a href="/docs/conformance">How the audit works, and what is open →</a>
         </p>
