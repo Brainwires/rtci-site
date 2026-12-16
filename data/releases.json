@@ -1,17 +1,17 @@
 {
   "rtci": {
-    "version": "1.0.0",
-    "tag": "v1.0.0",
-    "commit": "6f5844941e3629754b548f38a479d79a2eee5eae",
+    "version": "1.1.0",
+    "tag": "v1.1.0",
+    "commit": "d5bc94b15a86b53462b1b7579dd328a74586aac0",
     "repo": "https://github.com/Brainwires/rtci",
     "rustVersion": "1.89",
     "edition": "2024",
     "license": "MIT OR Apache-2.0"
   },
   "rtci-host": {
-    "version": "0.6.0",
-    "tag": "v0.6.0",
-    "commit": "c0f57bdfc656515048f74f5887590e697580aeda",
+    "version": "0.7.0",
+    "tag": "v0.7.0",
+    "commit": "8f4641f9097138a2e2a8a8e4005b804afd1382cb",
     "repo": "https://github.com/Brainwires/rtci-host",
     "rustVersion": null,
     "edition": "2024",
