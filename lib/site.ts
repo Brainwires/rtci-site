@@ -338,26 +338,42 @@ const WHATS_NEW_0_9_0: WhatsNew = {
  * `headline` on the landing and install pages. Set by hand when the release moves; null for a
  * release without one.
  */
-export const WHATS_NEW: WhatsNew | null = RTCI.version === "1.0.0"
+const WHATS_NEW_1_0_0: WhatsNew = {
+  version: "1.0.0",
+  slug: "rtci-1.0.0",
+  headline:
+    "first stable `1.0.0` release across all **26** published workspace crates — **100% SemVer-compatible with `0.9.0`** (zero breaking API changes), #1 across all 7 WebRTC stacks on loopback, scale, WAN, TURN, and live 3-way SFU benchmarks ([Benchmarks (v1.0.0)](/docs/benchmarks)), with 6-browser cross-platform CI interop and VideoToolbox H.264 quality-floor controls. See the [0.9 → 1.0 upgrade guide](/docs/migration-0-9-to-1-0).",
+  points: [
+    "**Unified `1.0.0` stability across all 26 crates.** Full Semantic Versioning 2.0.0 guarantees across `rtci`, all 16 re-exported Tier-1 protocol crates, `rtci-interceptor-derive`, and all 8 Tier-2 companion crates (`rtci-stream-driver`, `rtci-sfu`, `rtci-whip`, `rtci-video`, `rtci-audio`, `rtci-capture`, `rtci-simnet`, `rtci-c`) with zero breaking changes relative to `0.9.0` ([0.9 → 1.0 guide](/docs/migration-0-9-to-1-0)).",
+    "**Clean-sweep #1 performance across every WebRTC workload.** ICE restart failover `51.2 ms → 1.05 ms` p50, 50 ms WAN SCTP `25.7 → 102.7 Mbit/s` (100% delivery on 100 ms / 2% loss WAN media), SFU `1→100` fanout `60.0 ms → 2.49 ms` p99 (163× lower than `str0m`, 228× lower than `Pion` on EPYC), Room 10p/20p RSS `-55%` (`6.39 / 8.52 MiB`), 4-shard `ShardPool` `1,938 Mbit/s` at `2.01 ms` p99, and `27.1 KiB/peer` idle RSS at 5,000 concurrent pairs ([Benchmarks (v1.0.0)](/docs/benchmarks)).",
+    "**Live SFU & TURN head-to-head leadership.** `rtci-sfu` beats both C++ `mediasoup` (1.4–1.6× lower p99, 3.3–3.4× less RAM) and Go `LiveKit` (2.2× lower p99, 7.5–9.4× less RAM) at 100.0% packet delivery across all 12 cells; `rtci-turn` beats C `coturn` by +37% on saturated TURN-UDP (`1,622 Mbit/s`), +12% on TURN-TLS, and brings up 1,000 allocations in `79.4 ms` at `2.17 KiB/alloc` (10.1× less RAM).",
+    "**VideoToolbox H.264 profile & quality-floor controls (`rtci-video`).** Added `VideoToolboxH264Profile` (`ConstrainedBaseline`, `Main`, `High`), `VideoToolboxEncoderConfig` (`with_max_frame_qp`, `with_quality`, `with_prioritize_encoding_speed_over_quality`), `VideoToolboxEncoder::with_config`, and live `set_max_frame_qp` with zero session restart.",
+    "**6-browser cross-platform real browser interop.** Continuous CI verification across Linux (Chromium, Firefox, WebKit), macOS (Safari, Chromium), Windows (Chromium, Edge), and iOS Simulator Safari ([Interoperability](/docs/interop)).",
+    "**RFC 3550 §6.6 teardown fix & supply chain.** `PacerInterceptor` and `NackResponderInterceptor` immediately purge queued RTX packets on `unbind_local_stream`; release ships CycloneDX 1.5 SBOM, deterministic source tarball, and GitHub SLSA v1 attestations.",
+  ],
+};
+
+export const WHATS_NEW: WhatsNew | null = RTCI.version === "1.1.0"
   ? {
-    version: "1.0.0",
-    slug: "rtci-1.0.0",
+    version: "1.1.0",
+    slug: "rtci-1.1.0",
     headline:
-      "first stable `1.0.0` release across all **26** published workspace crates — **100% SemVer-compatible with `0.9.0`** (zero breaking API changes), #1 across all 7 WebRTC stacks on loopback, scale, WAN, TURN, and live 3-way SFU benchmarks ([Benchmarks (v1.0.0)](/docs/benchmarks)), with 6-browser cross-platform CI interop and VideoToolbox H.264 quality-floor controls. See the [0.9 → 1.0 upgrade guide](/docs/migration-0-9-to-1-0).",
+      "additive minor release across all **29** published crates (100% SemVer-compatible with `1.0.0`): Linux eBPF XDP/TC TURN kernel offload (`rtci-turn-ebpf`), zero-`sorry` Lean 4 formal proofs + Rust differential oracle, pure-Rust WebM/fMP4 A/V recorder (`rtci-record`), sans-I/O RTSP/RTMP/SRT ingest (`rtci-ingest`), Voice/Multimodal AI Agent Gateway (`rtci-audio::gateway`), and multi-region SFU federation (`rtci-sfu::federation`).",
     points: [
-      "**Unified `1.0.0` stability across all 26 crates.** Full Semantic Versioning 2.0.0 guarantees across `rtci`, all 16 re-exported Tier-1 protocol crates, `rtci-interceptor-derive`, and all 8 Tier-2 companion crates (`rtci-stream-driver`, `rtci-sfu`, `rtci-whip`, `rtci-video`, `rtci-audio`, `rtci-capture`, `rtci-simnet`, `rtci-c`) with zero breaking changes relative to `0.9.0` ([0.9 → 1.0 guide](/docs/migration-0-9-to-1-0)).",
-      "**Clean-sweep #1 performance across every WebRTC workload.** ICE restart failover `51.2 ms → 1.05 ms` p50, 50 ms WAN SCTP `25.7 → 102.7 Mbit/s` (100% delivery on 100 ms / 2% loss WAN media), SFU `1→100` fanout `60.0 ms → 2.49 ms` p99 (163× lower than `str0m`, 228× lower than `Pion` on EPYC), Room 10p/20p RSS `-55%` (`6.39 / 8.52 MiB`), 4-shard `ShardPool` `1,938 Mbit/s` at `2.01 ms` p99, and `27.1 KiB/peer` idle RSS at 5,000 concurrent pairs ([Benchmarks (v1.0.0)](/docs/benchmarks)).",
-      "**Live SFU & TURN head-to-head leadership.** `rtci-sfu` beats both C++ `mediasoup` (1.4–1.6× lower p99, 3.3–3.4× less RAM) and Go `LiveKit` (2.2× lower p99, 7.5–9.4× less RAM) at 100.0% packet delivery across all 12 cells; `rtci-turn` beats C `coturn` by +37% on saturated TURN-UDP (`1,622 Mbit/s`), +12% on TURN-TLS, and brings up 1,000 allocations in `79.4 ms` at `2.17 KiB/alloc` (10.1× less RAM).",
-      "**VideoToolbox H.264 profile & quality-floor controls (`rtci-video`).** Added `VideoToolboxH264Profile` (`ConstrainedBaseline`, `Main`, `High`), `VideoToolboxEncoderConfig` (`with_max_frame_qp`, `with_quality`, `with_prioritize_encoding_speed_over_quality`), `VideoToolboxEncoder::with_config`, and live `set_max_frame_qp` with zero session restart.",
-      "**6-browser cross-platform real browser interop.** Continuous CI verification across Linux (Chromium, Firefox, WebKit), macOS (Safari, Chromium), Windows (Chromium, Edge), and iOS Simulator Safari ([Interoperability](/docs/interop)).",
-      "**RFC 3550 §6.6 teardown fix & supply chain.** `PacerInterceptor` and `NackResponderInterceptor` immediately purge queued RTX packets on `unbind_local_stream`; release ships CycloneDX 1.5 SBOM, deterministic source tarball, and GitHub SLSA v1 attestations.",
+      "**Linux eBPF XDP & TC TURN offload (`rtci-turn-ebpf`).** New opt-in MIT/Apache-2.0 crate offloading bidirectional IPv4/UDP `ChannelData` relaying into the Linux kernel via native/generic XDP and TC ingress hooks (`bpf_fib_lookup` + `XDP_TX`/`bpf_redirect`, RFC 1624 incremental checksums, monotonic expiry, per-CPU stats), keeping `rtci-turn` 100% `#![forbid(unsafe_code)]` and non-Linux targets zero-dependency.",
+      "**Lean 4 formal verification & Rust differential oracle (`formal/lean/`).** 5 pure Lean 4 (`v4.20.0`) modules proving 37 headline theorems (0 `sorry`, 0 custom axioms) across `rtci-srtp` (no-nonce-reuse, ROC wrap/overflow, KDR/lifetime ceilings), `rtci-sframe` (header bijectivity, strict non-malleability, anti-replay), `rtci-dtls` (12-state handshake auth gate, epoch monotonicity, CNSA 2.0 hybrid PQ binding), `rtci-ice` (1-RTT role-conflict termination, `Failed` absorbing state, 30s consent hard-stop), and `rtci-sctp` (`sna32*`/`sna16lt` properties, SACK validity, `flight_size` conservation), cross-checked against the production Rust crates by `rtci-oracle` in CI.",
+      "**Server-side synchronized A/V recorder (`rtci-record`).** Pure-Rust `#![forbid(unsafe_code)]` WebM/Matroska (`WebmMuxer`: VP8/VP9/AV1/H.264/H.265 + Opus with RFC 7845 `OpusHead`) and Fragmented MP4/CMAF (`Fmp4Muxer`: `ftyp`+`moov` init + per-GOP `moof`+`mdat`) recorder with 32-bit RTP timestamp wraparound synchronization and keyframe-aligned segment rotation.",
+      "**Zero-transcode RTSP / RTMP / SRT ingest (`rtci-ingest`).** Pure-Rust `#![forbid(unsafe_code)]` sans-I/O RTSP 1.0 client (`$` TCP interleaved RTP/RTCP), RTMP 1.0 ingest server (handshake, chunk demuxer, AMF0, FLV H.264/Enhanced-RTMP HEVC/AV1/VP9/Opus/AAC), and SRT + 188-byte MPEG-TS PAT/PMT/PES demuxer outputting RFC 6184 WebRTC RTP packets directly.",
+      "**Voice / Multimodal AI Agent Gateway (`rtci-audio::gateway`, `examples/voice-ai-gateway`).** Sans-I/O `VoiceAgentPipeline` with 48 kHz ↔ 16/24 kHz PCM16 resampling, RFC 6464 VAD speech endpointing, atomic `BargeIn` TTS queue flush, exact 20 ms outbound framing, and a zero-dependency JSON DataChannel control protocol (`Transcript`, `BargeIn`, `ToolCall`, `ToolResult`, `AgentState`).",
+      "**Multi-region SFU federation (`rtci-sfu::federation`, `examples/sfu-federation`).** Sans-I/O `FederationTopology` and `FederationRouter` with EWMA RTT/loss/load health + hysteresis, loop-free Dijkstra routing with split-horizon & `HopPath` cycle prevention, demand-driven `0 → 1` / `1 → 0` cascade leg management, active-speaker pinning with video-leg caps, and automatic relay failover with `RequestKeyframe` emission.",
     ],
   }
   : null;
 
 /** Earlier releases of the documented line, newest first, each with its own "What's new". */
-export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "1.0.0"
+export const WHATS_NEW_EARLIER: WhatsNew[] = RTCI.version === "1.1.0"
   ? [
+    WHATS_NEW_1_0_0,
     WHATS_NEW_0_9_0,
     WHATS_NEW_0_8_3,
     WHATS_NEW_0_8_0,

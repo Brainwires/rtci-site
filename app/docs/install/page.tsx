@@ -202,9 +202,10 @@ rtci = { version = "1.0", default-features = false, features = ["crypto-aws-lc-f
         <code>rtci-sfu</code>, WHIP/WHEP <code>rtci-whip</code>, the media/capture crates{" "}
         <code>rtci-video</code>, <code>rtci-audio</code>,{" "}
         <code>rtci-capture</code>, the network simulator <code>rtci-simnet</code>{" "}
-        and the C11/C++17 bindings{" "}
-        <code>rtci-c</code>. All 26 published workspace crates are version {RTCI.version}, MSRV{" "}
-        {RTCI.rustVersion}, MIT OR Apache-2.0 (see{" "}
+        and the C11/C++17 bindings <code>rtci-c</code>, <code>rtci-record</code>,{" "}
+        <code>rtci-ingest</code>, and{" "}
+        <code>rtci-turn-ebpf</code>. All 29 published workspace crates are version{" "}
+        {RTCI.version}, MSRV {RTCI.rustVersion}, MIT OR Apache-2.0 (see{" "}
         <a href="/docs/stability">Stability &amp; path to 1.0</a>).
       </p>
       <div class="crate-installs">

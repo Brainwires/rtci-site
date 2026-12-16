@@ -221,8 +221,9 @@ export default function Landing() {
         <div class="pillar-head">
           <h2>Status, as released</h2>
           <p>
-            Stable 1.0.0 across all 26 published crates under Semantic Versioning 2.0.0 (external
-            security audit tracked post-1.0). From the audit's generated counts at {RTCI.tag} (
+            Stable {RTCI.version}{" "}
+            across all 29 published crates under Semantic Versioning 2.0.0 (external security audit
+            tracked post-1.0). From the audit's generated counts at {RTCI.tag} (
             <a href={blobAt("rtci", "docs/conformance/audit/COUNTS.md")} rel="noopener">
               COUNTS.md
             </a>
