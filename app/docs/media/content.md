@@ -101,6 +101,13 @@ engine, three opt-in companion crates cover native media pipelines:
   [its features](/docs/install#rtci-video)).
 - [`rtci-audio`](/docs/api/rtci-audio) provides a pure-Rust sans-I/O audio pipeline: PCM frames,
   resampling, full-duplex AEC3/NS/AGC, NetEQ-class adaptive jitter buffer (`rtci_audio::neteq`),
-  G.711, DTMF, RFC 6464 VAD, opt-in pure-Rust Opus and OS audio I/O.
+  G.711, DTMF, RFC 6464 VAD, opt-in pure-Rust Opus, OS audio I/O, and the
+  [Voice & multimodal AI agent gateway](/docs/voice-ai-gateway) (`rtci_audio::gateway`).
 - [`rtci-capture`](/docs/api/rtci-capture) provides synthetic test patterns, pure-Rust pixel
   conversion, SIMD crop/zoom scaling, camera capture and cross-platform screen capture.
+- [`rtci-record`](/docs/api/rtci-record) provides pure-Rust `#![forbid(unsafe_code)]` server-side
+  [Synchronized A/V recording](/docs/recording) to WebM/Matroska and CMAF fMP4 with 32-bit RTP
+  wraparound synchronization and keyframe-aligned segment rotation.
+- [`rtci-ingest`](/docs/api/rtci-ingest) provides pure-Rust `#![forbid(unsafe_code)]` sans-I/O
+  [RTSP, RTMP & SRT ingest](/docs/ingest) outputting WebRTC RTP packets directly with zero
+  transcoding.
