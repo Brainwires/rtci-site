@@ -256,6 +256,20 @@ Live encrypted WebRTC SRTP/VP8 server head-to-head on identical loopback load (R
 
 > `rtci-turn` beats C `coturn` by **+37% on saturated TURN-UDP** (`1,621.9` vs `1,185.1 Mbit/s` with **15% lower CPU/Gbit**), **+12% on TURN-TLS** (`905.8` vs `807.5 Mbit/s`), and **30% faster setup with 10.1× less RAM** at 1,000 concurrent allocations (`79.4 ms`, `2.17 KiB/alloc` vs `103.0 ms`, `21.97 KiB/alloc`).
 
+### `rtci-turn-ebpf` Linux Kernel XDP / TC vs. Userspace Relay (Run `50120593691`, 4-vCPU Linux netns)
+
+Source: [Run `50120593691`](https://github.com/Brainwires/rtci/actions/runs/50120593691) · `2026-12-17` · 4-vCPU Linux x86_64 VM (`client_ns ↔ turn_ns ↔ peer_ns` multi-queue `veth`, bidirectional `echo` saturation; client, TURN relay, and echo peer share all 4 vCPUs; `bench/run-turn-ebpf-bench.sh`).
+
+| Frame (B) | Allocs |      Userspace `rtci-turn` |          TC eBPF (`proc = 0.00 CPU`) | XDP (`xdp-generic`, `proc = 0.00 CPU`) |
+| --------: | -----: | -------------------------: | -----------------------------------: | -------------------------------------: |
+|    **64** |      1 |                0.0874 Mpps |              0.2072 Mpps (**2.37×**) |            **0.6080 Mpps** (**6.96×**) |
+|    **64** |     16 |                0.0544 Mpps |             0.5805 Mpps (**10.67×**) |           **0.6874 Mpps** (**12.64×**) |
+|    **64** |    128 |    0.0019 Mpps _(softirq)_ |               0.5111 Mpps (**264×**) |             **0.5291 Mpps** (**273×**) |
+| **1,024** |     16 | 0.0802 Mpps (0.655 Gbit/s) | **0.5891 Mpps (4.82 Gbit/s, 7.35×)** |       0.5669 Mpps (4.64 Gbit/s, 7.07×) |
+| **1,024** |    128 | 0.1039 Mpps (0.850 Gbit/s) | **0.5221 Mpps (4.27 Gbit/s, 5.02×)** |       0.4760 Mpps (3.89 Gbit/s, 4.58×) |
+
+> Even on virtualized `veth` (`xdp-generic`) with all three namespaces sharing 4 vCPUs, both TC and XDP offload hold **0.52–0.69 Mpps** (`4.27–4.82 Gbit/s` at 1,024 B) with **`0.00` user-space TURN CPU**, **`0` FIB fallbacks**, and **`0` malformed drops**, avoiding the softirq collapse that hits user-space relaying at 128 allocations. Native driver XDP (`--offload xdp --iface <nic>`) on dedicated multi-core NICs scales further with hardware RX queues; see [Linux eBPF XDP & TC TURN offload](/docs/turn-ebpf).
+
 ### `rtci-c` C11 FFI Overhead & Stripped Binary / WASM Footprint
 
 | Metric / Artifact                                                         | Measurement                                                                             |
