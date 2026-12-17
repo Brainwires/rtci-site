@@ -1,6 +1,6 @@
 // Building an SFU: rtci's docs/sfu.md at the release tag, rendered verbatim (vendored by scripts/sync.ts), with
 // its relative links pointed at GitHub at the tag.
-import { DocsShell, Html } from "../../../components/ui.tsx";
+import { Callout, DocsShell, Html } from "../../../components/ui.tsx";
 import { readVendored, renderVendored, stripTitle } from "../../../lib/markdown.ts";
 import { tocFromHtml } from "../../../lib/toc.ts";
 import { blobAt, RTCI } from "../../../lib/site.ts";
@@ -25,6 +25,12 @@ export default async function Sfu() {
       <p class="generated-note">
         Rendered from <a href={blobAt("rtci", SRC)} rel="noopener">{SRC}</a> at {RTCI.tag}.
       </p>
+      <Callout>
+        <strong>Multi-region federation:</strong>{" "}
+        for geo-distributed rooms with health-weighted Dijkstra routing, demand-driven cascading,
+        active-speaker pinning, and automatic relay failover, see{" "}
+        <a href="/docs/sfu-federation">Multi-region SFU federation</a>.
+      </Callout>
       <Html html={html} />
     </DocsShell>
   );

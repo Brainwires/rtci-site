@@ -28,8 +28,11 @@ const LAYERS =
 
   Companion crates (${RTCI.version}):
     rtci-stream-driver   tokio / smol / mio ShardPool / custom-runtime socket driver
-    rtci-sfu  rtci-whip  sans-I/O multi-room SFU & RFC 9725 WHIP/WHEP HTTP signalling
-    rtci-video  rtci-audio  rtci-capture   video/audio pipelines (NetEQ, codecs, capture)
+    rtci-sfu  rtci-whip  sans-I/O multi-room SFU (federation) & RFC 9725 WHIP/WHEP
+    rtci-turn-ebpf       Linux eBPF XDP/TC kernel fast-path offload for rtci-turn
+    rtci-record          pure-Rust WebM/Matroska & CMAF fMP4 synchronized A/V recorder
+    rtci-ingest          pure-Rust sans-I/O RTSP, RTMP & SRT/MPEG-TS WebRTC ingest
+    rtci-video  rtci-audio  rtci-capture   video/audio pipelines (NetEQ, AI gateway, capture)
     rtci-simnet          deterministic virtual-time network simulator`;
 
 function CrateRow({ c }: { c: { name: string; version: string; description: string } }) {
@@ -81,11 +84,15 @@ export default function Crates() {
         <code>rtci</code>; each Tier-1 protocol is a crate of its own, usable alone and re-exported
         by <code>rtci</code> (<code>rtci::ice</code>,{" "}
         <code>rtci::dtls</code>, ...). Companion Tier-2 crates build on or alongside{" "}
-        <code>rtci</code> and are not re-exported: <code>rtci-video</code>, <code>rtci-audio</code>,
+        <code>rtci</code> and are not re-exported: <code>rtci-video</code>, <code>rtci-audio</code>
         {" "}
-        <code>rtci-capture</code>, <code>rtci-sfu</code>, <code>rtci-whip</code>,{" "}
-        <code>rtci-simnet</code>, <code>rtci-c</code> and the reference driver{" "}
-        <code>rtci-stream-driver</code> (see{" "}
+        (<a href="/docs/voice-ai-gateway">AI gateway</a>), <code>rtci-capture</code>,{" "}
+        <code>rtci-sfu</code> (<a href="/docs/sfu-federation">federation</a>),{" "}
+        <code>rtci-whip</code>, <code>rtci-turn-ebpf</code> (
+        <a href="/docs/turn-ebpf">eBPF offload</a>), <code>rtci-record</code> (
+        <a href="/docs/recording">A/V recording</a>), <code>rtci-ingest</code> (
+        <a href="/docs/ingest">RTSP/RTMP/SRT ingest</a>), <code>rtci-simnet</code>,{" "}
+        <code>rtci-c</code> and the reference driver <code>rtci-stream-driver</code> (see{" "}
         <a href="/docs/stability">Stability &amp; path to 1.0</a>{" "}
         for crate tiers). Each crate&apos;s README lists the specifications it implements; its API
         page here renders that README.

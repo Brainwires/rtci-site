@@ -242,6 +242,17 @@ export default async function Conformance() {
           </a>: every test runs, and every upstream test is accounted for.
         </li>
         <li>
+          <a href="/docs/formal-verification">
+            Lean 4 formal verification &amp; differential oracle
+          </a>
+          : 37 machine-checked Lean 4 theorems (0 <code>sorry</code>, 0 custom axioms) across{" "}
+          <code>rtci-srtp</code>, <code>rtci-sframe</code>, <code>rtci-dtls</code>,{" "}
+          <code>rtci-ice</code>, and{" "}
+          <code>rtci-sctp</code>, cross-checked against the Rust crates by <code>rtci-oracle</code>
+          {" "}
+          in CI.
+        </li>
+        <li>
           <a href={blobAt("rtci", "docs/conformance/spec-issues.md")} rel="noopener">
             docs/conformance/spec-issues.md
           </a>: defects found in the specifications themselves.
