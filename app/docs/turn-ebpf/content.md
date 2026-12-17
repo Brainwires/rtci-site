@@ -170,6 +170,20 @@ Call `offload.stats()` to aggregate lock-free per-CPU counters from `OFFLOAD_STA
 - **Channel & address validation**: `ChannelOffloadRoute::to_abi` rejects channel numbers outside `0x4000..=0x7FFF` (`OffloadError::InvalidChannel`), unspecified IPv4 addresses (`0.0.0.0`), and zero UDP ports (`OffloadError::InvalidRoute`) before touching BPF maps.
 - **Bandwidth quota preservation**: when `rtci-turn` has a per-allocation `max_bps` cap configured, `examples/turn-server` intentionally skips kernel offload for that server so the user-space token bucket enforces `max_bps` accurately.
 
+## Verified multi-core Linux netns benchmarks
+
+Measured on a 4-vCPU Linux x86_64 runner (`client_ns ↔ turn_ns ↔ peer_ns` multi-queue `veth`, bidirectional `echo` saturation, [Run `50120593691`](https://github.com/Brainwires/rtci/actions/runs/50120593691)) via `bench/run-turn-ebpf-bench.sh`:
+
+| Frame (B) | Allocs |      Userspace `rtci-turn` |          TC eBPF (`proc = 0.00 CPU`) | XDP (`xdp-generic`, `proc = 0.00 CPU`) |
+| --------: | -----: | -------------------------: | -----------------------------------: | -------------------------------------: |
+|    **64** |      1 |                0.0874 Mpps |              0.2072 Mpps (**2.37×**) |            **0.6080 Mpps** (**6.96×**) |
+|    **64** |     16 |                0.0544 Mpps |             0.5805 Mpps (**10.67×**) |           **0.6874 Mpps** (**12.64×**) |
+|    **64** |    128 |    0.0019 Mpps _(softirq)_ |               0.5111 Mpps (**264×**) |             **0.5291 Mpps** (**273×**) |
+| **1,024** |     16 | 0.0802 Mpps (0.655 Gbit/s) | **0.5891 Mpps (4.82 Gbit/s, 7.35×)** |       0.5669 Mpps (4.64 Gbit/s, 7.07×) |
+| **1,024** |    128 | 0.1039 Mpps (0.850 Gbit/s) | **0.5221 Mpps (4.27 Gbit/s, 5.02×)** |       0.4760 Mpps (3.89 Gbit/s, 4.58×) |
+
+All offloaded cells recorded `0.00` user-space TURN process CPUs, `0` FIB fallbacks (`pass_fib = 0`), and `0` malformed drops. See [Benchmarks](/docs/benchmarks) for full stack comparisons.
+
 ## Related pages
 
 - [TURN server](/docs/turn-server) — deploying `rtci-turn` and its coturn-compatible hardening options.
