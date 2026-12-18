@@ -1,7 +1,7 @@
 ---
 title: Benchmarks (v1.0.0)
 slug: benchmarks
-lead: Reproducible CI benchmark results for rtci v1.0.0 — #1 across all 7 WebRTC stacks on loopback, DirectApi, 5,000-pair scale, tc-netem WAN, TURN vs coturn, live 3-way SFU vs mediasoup & LiveKit, Post-Quantum/CNSA 2.0/FIPS 140-3, RFC 9605 SFrame, Audio DSP, VideoToolbox hardware codecs, Chromium getStats(), DoS resilience, and 10-minute churn soak.
+lead: Reproducible benchmark results for rtci — #1 across all 7 WebRTC stacks on loopback, DirectApi, 5,000-pair scale, tc-netem WAN, TURN vs coturn, Linux eBPF XDP/TC TURN offload, live 3-way SFU vs mediasoup & LiveKit, Post-Quantum/CNSA 2.0/FIPS 140-3, RFC 9605 SFrame, Audio DSP, VideoToolbox hardware codecs, Chromium getStats(), Chrome 159 Browser Drop-In Preview (~38× lower per-PC RSS growth, +21.1% DC throughput), DoS resilience, and 10-minute churn soak.
 ---
 
 Reproducible, same-job comparative and ecosystem benchmark results for **`rtci`** across:
@@ -9,7 +9,7 @@ Reproducible, same-job comparative and ecosystem benchmark results for **`rtci`*
 - **6 pinned WebRTC stacks + `rtci` runtime modes** (**`rtci`**, **`rtci-perf`**, **`rtci-direct`**, **`str0m`**, **`webrtc-rs`**, **`rustrtc`**, **`Pion`**, **`libdatachannel`**) — throughput, RTT, SRTP media, 1→N SFU forwarding + tail latency (`p50/p95/p99/p99.9`) & jitter, many-to-many rooms, setup, ICE-restart failover, 5,000-pair scale, and Linux `tc-netem` impaired WAN
 - **Security & E2EE** — Post-Quantum (`X25519MLKEM768`), CNSA 2.0 (`SecP384r1MLKEM1024 + ML-DSA-87 + AES-256-GCM`), FIPS 140-3 (`crypto-aws-lc-fips`), and RFC 9605 `rtci-sframe` E2EE
 - **Media, SFU, TURN, FFI & Footprint** — `rtci-sfu` routing & live `ShardSfuHost` server, `rtci-audio` NetEQ + full pure-Rust DSP (`sonora` AEC3/NS/AGC2 + `opus-rs`), `rtci-video` hardware (Apple VideoToolbox) vs. software codec matrix (720p/1080p60/4K30, Y-PSNR & Y-SSIM), `rtci-turn` vs. `coturn`, `rtci-c` C11 ABI overhead, and stripped native/WASM binary footprint
-- **Real-World Browser & Systems Resilience** — live headless Chromium ↔ `rtci` W3C `getStats()` under clean, bandwidth step-down, and lossy WAN profiles; Linux `recvmmsg`/`sendmmsg` + `RecvSlab` batching; adversarial UDP flood / DoS resilience; and 10-minute continuous churn soak stability
+- **Real-World Browser & Systems Resilience** — live headless Chromium ↔ `rtci` W3C `getStats()` under clean, bandwidth step-down, and lossy WAN profiles; **Chrome 159 Browser Drop-In Preview** (`Chrome 159` `libwebrtc` vs `Chrome + rtci-chrome-ext` Rust `rtci`: **~38× lower per-PC OS RSS growth**, **+21.1% faster 10 MiB DataChannel bulk throughput**, and 1/4/8-stream WebCodecs ↔ `rtci` DTLS 1.3 + SRTP video parity with 0 packets lost); Linux `recvmmsg`/`sendmmsg` + `RecvSlab` batching; adversarial UDP flood / DoS resilience; and 10-minute continuous churn soak stability
 - **Interleaved A/B release gates** (**`0.8.0`** vs **`v0.7.0`**, **`0.7.0`** vs **`v0.6.13`**)
 
 Every number in this file comes from an automated GitHub Actions workflow run with raw JSON and Markdown artifacts retained on the run.
@@ -319,6 +319,45 @@ Source: [Run `49257367882`](https://github.com/Brainwires/rtci/actions/runs/4925
 | **`lossy-wan`** _(50 ms RTT, 2% loss)_    | `echo` | **19.9 / 19.0** |          1 / 0.25 s |          **39.4 / 51.7** |         50.0 / 50.0 |     1.04% |      42 / 0 / 16 |             194 / 233 |          1.0 / — |
 
 In `step-down` `echo`, Chromium smoothly dropped `19.8 → 11.2 fps` during the 300 kbps cap and recovered to **`19.3 fps` with 0 freezes** in the post-cap window.
+
+---
+
+## Browser Drop-In Preview (`Chrome 159` `libwebrtc` vs `Chrome + rtci-chrome-ext`)
+
+Source: `preview-chrome-vs-rtci-ext.md` ([`Brainwires/chromium-rtci`](https://github.com/Brainwires/chromium-rtci)) · `2026-12-18` · macOS `aarch64` (`darwin`) · **Chrome 159** (`--headless=new`), comparing stock Google Chrome (`libwebrtc`) against the same Chrome binary with the **[`Brainwires/rtci-chrome-ext`](https://github.com/Brainwires/rtci-chrome-ext)** MV3 drop-in extension routing `RTCPeerConnection` calls to the native Rust `rtci-chrome-bridge` (`21.01 MiB` release binary) over localhost WebSocket IPC (`ws://127.0.0.1`).
+
+> **Preview IPC vs. Native `chromium-rtci`:** In this drop-in preview, DataChannel messages and WebCodecs VP8 frames traverse a **localhost WebSocket + JSON/base64 RPC bridge** (`MAIN ↔ ISOLATED` world `MessageChannel` hopping), which adds measurable per-call setup and ping-pong IPC latency. The upcoming **zero-IPC native [`chromium-rtci`](https://github.com/Brainwires/chromium-rtci) C++ FFI build** links `librtci_chromium_bridge.a` directly inside Blink's `RTCPeerConnectionHandler` to eliminate that bridge overhead; native build benchmarks are next.
+
+### Per-PeerConnection OS RSS Scaling (0 → 50 Concurrent PCs)
+
+| Concurrent PCs | Stock Chrome OS RSS (MiB) | Chrome + `rtci-chrome-ext` Chrome RSS (MiB) | `rtci-chrome-bridge` RSS (MiB) | Combined RTCI RSS (MiB) | Stock JS Heap (MiB) | RTCI JS Heap (MiB) |
+| -------------: | ------------------------: | ------------------------------------------: | -----------------------------: | ----------------------: | ------------------: | -----------------: |
+|              0 |                    934.69 |                                    1,182.53 |                          18.91 |                1,201.44 |                1.30 |               3.87 |
+|              1 |                    930.55 |                                    1,178.31 |                          18.91 |                1,197.22 |                1.30 |               3.92 |
+|             10 |                    936.44 |                                    1,179.28 |                          19.58 |                1,198.86 |                1.32 |               4.28 |
+|             25 |                    946.84 |                                    1,181.67 |                          21.77 |                1,203.44 |                1.34 |               4.26 |
+|         **50** |              **1,206.86** |                                **1,183.13** |                      **25.44** |            **1,208.56** |                1.36 |               5.24 |
+
+- **~38× lower per-PC OS RSS growth (`0 → 50` PCs):** Stock Chrome grew **`+272.17 MiB`** (`5.44 MiB/PC`), whereas Chrome + `rtci-chrome-ext` combined grew only **`+7.12 MiB`** (`0.14 MiB/PC`), of which native `rtci-chrome-bridge` itself grew **`+6.53 MiB`** (`0.13 MiB/PC`) — reaching combined total RSS parity at 50 PCs (`1,208.56` vs `1,206.86 MiB`).
+
+### DataChannel Bulk Throughput (10 MiB), Ping-Pong & Call Setup
+
+| Metric                                      | Stock Chrome (`libwebrtc`) | Chrome + `rtci-chrome-ext` | Delta                                        |
+| ------------------------------------------- | -------------------------: | -------------------------: | -------------------------------------------- |
+| **10 MiB DataChannel Bulk Throughput**      |                399.84 Mbps |            **484.33 Mbps** | **+21.1% faster** _(even over WS IPC!)_      |
+| **10 MiB DataChannel Bulk Elapsed**         |                   209.8 ms |               **173.2 ms** | **-17.4% faster**                            |
+| DataChannel Ping-Pong p50 / p95 / p99 (500) |         0.1 / 0.2 / 0.3 ms |         0.3 / 0.5 / 0.6 ms | Preview WS + JSON/base64 IPC overhead        |
+| Call Setup p50 / p95 / p99 (20 calls)       |      12.0 / 12.9 / 12.9 ms |      61.4 / 62.6 / 62.9 ms | Preview WS RPC overhead (0 failures on both) |
+
+### Multi-Stream Video Parity (WebCodecs VP8 ↔ `rtci` DTLS 1.3 + SRTP)
+
+| Streams | Stock Encode / Decode FPS | `rtci-chrome-ext` Encode / Decode FPS | Stock / RTCI Jitter (ms) | Stock / RTCI Lost |
+| ------: | ------------------------: | ------------------------------------: | -----------------------: | ----------------: |
+|   **1** |                 15 / 15.0 |                      **22.0 / 24.85** |              0.0 / 0.167 |         **0 / 0** |
+|   **4** |               29.5 / 29.5 |                         28.75 / 29.02 |              0.0 / 0.128 |         **0 / 0** |
+|   **8** |              29.63 / 29.5 |                         28.25 / 28.90 |              0.0 / 0.204 |         **0 / 0** |
+
+Full 1/4/8-stream WebCodecs ↔ `rtci` DTLS 1.3 (`TLS_AES_128_GCM_SHA256`) + SRTP video parity with **`0` packets lost** across every stream count. Both engines negotiated DTLS 1.3 (`FEFC`) with `TLS_AES_128_GCM_SHA256`.
 
 ---
 

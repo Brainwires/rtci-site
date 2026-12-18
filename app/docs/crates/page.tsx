@@ -92,7 +92,9 @@ export default function Crates() {
         <a href="/docs/turn-ebpf">eBPF offload</a>), <code>rtci-record</code> (
         <a href="/docs/recording">A/V recording</a>), <code>rtci-ingest</code> (
         <a href="/docs/ingest">RTSP/RTMP/SRT ingest</a>), <code>rtci-simnet</code>,{" "}
-        <code>rtci-c</code> and the reference driver <code>rtci-stream-driver</code> (see{" "}
+        <code>rtci-c</code>, the reference driver <code>rtci-stream-driver</code>, and (on{" "}
+        <code>master</code>, 30 workspace crates total) <code>rtci-moq</code>{" "}
+        for sans-I/O IETF MoQ Transport (see{" "}
         <a href="/docs/stability">Stability &amp; path to 1.0</a>{" "}
         for crate tiers). Each crate&apos;s README lists the specifications it implements; its API
         page here renders that README.
@@ -146,10 +148,16 @@ export default function Crates() {
         frame assembly, encoded frames, DTMF, stats and fake capture devices for tests) and a queue
         of W3C events for the front end. Two traits stand between the engine and the network:{" "}
         <code>NetGate</code>, the permission gate (there is no allowing default), and{" "}
-        <code>NetIo</code>, the socket factory. It was extracted from the Denext-Deno fork&apos;s
+        <code>NetIo</code>, the socket factory. Extracted from the Denext-Deno fork&apos;s{" "}
+        <code>ext/webrtc</code>, version {HOST.version} makes both <code>crypto-aws-lc-rs</code> /
         {" "}
-        <code>ext/webrtc</code>; that fork&apos;s built-in extension and rtci-ffi are its two front
-        ends. Source: <a href={HOST.repo} rel="noopener">Brainwires/rtci-host</a>. See{" "}
+        <code>crypto-ring</code> and <code>deno-runtime</code>{" "}
+        feature-gated so pure-Rust browser embedders (such as Ladybird, Servo,{" "}
+        <a href="https://github.com/Brainwires/rtci-chrome-ext" rel="noopener">rtci-chrome-ext</a>,
+        and{" "}
+        <a href="https://github.com/Brainwires/chromium-rtci" rel="noopener">chromium-rtci</a>) can
+        embed it alongside Denext and <code>rtci-ffi</code>. Source:{" "}
+        <a href={HOST.repo} rel="noopener">Brainwires/rtci-host</a>. See{" "}
         <a href="/docs/rtci-host">Using rtci-host</a>.
       </p>
 

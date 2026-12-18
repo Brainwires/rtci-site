@@ -9,9 +9,9 @@
     "license": "MIT OR Apache-2.0"
   },
   "rtci-host": {
-    "version": "0.7.0",
-    "tag": "v0.7.0",
-    "commit": "8f4641f9097138a2e2a8a8e4005b804afd1382cb",
+    "version": "0.8.0",
+    "tag": "v0.8.0",
+    "commit": "58d1d813bd513d04f5a76345897c03d44e61c85c",
     "repo": "https://github.com/Brainwires/rtci-host",
     "rustVersion": null,
     "edition": "2024",

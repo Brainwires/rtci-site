@@ -245,12 +245,16 @@ export default async function Conformance() {
           <a href="/docs/formal-verification">
             Lean 4 formal verification &amp; differential oracle
           </a>
-          : 37 machine-checked Lean 4 theorems (0 <code>sorry</code>, 0 custom axioms) across{" "}
-          <code>rtci-srtp</code>, <code>rtci-sframe</code>, <code>rtci-dtls</code>,{" "}
-          <code>rtci-ice</code>, and{" "}
-          <code>rtci-sctp</code>, cross-checked against the Rust crates by <code>rtci-oracle</code>
+          : 125 machine-checked Lean 4 headline theorems across 11 modules (0{" "}
+          <code>sorry</code>, 0 custom axioms, zero Mathlib) covering <code>rtci-srtp</code>,{" "}
+          <code>rtci-sframe</code>, <code>rtci-dtls</code>, <code>rtci-ice</code>,{" "}
+          <code>rtci-sctp</code>, <code>rtci-turn-ebpf</code>, <code>rtci-record</code>,{" "}
+          <code>rtci</code> (JSEP &amp; end-to-end session trace monitor),{" "}
+          <code>rtci-sfu</code>, and <code>rtci-moq</code>, cross-checked via 111,000+ randomized
           {" "}
-          in CI.
+          <code>rtci-oracle</code> ops and real <code>RTCPeerConnection</code>{" "}
+          session traces in CI — alongside 17 Kani harnesses, 170 fuzz targets across 16 fuzz
+          crates, and 8,600+ tests.
         </li>
         <li>
           <a href={blobAt("rtci", "docs/conformance/spec-issues.md")} rel="noopener">
