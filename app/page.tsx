@@ -87,6 +87,9 @@ const COMPANION_CRATES = new Set([
   "rtci-whip",
   "rtci-simnet",
   "rtci-c",
+  "rtci-turn-ebpf",
+  "rtci-record",
+  "rtci-ingest",
 ]);
 
 const FAMILY = [
@@ -97,7 +100,7 @@ const FAMILY = [
     body: byName.rtci.description,
     extra: `and ${
       crates.rtci.filter((c) => !COMPANION_CRATES.has(c.name)).length
-    } protocol crates (rtci-ice, rtci-dtls, rtci-sctp, rtci-sframe, ...), each usable alone, plus 8 companion crates (rtci-stream-driver, rtci-sfu, rtci-whip, rtci-video, rtci-audio, rtci-capture, rtci-simnet, rtci-c) — ${crates.rtci.length} published crates total.`,
+    } protocol crates (rtci-ice, rtci-dtls, rtci-sctp, rtci-sframe, ...), each usable alone, plus 11 companion crates (rtci-stream-driver, rtci-sfu, rtci-whip, rtci-turn-ebpf, rtci-record, rtci-ingest, rtci-video, rtci-audio, rtci-capture, rtci-simnet, rtci-c) — ${crates.rtci.length} published crates (30 workspace crates with rtci-moq on master).`,
     repo: RTCI.repo,
   },
   {
@@ -105,9 +108,9 @@ const FAMILY = [
     version: HOST.version,
     role: "Host I/O",
     body: crates.host.description,
-    extra: `Front ends build on it; rtci-ffi is one. Both build against rtci ${
+    extra: `Builds against rtci ${
       crates.pins["rtci-host"].rtci.version
-    } (their manifests and crates.io).`,
+    } with optional crypto-ring and deno-runtime features for JavaScript runtimes and browser embedders (Denext, rtci-ffi, rtci-chrome-ext, chromium-rtci).`,
     repo: HOST.repo,
   },
   {
@@ -115,7 +118,10 @@ const FAMILY = [
     version: FFI.version,
     role: "FFI for JavaScript runtimes",
     body: crates.ffi.description,
-    extra: "Prebuilt for five targets on each GitHub release, with SHA-256 checksums.",
+    extra:
+      `Prebuilt for five targets on each GitHub release, with SHA-256 checksums (currently built against rtci-host ${
+        crates.pins["rtci-ffi"]["rtci-host"]
+      } and rtci ${crates.pins["rtci-ffi"].rtci.version}).`,
     repo: FFI.repo,
   },
 ];
@@ -221,9 +227,11 @@ export default function Landing() {
         <div class="pillar-head">
           <h2>Status, as released</h2>
           <p>
-            Stable {RTCI.version}{" "}
-            across all 29 published crates under Semantic Versioning 2.0.0 (external security audit
-            tracked post-1.0). From the audit's generated counts at {RTCI.tag} (
+            Stable {RTCI.version} across 29 published crates (30 workspace crates total with{" "}
+            <code>rtci-moq</code> on{" "}
+            <code>master</code>) under Semantic Versioning 2.0.0 — 8,600+ tests, 170 fuzz targets,
+            17 Kani harnesses, and 125 machine-checked Lean 4 theorems (external security audit
+            tracked post-1.0). From the audit&apos;s generated counts at {RTCI.tag} (
             <a href={blobAt("rtci", "docs/conformance/audit/COUNTS.md")} rel="noopener">
               COUNTS.md
             </a>
@@ -273,7 +281,74 @@ export default function Landing() {
         )}
         <p class="pillar-link">
           <a href="/docs/conformance">How the audit works, and what is open →</a>
+          {" · "}
+          <a href="/docs/formal-verification">125 Lean 4 theorems &amp; differential oracle →</a>
+          {" · "}
+          <a href="/docs/benchmarks">Benchmarks &amp; Chrome 159 preview →</a>
         </p>
+      </section>
+
+      <section class="pillar">
+        <div class="pillar-head">
+          <h2>Built with rtci</h2>
+          <p>
+            Applications and browser drop-in integrations running their WebRTC calls, remote
+            desktop, live streaming, and browser engine transport on <code>rtci</code>:
+          </p>
+        </div>
+        <div class="features compact">
+          <div class="feature">
+            <h3>
+              <a href="https://parol.social" rel="noopener">ParolNet</a>
+            </h3>
+            <p>
+              End-to-end encrypted messaging, voice/video calls, file transfer and screen share (
+              <a href="https://github.com/Brainwires/parol-social" rel="noopener">source</a>) with
+              DTLS 1.3 + hybrid post-quantum <code>X25519MLKEM768</code>.
+            </p>
+          </div>
+          <div class="feature">
+            <h3>
+              <a href="https://reachmy.dev" rel="noopener">ReachMyDevice / rtci-access</a>
+            </h3>
+            <p>
+              Peer-to-peer remote desktop (
+              <a href="https://github.com/Brainwires/rtci-access" rel="noopener">
+                Brainwires/rtci-access
+              </a>
+              ): H.264/AV1 video tracks and DataChannel control/input over <code>rtci</code>.
+            </p>
+          </div>
+          <div class="feature">
+            <h3>
+              <a href="https://github.com/Brainwires/rtci-live" rel="noopener">rtci-live</a>
+            </h3>
+            <p>
+              Low-latency live broadcast platform combining WHIP/WHEP, RTMP/SRT ingest (
+              <code>rtci-ingest</code>), WebM/fMP4 DVR recording (<code>rtci-record</code>), and P2P
+              WebRTC swarm offloading.
+            </p>
+          </div>
+          <div class="feature">
+            <h3>
+              <a href="https://github.com/Brainwires/chromium-rtci" rel="noopener">
+                chromium-rtci
+              </a>{" "}
+              &amp;{" "}
+              <a href="https://github.com/Brainwires/rtci-chrome-ext" rel="noopener">
+                rtci-chrome-ext
+              </a>
+            </h3>
+            <p>
+              Replacing Chrome&apos;s <code>libwebrtc</code> with Rust{" "}
+              <code>rtci</code>: Chrome 159 drop-in preview measures{" "}
+              <strong>~38× lower per-PC OS RSS growth</strong> and <strong>+21.1% faster</strong>
+              {" "}
+              10 MiB DataChannel bulk throughput (
+              <a href="/docs/benchmarks">results</a>).
+            </p>
+          </div>
+        </div>
       </section>
 
       <section class="closing">

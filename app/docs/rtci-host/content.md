@@ -10,11 +10,14 @@ lead: rtci-host {{host.version}} gives each Peer (one RTCPeerConnection) its soc
 cargo add rtci-host@{{host.version}}
 ```
 
-rtci-host {{host.version}} depends on `rtci = "0.8"` (default features off, `crypto-aws-lc-rs` on;
-its manifest and crates.io), picking up rtci 0.8's additive capabilities (SDP-less `DirectApi`, GCC
-Trendline estimator, L4S Prague ECN controller, Chrome RTP header extensions, and hardened TURN/WHIP
-support) alongside rtci 0.7's idle-memory and hot-path work. Its README says: pre-1.0 and not
-externally audited.
+rtci-host {{host.version}} depends on `rtci = "1.1.0"` (default features off; its manifest and
+crates.io), with feature-gated crypto backends (`crypto-aws-lc-rs` enabled by default, or
+`crypto-ring` for zero `aws-lc-sys` build dependencies) and an optional `deno-runtime` feature
+(enabled by default; disabling it removes `deno_unsync` and spawns `!Send` tasks directly on
+`tokio::task::LocalSet` for pure-Rust browser embedders). It also adds `PeerOptions`
+configurability (`behaviour_profile`, `mdns_mode`, `ice_candidate_pool_size`, `media_stack`) and
+`Peer::set_configuration` / `Peer::configuration` (RFC 9429 §4.1.18). Its README says: pre-1.0 and
+not externally audited.
 
 ## The gate and the socket factory
 

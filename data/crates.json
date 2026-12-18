@@ -1262,12 +1262,37 @@
     "name": "rtci-host",
     "repo": "rtci-host",
     "dir": "crates/rtci-host",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "description": "The host I/O around the sans-I/O rtci WebRTC engine: sockets, timers, STUN/TURN clients, ICE-TCP, mDNS and media, behind a permission gate and a socket factory",
     "edition": "2024",
     "license": "MIT OR Apache-2.0",
-    "defaultFeatures": [],
-    "features": [],
+    "defaultFeatures": [
+      "crypto-aws-lc-rs",
+      "deno-runtime"
+    ],
+    "features": [
+      {
+        "name": "crypto-aws-lc-rs",
+        "enables": [
+          "rtci/crypto-aws-lc-rs",
+          "rustls/aws_lc_rs",
+          "dep:aws-lc-rs"
+        ]
+      },
+      {
+        "name": "crypto-ring",
+        "enables": [
+          "rtci/crypto-ring",
+          "rustls/ring"
+        ]
+      },
+      {
+        "name": "deno-runtime",
+        "enables": [
+          "dep:deno_unsync"
+        ]
+      }
+    ],
     "docsRs": {},
     "procMacro": false,
     "libRs": "crates/rtci-host/src/lib.rs",
@@ -1291,11 +1316,8 @@
   "pins": {
     "rtci-host": {
       "rtci": {
-        "version": "1.0",
-        "default-features": false,
-        "features": [
-          "crypto-aws-lc-rs"
-        ]
+        "version": "1.1.0",
+        "default-features": false
       }
     },
     "rtci-ffi": {
